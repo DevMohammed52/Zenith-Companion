@@ -1,19 +1,19 @@
 {
   "meta": {
-    "generated_at": "2026-11-30T01:40:36.642Z",
-    "fetched_at": "2026-11-30T01:40:26.499Z",
+    "generated_at": "2026-11-30T01:53:12.771Z",
+    "fetched_at": "2026-11-30T01:53:01.758Z",
     "season_number": null,
-    "endpoint_updates_at": "2026-11-30T01:45:26+00:00",
+    "endpoint_updates_at": "2026-11-30T01:58:02+00:00",
     "rate_profile": "scraper",
     "delay_ms": 1000,
     "stats": {
       "completed": 11,
       "estimated_total": 11,
-      "elapsed_ms": 10143
+      "elapsed_ms": 11014
     },
     "totals": {
       "zones": 10,
-      "active_assaults": 3,
+      "active_assaults": 2,
       "leaderboard_rows": 41,
       "contribution_rows": 277,
       "guilds_observed": 28
@@ -1999,27 +1999,13 @@
       "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=400,format=auto/uploaded/skins/WCZ3FCmF0VvI5OlivHWx9WR5dFfmYL-metac2t5cmVhY2ggcGVhay5wbmc=-.png",
       "status": "DOMINATED",
       "colour": "#00ffff",
-      "kills": 1233406,
-      "experience": 4372281,
+      "kills": 1243927,
+      "experience": 4391567,
       "guilds_count": 9,
-      "active_assaults_count": 1,
+      "active_assaults_count": 0,
       "leaderboard_count": 9,
       "contribution_count": 50,
-      "active_assaults": [
-        {
-          "kills": 0,
-          "experience": 0,
-          "starts_at": "2026-11-30T00:51:00+00:00",
-          "ends_at": "2026-11-30T01:51:00+00:00",
-          "guild": {
-            "id": 1797,
-            "name": "Arohan",
-            "tag": null,
-            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
-            "background_url": null
-          }
-        }
-      ],
+      "active_assaults": [],
       "guild_leaderboard": [
         {
           "id": 171882,
@@ -2066,8 +2052,8 @@
         {
           "id": 172799,
           "position": 4,
-          "kills": 128686,
-          "experience": 196550,
+          "kills": 137451,
+          "experience": 214080,
           "contributions": null,
           "guild": {
             "id": 441,
@@ -2094,8 +2080,8 @@
         {
           "id": 175301,
           "position": 6,
-          "kills": 34297,
-          "experience": 88548,
+          "kills": 36053,
+          "experience": 90304,
           "contributions": null,
           "guild": {
             "id": 1797,
@@ -2350,6 +2336,26 @@
           }
         },
         {
+          "id": 173772,
+          "guild_conquest_progress_id": 172799,
+          "kills": 47795,
+          "experience": 95091,
+          "guild": {
+            "id": 441,
+            "name": "Accursed",
+            "tag": null,
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/01JRG836PV4T682KVS1CD2EJFQ.jpg"
+          },
+          "character": {
+            "hashed_id": "lzPeorXNVmOWpQaW0kv5",
+            "name": "CursedGildor",
+            "total_level": 2133,
+            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/nkFfsddO9ZH4kd2G7pt90HO9u4ED7dqCoX2B1yx2.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/0u0ve05bgPPuH2omPfkQ5XtAmeHgDn-metaaGFsbG93ZWVuLnBuZw==-.png"
+          }
+        },
+        {
           "id": 173919,
           "guild_conquest_progress_id": 173572,
           "kills": 19819,
@@ -2367,26 +2373,6 @@
             "total_level": 2082,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01J30A2M2665FFVDZYV7BRMKN1.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg"
-          }
-        },
-        {
-          "id": 173772,
-          "guild_conquest_progress_id": 172799,
-          "kills": 39030,
-          "experience": 77561,
-          "guild": {
-            "id": 441,
-            "name": "Accursed",
-            "tag": null,
-            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
-            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/01JRG836PV4T682KVS1CD2EJFQ.jpg"
-          },
-          "character": {
-            "hashed_id": "lzPeorXNVmOWpQaW0kv5",
-            "name": "CursedGildor",
-            "total_level": 2133,
-            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/nkFfsddO9ZH4kd2G7pt90HO9u4ED7dqCoX2B1yx2.png",
-            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/0u0ve05bgPPuH2omPfkQ5XtAmeHgDn-metaaGFsbG93ZWVuLnBuZw==-.png"
           }
         },
         {
@@ -4732,7 +4718,7 @@
           "character": {
             "hashed_id": "gBq1boWYebD79LkJ3rXa",
             "name": "Lunarist",
-            "total_level": 1460,
+            "total_level": 1461,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KMKA8TSMYQPSHX8V8NMXWXZQ.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KMKAPV3WKY3T2YEE89ZTQVC6.jpg"
           }
@@ -6020,8 +6006,8 @@
       "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=400,format=auto/uploaded/skins/6XeJDSdtW0RI2bKGwSYULkBLwJUEEz-metaY2l0YWRlbC5wbmc=-.png",
       "status": "DOMINATED",
       "colour": null,
-      "kills": 141355,
-      "experience": 932884,
+      "kills": 146015,
+      "experience": 962612,
       "guilds_count": 1,
       "active_assaults_count": 0,
       "leaderboard_count": 1,
@@ -6031,8 +6017,8 @@
         {
           "id": 173623,
           "position": 1,
-          "kills": 141355,
-          "experience": 932884,
+          "kills": 146015,
+          "experience": 962612,
           "contributions": null,
           "guild": {
             "id": 113,
@@ -6165,6 +6151,26 @@
           }
         },
         {
+          "id": 173862,
+          "guild_conquest_progress_id": 173623,
+          "kills": 10218,
+          "experience": 68634,
+          "guild": {
+            "id": 113,
+            "name": "Forgotten",
+            "tag": "FGN",
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK3P8VBF5WH6Z7WKVKX2KF.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg"
+          },
+          "character": {
+            "hashed_id": "qEegBydNwnOaoQkA59J6",
+            "name": "FantomTheBot",
+            "total_level": 1837,
+            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XPFXF560XSDQCKXX53PT4.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CNHFWJ4FQFNTWGPMPQTS0.png"
+          }
+        },
+        {
           "id": 173847,
           "guild_conquest_progress_id": 173623,
           "kills": 10353,
@@ -6202,26 +6208,6 @@
             "total_level": 1860,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KY9V9XKB94GPWE6DQS2TKH0Q.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg"
-          }
-        },
-        {
-          "id": 173862,
-          "guild_conquest_progress_id": 173623,
-          "kills": 5558,
-          "experience": 38906,
-          "guild": {
-            "id": 113,
-            "name": "Forgotten",
-            "tag": "FGN",
-            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK3P8VBF5WH6Z7WKVKX2KF.png",
-            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg"
-          },
-          "character": {
-            "hashed_id": "qEegBydNwnOaoQkA59J6",
-            "name": "FantomTheBot",
-            "total_level": 1837,
-            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XPFXF560XSDQCKXX53PT4.png",
-            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CNHFWJ4FQFNTWGPMPQTS0.png"
           }
         },
         {
@@ -7458,7 +7444,7 @@
       "character": {
         "hashed_id": "gBq1boWYebD79LkJ3rXa",
         "name": "Lunarist",
-        "total_level": 1460,
+        "total_level": 1461,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KMKA8TSMYQPSHX8V8NMXWXZQ.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KMKAPV3WKY3T2YEE89ZTQVC6.jpg"
       },
