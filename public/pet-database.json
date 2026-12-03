@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generatedAt": "2026-12-03T08:49:24.324Z",
+    "generatedAt": "2026-12-03T10:02:38.468Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
       "petsWithExchangeListings": 34,
-      "exchangeListings": 586,
+      "exchangeListings": 584,
       "exchangeSpecies": 39
     },
     "sources": [
@@ -32111,26 +32111,21 @@
       "valuation": null,
       "exchange": {
         "petId": 23,
-        "listingCount": 6,
+        "listingCount": 5,
         "minPrice": 30000,
         "maxPrice": 30000,
         "byQuality": {
           "REFINED": {
-            "count": 6,
+            "count": 5,
             "min_price": 30000,
             "max_price": 30000,
-            "total_price": 180000,
+            "total_price": 150000,
             "average_price": 30000
           }
         },
         "averagePrice": 30000,
         "medianPrice": 30000,
         "sampleListings": [
-          {
-            "level": 59,
-            "quality": "REFINED",
-            "price": 30000
-          },
           {
             "level": 53,
             "quality": "REFINED",
@@ -62838,30 +62833,25 @@
       "valuation": null,
       "exchange": {
         "petId": 17,
-        "listingCount": 7,
+        "listingCount": 6,
         "minPrice": 10033,
         "maxPrice": 30000,
         "byQuality": {
           "REFINED": {
-            "count": 7,
+            "count": 6,
             "min_price": 10033,
             "max_price": 30000,
-            "total_price": 190033,
-            "average_price": 27148
+            "total_price": 160033,
+            "average_price": 26672
           }
         },
-        "averagePrice": 27148,
+        "averagePrice": 26672,
         "medianPrice": 30000,
         "sampleListings": [
           {
             "level": 4,
             "quality": "REFINED",
             "price": 10033
-          },
-          {
-            "level": 69,
-            "quality": "REFINED",
-            "price": 30000
           },
           {
             "level": 68,
@@ -100041,8 +100031,8 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-03T08:49:24.309Z",
-    "listingCount": 586,
+    "fetchedAt": "2026-12-03T10:02:38.444Z",
+    "listingCount": 584,
     "speciesCount": 39,
     "pageCount": 24
   }
