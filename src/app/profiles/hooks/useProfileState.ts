@@ -355,12 +355,40 @@ export function useProfileState(): UseProfileStateReturn {
     if (!profile) return;
     const sectionValue = profile[section];
     if (!sectionValue || typeof sectionValue !== "object") return;
-    patchActive({
-      [section]: {
-        ...(sectionValue as object),
-        [key]: value,
-      },
-    } as Partial<CharacterProfile>);
+    const fieldPath = `${String(section)}.${String(key)}`;
+
+    if (section === "boosts" && key === "barteringLevel") {
+      const existingBartering = profile.skills?.bartering;
+      const clampedBartering =
+        value === "" ? "" : Math.min(100, Math.max(0, Number(value)));
+      patchActive(
+        {
+          boosts: {
+            ...profile.boosts,
+            barteringLevel: clampedBartering,
+          },
+          skills: {
+            ...(profile.skills || {}),
+            bartering: {
+              level: clampedBartering,
+              experience: existingBartering?.experience ?? "",
+            },
+          },
+        },
+        { fieldPaths: [fieldPath, "skills.bartering"] },
+      );
+      return;
+    }
+
+    patchActive(
+      {
+        [section]: {
+          ...(sectionValue as object),
+          [key]: value,
+        },
+      } as Partial<CharacterProfile>,
+      { fieldPaths: [fieldPath] },
+    );
   }, [patchActive, profile]);
 
   const getSkillInputLevel = useCallback((skillKey: string): number | "" => {
@@ -383,18 +411,24 @@ export function useProfileState(): UseProfileStateReturn {
       level: levelValue,
       experience: existing?.experience ?? "",
     };
-    patchActive(
-      {
-        skills: {
-          ...currentSkills,
-          [skillKey]: nextEntry,
-        },
+    const nextPatch: Partial<CharacterProfile> = {
+      skills: {
+        ...currentSkills,
+        [skillKey]: nextEntry,
       },
-      {
-        source: "manual",
-        fieldPaths: [`skills.${skillKey}`],
-      },
-    );
+    };
+    const paths = [`skills.${skillKey}`];
+    if (skillKey === "bartering") {
+      nextPatch.boosts = {
+        ...profile.boosts,
+        barteringLevel: levelValue === "" ? "" : Math.min(100, Math.max(0, Number(levelValue))),
+      };
+      paths.push("boosts.barteringLevel");
+    }
+    patchActive(nextPatch, {
+      source: "manual",
+      fieldPaths: paths,
+    });
   }, [patchActive, profile]);
 
   useEffect(() => {
@@ -435,18 +469,27 @@ export function useProfileState(): UseProfileStateReturn {
     const today = currentUtcResetDate();
     const lastAutoDate = profile.magicFind.dailyStreakLastAutoDate;
     if (!lastAutoDate) {
-      patchActive({ magicFind: { ...profile.magicFind, dailyStreakLastAutoDate: today } });
+      patchActive(
+        { magicFind: { ...profile.magicFind, dailyStreakLastAutoDate: today } },
+        { source: "calculated", fieldPaths: ["magicFind.dailyStreakLastAutoDate"] },
+      );
       return;
     }
     const elapsedDays = daysBetweenUtcDates(lastAutoDate, today);
     if (elapsedDays <= 0 || profile.magicFind.dailyStreak === "") return;
     const nextDailyStreak = Math.max(0, Number(profile.magicFind.dailyStreak || 0) + elapsedDays);
-    patchActive({ magicFind: updateMagicFindFromStreak(profile.magicFind, nextDailyStreak) });
+    patchActive(
+      { magicFind: updateMagicFindFromStreak(profile.magicFind, nextDailyStreak) },
+      { source: "calculated", fieldPaths: ["magicFind.dailyStreak", "magicFind.dailyStreakLastAutoDate"] },
+    );
   }, [patchActive, profile]);
 
   const updateDailyStreak = useCallback((value: number | "") => {
     if (!profile) return;
-    patchActive({ magicFind: updateMagicFindFromStreak(profile.magicFind, value) });
+    patchActive(
+      { magicFind: updateMagicFindFromStreak(profile.magicFind, value) },
+      { source: "manual", fieldPaths: ["magicFind.dailyStreak", "magicFind.dailyStreakLastAutoDate"] },
+    );
   }, [patchActive, profile]);
 
   const selectPet = useCallback((selection: PetPickerValue | null) => {

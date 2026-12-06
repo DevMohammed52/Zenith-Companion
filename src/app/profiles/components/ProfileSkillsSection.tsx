@@ -18,6 +18,8 @@ export const SKILL_FIELDS: Array<[string, string]> = [
 
 export const MASTERY_FIELDS: Array<[string, string]> = [
   ["meditation", "Meditation"],
+  ["slayer", "Slayer"],
+  ["village-mastery", "Village Mastery"],
   ["guild-mastery", "Guild Mastery"],
   ["shadow-mastery", "Shadow Mastery"],
   ["lunar-mastery", "Lunar Mastery"],
@@ -77,7 +79,11 @@ export function ProfileSkillsSection({
               max={600}
               onChange={(value) => onUpdateSkill(key, value)}
               badge={asc ? `Asc. ${asc}` : undefined}
-              source={fieldSource(`skills.${key}.level`) || fieldSource(`skills.${key}`)}
+              source={
+                fieldSource(`skills.${key}.level`) ||
+                fieldSource(`skills.${key}`) ||
+                (typeof currentLevel === "number" ? fieldSource("skills") : undefined)
+              }
             />
           );
         })}
@@ -103,7 +109,11 @@ export function ProfileSkillsSection({
               max={600}
               onChange={(value) => onUpdateSkill(key, value)}
               badge={asc ? `Asc. ${asc}` : undefined}
-              source={fieldSource(`skills.${key}.level`) || fieldSource(`skills.${key}`)}
+              source={
+                fieldSource(`skills.${key}.level`) ||
+                fieldSource(`skills.${key}`) ||
+                (typeof currentLevel === "number" ? fieldSource("skills") : undefined)
+              }
             />
           );
         })}

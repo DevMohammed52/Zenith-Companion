@@ -7,7 +7,7 @@ import styles from "../Profiles.module.css";
 import { ProfileNumberField } from "./ProfileControls";
 
 export const LEVEL_FIELDS: Array<[keyof CharacterProfile["levels"], string, { min: number; max: number }]> = [
-  ["totalLevel", "Total Level", { min: 20, max: 2300 }],
+  ["totalLevel", "Total Level", { min: 20, max: 10000 }],
   ["combat", "Combat", { min: 1, max: 600 }],
   ["strength", "Strength", { min: 1, max: 100 }],
   ["defence", "Defence", { min: 1, max: 100 }],

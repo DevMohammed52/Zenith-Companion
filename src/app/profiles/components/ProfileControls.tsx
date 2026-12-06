@@ -141,15 +141,17 @@ export function ProfileTextField({
   placeholder,
   source,
 }: ProfileTextFieldProps) {
+  const inputId = useId();
   return (
     <div className={styles.field}>
       <div className={styles.labelRow}>
-        <span className={styles.labelText}>{label}</span>
+        <label htmlFor={inputId} className={styles.labelText}>{label}</label>
         <span className={styles.labelMetaGroup}>
           <FieldSourceChip source={source} />
         </span>
       </div>
       <TextInput
+        id={inputId}
         aria-label={label}
         value={value}
         placeholder={placeholder}

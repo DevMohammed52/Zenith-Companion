@@ -10,7 +10,11 @@ import {
 } from "@/lib/profiles";
 import { sanitizeMuseumSnapshot } from "@/lib/museum";
 
-export type ImportedProfileDraft = Partial<Omit<CharacterProfile, "id" | "createdAt" | "updatedAt" | "fieldSources">> & {
+export type ImportedProfileDraft = Omit<
+  Partial<Omit<CharacterProfile, "id" | "createdAt" | "updatedAt" | "fieldSources">>,
+  "boosts"
+> & {
+  boosts?: Partial<CharacterProfile["boosts"]>;
   importSource?: Partial<ProfileImportSource>;
 };
 
@@ -410,6 +414,7 @@ export function normalizeIdleMmoProfileImport(input: {
   const stats = mapApiSkillMap(character.stats);
   const skills = mapApiSkillMap(character.skills);
   const levelSources = { ...skills, ...stats };
+  const barteringLevel = apiSkillLevel(levelSources, "bartering");
 
   return {
     name: cleanString(character.name, 40),
@@ -438,6 +443,9 @@ export function normalizeIdleMmoProfileImport(input: {
       dungeoneering: apiSkillLevel(levelSources, "dungeoneering"),
       petMastery: apiSkillLevel(levelSources, "pet-mastery"),
     },
+    ...(typeof barteringLevel === "number"
+      ? { boosts: { barteringLevel: Math.min(100, Math.max(0, Math.round(barteringLevel))) } }
+      : {}),
     skills: {
       ...skills,
       ...stats,
@@ -490,13 +498,31 @@ export function mergeImportedProfileDraft(
   importedAt = new Date().toISOString(),
 ): ImportedProfileMergeResult {
   const sanitizedExisting = sanitizeProfile(existing);
-  const draftPaths = collectImportDraftPaths(importedDraft);
+  const skillBarteringRaw = importedDraft.skills?.bartering?.level;
+  const fallbackBartering =
+    importedDraft.boosts?.barteringLevel === undefined &&
+    typeof skillBarteringRaw === "number" &&
+    Number.isFinite(skillBarteringRaw)
+      ? Math.min(100, Math.max(0, Math.round(skillBarteringRaw)))
+      : undefined;
+  const effectiveDraft: ImportedProfileDraft =
+    fallbackBartering !== undefined
+      ? {
+          ...importedDraft,
+          boosts: {
+            ...(importedDraft.boosts || {}),
+            barteringLevel: fallbackBartering,
+          },
+        }
+      : importedDraft;
+
+  const draftPaths = collectImportDraftPaths(effectiveDraft);
   const appliedPaths: string[] = [];
   const skippedManualPaths: string[] = [];
   const merged = JSON.parse(JSON.stringify(sanitizedExisting)) as Record<string, unknown>;
 
   for (const path of draftPaths) {
-    const nextValue = getPathValue(importedDraft, path);
+    const nextValue = getPathValue(effectiveDraft, path);
     if (typeof nextValue === "undefined") continue;
     if (shouldPreserveManual(sanitizedExisting, path, nextValue)) {
       skippedManualPaths.push(path);

@@ -26,6 +26,7 @@ import {
   checkImportStatusRateLimit,
   fingerprint,
 } from "../src/index.mjs";
+import { normalizeIdleMmoProfileImport } from "../src/normalize.mjs";
 
 class MemoryKV {
   constructor() {
@@ -3992,6 +3993,41 @@ async function json(response) {
   assert.equal(forceRefreshBody.status, "queued");
   assert.notEqual(forceRefreshBody.jobId, completedJobId, "Force refresh must queue a new job");
   assert.equal(e.DB.jobs.size, initialJobCount + 1, "Force refresh must create a new queued job in D1");
+}
+
+// Verify Worker profile normalization extracts boosts.barteringLevel (capped at 100) from character.skills.bartering
+{
+  const draft = normalizeIdleMmoProfileImport({
+    information: {
+      character: {
+        name: "BarterWorkerCheck",
+        class: "MIGHTY",
+        total_level: 2500,
+        skills: {
+          bartering: { level: 95, experience: 11037392 },
+          alchemy: { level: 110, experience: 25000000 },
+        },
+        stats: {
+          combat: { level: 100, experience: 15000000 },
+        },
+      },
+    },
+    importedAt: "2026-12-06T12:00:00.000Z",
+  });
+  assert.equal(draft.boosts?.barteringLevel, 95, "Worker draft must extract barteringLevel from character.skills.bartering");
+
+  const cappedDraft = normalizeIdleMmoProfileImport({
+    information: {
+      character: {
+        name: "BarterWorkerCapped",
+        skills: {
+          bartering: { level: 115, experience: 60000000 },
+        },
+      },
+    },
+    importedAt: "2026-12-06T12:00:00.000Z",
+  });
+  assert.equal(cappedDraft.boosts?.barteringLevel, 100, "Worker draft must clamp barteringLevel at 100");
 }
 
 await import("./adversarial-state-machine.test.mjs");

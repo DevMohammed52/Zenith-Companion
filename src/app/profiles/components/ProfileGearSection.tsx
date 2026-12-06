@@ -162,10 +162,13 @@ export function ProfileGearSection({
             fallbackIcon={resolvedFallbackIcon}
             onSelect={(item) => {
               const next = item as ProfileItemRecord | null;
-              patchActive({
-                gear: { ...profile.gear, [key]: next?.name || "" },
-                gearTiers: { ...profile.gearTiers, [key]: 1 },
-              });
+              patchActive(
+                {
+                  gear: { ...profile.gear, [key]: next?.name || "" },
+                  gearTiers: { ...profile.gearTiers, [key]: 1 },
+                },
+                { fieldPaths: [`gear.${key}`, `gearTiers.${key}`] },
+              );
             }}
           />
           {tiered && (
@@ -175,16 +178,22 @@ export function ProfileGearSection({
               min={1}
               max={maxTier}
               onChange={(value) => {
-                patchActive({
-                  gearTiers: {
-                    ...profile.gearTiers,
-                    [key]: value === "" ? "" : Math.min(Math.max(Number(value) || 1, 1), maxTier),
+                patchActive(
+                  {
+                    gearTiers: {
+                      ...profile.gearTiers,
+                      [key]: value === "" ? "" : Math.min(Math.max(Number(value) || 1, 1), maxTier),
+                    },
                   },
-                });
+                  { fieldPaths: [`gearTiers.${key}`] },
+                );
               }}
               onBlur={() => {
                 if (profile.gearTiers?.[key] === "") {
-                  patchActive({ gearTiers: { ...profile.gearTiers, [key]: 1 } });
+                  patchActive(
+                    { gearTiers: { ...profile.gearTiers, [key]: 1 } },
+                    { fieldPaths: [`gearTiers.${key}`] },
+                  );
                 }
               }}
               source={fieldSource(`gearTiers.${key}`)}
@@ -308,7 +317,10 @@ export function ProfileGearSection({
                 source={fieldSource(`tools.${key}`)}
                 onSelect={(item) => {
                   const next = item as ProfileItemRecord | null;
-                  patchActive({ tools: { ...profile.tools, [key]: next?.name || "" } });
+                  patchActive(
+                    { tools: { ...profile.tools, [key]: next?.name || "" } },
+                    { fieldPaths: [`tools.${key}`] },
+                  );
                 }}
               />
               <div className={styles.gearSummaryRow}>

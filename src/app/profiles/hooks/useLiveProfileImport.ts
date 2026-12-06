@@ -368,6 +368,7 @@ export function useLiveProfileImport({
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileReady, setTurnstileReady] = useState(!TURNSTILE_SITE_KEY);
   const [turnstileError, setTurnstileError] = useState("");
+  const [savedDraftIndexes, setSavedDraftIndexes] = useState<number[]>([]);
 
   const liveImportPollRef = useRef<number | null>(null);
   const liveImportAbortRef = useRef<AbortController | null>(null);
@@ -502,6 +503,7 @@ export function useLiveProfileImport({
         const nextResult = result ? { ...result, characters } : { characters: [] };
         setLiveImportResult(result ? { ...result, characters } : { characters: [] });
         setLiveImportSelectedIndex(0);
+        setSavedDraftIndexes([]);
         setLiveImportError(characters.length ? "" : "The import finished, but no visible character profile was returned.");
         saveLiveImportSnapshot({
           jobId,
@@ -594,9 +596,11 @@ export function useLiveProfileImport({
     setLiveImportProgress(null);
     setLiveImportResult(null);
     setLiveImportSelectedIndex(0);
+    setSavedDraftIndexes([]);
     setLiveImportError("");
     setLiveImportRetryAfterMs(null);
     setLiveImportEstimatedMs(null);
+    setSavedDraftIndexes([]);
     setImportReview(null);
     if (broadcast) {
       clearLiveImportSnapshot();
@@ -727,6 +731,7 @@ export function useLiveProfileImport({
     setLiveImportProgress(null);
     setLiveImportRetryAfterMs(null);
     setLiveImportEstimatedMs(null);
+    setSavedDraftIndexes([]);
     setImportReview(null);
     setLiveImportStatus("queued");
 
@@ -763,6 +768,7 @@ export function useLiveProfileImport({
         setLiveImportProgress(null);
         setLiveImportResult(nextResult);
         setLiveImportSelectedIndex(0);
+        setSavedDraftIndexes([]);
         setLiveImportError(characters.length ? "" : "The import finished, but no visible character profile was returned.");
         setLiveImportRetryAfterMs(null);
         setLiveImportEstimatedMs(null);
@@ -860,6 +866,7 @@ export function useLiveProfileImport({
     setLiveImportProgress(null);
     setLiveImportResult(cached.result);
     setLiveImportSelectedIndex(0);
+    setSavedDraftIndexes([]);
     setLiveImportError("");
     setLiveImportRetryAfterMs(null);
     setLiveImportEstimatedMs(null);
@@ -970,6 +977,7 @@ export function useLiveProfileImport({
     if (!profile || !importReview) return;
     updateProfile(profile.id, importReview.profile, { markFields: false });
     if (setTransferText) setTransferText("");
+    setSavedDraftIndexes((prev) => (prev.includes(liveImportSelectedIndex) ? prev : [...prev, liveImportSelectedIndex]));
     setToast(`Saved ${importReview.draftName || "imported details"} to ${profile.name || "the active profile"}. The other fetched characters are still available below.`);
     clearLiveImportSnapshot();
   };
@@ -994,6 +1002,7 @@ export function useLiveProfileImport({
       activeProfileId: created.id,
       profiles: [...profilesState.profiles, created],
     });
+    setSavedDraftIndexes((prev) => (prev.includes(liveImportSelectedIndex) ? prev : [...prev, liveImportSelectedIndex]));
     setToast(`Created ${created.name || "a new profile"} from the selected import. The fetched batch is still available.`);
     clearLiveImportSnapshot();
   };
@@ -1001,7 +1010,11 @@ export function useLiveProfileImport({
   const liveImportWaitText = formatWaitTime(liveImportProgress?.estimatedRemainingMs || liveImportEstimatedMs || undefined);
   const liveImportRetryText = formatWaitTime(liveImportRetryAfterMs || undefined);
   const liveImportBusy = liveImportStatus === "queued" || liveImportStatus === "running" || liveImportStatus === "waiting_for_budget";
-  const liveImportHasUnsavedResult = Boolean(liveImportResult?.characters?.length && importReview);
+  const liveImportHasUnsavedResult = Boolean(
+    liveImportResult?.characters?.length &&
+    importReview &&
+    !savedDraftIndexes.includes(liveImportSelectedIndex),
+  );
 
   const resolvedStep = resolveLiveImportStep(liveImportProgress, liveImportStatus);
   const isTerminalError = liveImportStatus === "error" || liveImportStatus === "expired";

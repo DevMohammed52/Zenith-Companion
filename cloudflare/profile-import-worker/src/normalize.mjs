@@ -451,6 +451,7 @@ export function normalizeIdleMmoProfileImport(input) {
   const stats = mapApiSkillMap(character.stats);
   const skills = mapApiSkillMap(character.skills);
   const levelSources = { ...skills, ...stats };
+  const barteringLevel = apiSkillLevel(levelSources, "bartering");
 
   return {
     name: cleanString(character.name, 40),
@@ -479,6 +480,9 @@ export function normalizeIdleMmoProfileImport(input) {
       dungeoneering: apiSkillLevel(levelSources, "dungeoneering"),
       petMastery: apiSkillLevel(levelSources, "pet-mastery"),
     },
+    ...(typeof barteringLevel === "number"
+      ? { boosts: { barteringLevel: Math.min(100, Math.max(0, Math.round(barteringLevel))) } }
+      : {}),
     skills: {
       ...skills,
       ...stats,

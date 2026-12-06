@@ -237,7 +237,10 @@ export function ProfilePetSection({
             value={profile.pet.stats[key]}
             step={key === "movementSpeed" || key === "criticalDamage" || key === "criticalChance" ? "0.01" : "1"}
             onChange={(value) =>
-              patchActive({ pet: { ...profile.pet, stats: { ...profile.pet.stats, [key]: value } } })
+              patchActive(
+                { pet: { ...profile.pet, stats: { ...profile.pet.stats, [key]: value } } },
+                { fieldPaths: [`pet.stats.${key}`] },
+              )
             }
             source={fieldSource(`pet.stats.${key}`)}
           />
