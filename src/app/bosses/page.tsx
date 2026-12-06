@@ -89,7 +89,7 @@ function BossesContent() {
                 ) : (
                     <>
                         <div className={styles.desktopTable}>
-                            <TableContainer ariaLabel="World boss timers and expected loot value">
+                            <TableContainer ariaLabel="World boss timers and expected loot value" maxHeight="min(72vh, 760px)">
                                 <Table hoverable>
                                     <TableHeader>
                                         <TableRow>

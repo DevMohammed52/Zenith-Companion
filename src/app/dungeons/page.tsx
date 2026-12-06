@@ -105,7 +105,7 @@ function DungeonsContent() {
               </Banner>
             )}
             <div className={styles.desktopTable}>
-              <TableContainer ariaLabel="Dungeon drop tables, shards, and profit ranking">
+              <TableContainer ariaLabel="Dungeon drop tables, shards, and profit ranking" maxHeight="min(72vh, 760px)">
                 <Table hoverable>
                   <TableHeader>
                     <TableRow>

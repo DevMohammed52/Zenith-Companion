@@ -269,8 +269,9 @@
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
   contain: layout paint;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
+  max-height: min(72vh, 760px);
+  overflow: auto;
+  overscroll-behavior: contain;
   position: relative;
   z-index: 1;
 }

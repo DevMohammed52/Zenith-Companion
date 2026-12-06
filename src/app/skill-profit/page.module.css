@@ -923,6 +923,18 @@
   gap: 0.35rem;
 }
 
+.liquidityTooltipTrigger {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  border-radius: 4px;
+}
+
+.liquidityTooltipTrigger:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
 .paginationWrap {
   margin-top: 0.85rem;
 }

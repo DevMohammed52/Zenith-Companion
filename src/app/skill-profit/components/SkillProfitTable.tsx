@@ -93,7 +93,7 @@ export function SkillProfitTable({
 
   return (
     <section className={styles.tableWrap} aria-label="Skill profit route results table">
-      <TableContainer ariaLabel="Skill profit route results">
+      <TableContainer ariaLabel="Skill profit route results" maxHeight="min(72vh, 760px)">
         <Table hoverable>
           <TableHeader>
             <TableRow>
@@ -264,7 +264,7 @@ export function SkillProfitTable({
                         {formatPriceSource(row.bestSaleSource)}
                       </Badge>
                       <Tooltip content={statusBadge.note || statusBadge.label}>
-                        <span tabIndex={0}>
+                        <span tabIndex={0} className={styles.liquidityTooltipTrigger}>
                           <Badge size="sm" variant={statusBadge.variant}>
                             {statusBadge.label}
                           </Badge>

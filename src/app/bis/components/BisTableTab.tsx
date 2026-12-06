@@ -147,7 +147,7 @@ export function BisTableTab({ state }: BisTableTabProps) {
         <>
           {/* Clean Scannable Desktop Table */}
           <div className={styles.desktopTableWrap}>
-            <TableContainer>
+            <TableContainer maxHeight="min(72vh, 760px)">
               <Table aria-label={`${slotLabel(state.slotFilter)} comparison table`}>
                 <TableHeader>
                   <TableRow>

@@ -3,6 +3,16 @@
 All notable changes to Zenith Companion will be documented in this file.
 Updates are organized chronologically by release date.
 
+## [2026-12-06]
+
+### Changed
+- **[2026-12-06 17:50] Sticky Table Headers & Pill Alignment**: Pinned table column headers while scrolling across calculator and database views (`/skill-profit`, `/alchemy`, `/alchemy/mythic`, `/bis`, `/dungeons`, `/bosses`, `/guilds`, `/items`), and aligned pill height and baseline spacing across row badges and duration/volume tags.
+- **[2026-12-06 17:50] Profile Masteries & Total Level Cap**: Added `Slayer` and `Village Mastery` to profile Skilling & Masteries, raised the `Total Level` cap to support ascended totals, and synced edits between `Bartering Level` and the Skilling tab.
+
+### Fixed
+- **[2026-12-06 17:50] Mobile Sidebar Close Click-Through**: Prevented taps on the mobile navigation close (`X`) button from passing through into the Search trigger underneath.
+- **[2026-12-06 17:50] Profile Bartering Auto-Save & Field Locking (`/profiles`)**: Populated `Bartering Level` automatically from imported character skills (including previously cached imports), unlocked starting a new import right after saving a character, and kept gear, pet, and daily streak updates from locking unrelated imported fields.
+
 ## [2026-11-28]
 
 ### Added

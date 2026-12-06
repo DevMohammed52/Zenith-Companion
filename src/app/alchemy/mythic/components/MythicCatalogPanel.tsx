@@ -284,7 +284,7 @@ export function MythicCatalogPanel({
           <>
             <div className={styles.desktopOnly}>
               {viewMode === "table" ? (
-                <TableContainer ariaLabel="Mythic Alchemy 21-recipe comparison table" scrollShadows>
+                <TableContainer ariaLabel="Mythic Alchemy 21-recipe comparison table" maxHeight="min(72vh, 760px)" scrollShadows>
                   <Table density="compact" hoverable>
                     <TableHeader sticky>
                       <TableRow>

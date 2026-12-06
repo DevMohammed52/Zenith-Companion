@@ -87,7 +87,7 @@ export function AlchemyTable({
   };
 
   return (
-    <TableContainer ariaLabel="Alchemy strategy results table" scrollShadows>
+    <TableContainer ariaLabel="Alchemy strategy results table" maxHeight="min(72vh, 760px)" scrollShadows>
       <Table density="compact" hoverable>
         <TableHeader sticky>
           <TableRow>

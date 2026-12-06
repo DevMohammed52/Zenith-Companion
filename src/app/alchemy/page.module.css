@@ -445,15 +445,18 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.08rem 0.42rem;
-  border-radius: 5px;
+  min-height: 20px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  box-sizing: border-box;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 0.69rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1;
   white-space: nowrap;
 }
 

@@ -89,7 +89,7 @@ export function GuildsTable({
       ) : (
         <>
           {showTableLayout && (
-            <TableContainer ariaLabel="Guild database results">
+            <TableContainer ariaLabel="Guild database results" maxHeight="min(72vh, 760px)">
               <Table density="normal" hoverable>
                 <TableCaption visuallyHidden>Guild database results</TableCaption>
                 <TableHeader sticky>
