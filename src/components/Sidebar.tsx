@@ -40,6 +40,12 @@ export default function Sidebar() {
     setMobileOpen(false);
   };
 
+  const handleCloseControlClick = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    event.preventDefault();
+    setMobileOpen(false);
+  };
+
   useEffect(() => {
     if (previousPathname.current === pathname) return;
     previousPathname.current = pathname;
@@ -98,11 +104,14 @@ export default function Sidebar() {
     const updateViewport = () => {
       setMobileViewport(query.matches);
       setViewportResolved(true);
+      if (!query.matches) {
+        setMobileOpen(false);
+      }
     };
     updateViewport();
     query.addEventListener("change", updateViewport);
     return () => query.removeEventListener("change", updateViewport);
-  }, []);
+  }, [setMobileOpen]);
 
   // Always keep the group of the active route open
   useEffect(() => {
@@ -193,7 +202,7 @@ export default function Sidebar() {
     <>
       {standardSidebarOpen && (
         <div
-          onClick={closeMobileMenu}
+          onClick={handleCloseControlClick}
           className={styles.mobileBackdrop}
           aria-hidden="true"
         />
@@ -238,7 +247,7 @@ export default function Sidebar() {
                 <button
                   ref={closeButtonRef}
                   type="button"
-                  onClick={closeMobileMenu}
+                  onClick={handleCloseControlClick}
                   className={styles.mobileClose}
                   aria-label="Close navigation menu"
                 >

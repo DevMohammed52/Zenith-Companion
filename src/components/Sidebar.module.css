@@ -24,6 +24,8 @@
 
 /* --- Brand Header (Pinned Top: 56px) --- */
 .brand {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -134,6 +136,8 @@
 }
 
 .mobileClose {
+  position: relative;
+  z-index: 3;
   display: none;
   align-items: center;
   justify-content: center;
@@ -144,6 +148,8 @@
   border: 1px solid transparent;
   color: var(--text-muted, #94a3b8);
   cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
 }
 
 .mobileClose:hover {
@@ -549,7 +555,7 @@
     box-shadow: none;
     transform: translateX(-100%);
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
-    z-index: 1200;
+    z-index: 1400;
   }
 
   .sidebarOpen {
@@ -565,7 +571,7 @@
     display: inline-flex;
     width: 44px;
     height: 44px;
-    margin-right: -6px;
+    margin-right: -4px;
   }
 
   .link {
@@ -586,7 +592,8 @@
     inset: 0;
     background: rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(8px);
-    z-index: 1199;
+    z-index: 1390;
+    touch-action: manipulation;
     animation: fadeIn 180ms ease forwards;
   }
 

@@ -38,6 +38,10 @@
 }
 
 @media (max-width: 1180px) {
+  .headerBehindDrawer {
+    pointer-events: none;
+  }
+
   .header {
     position: sticky;
     top: 0;
