@@ -26,8 +26,14 @@ import {
 } from "@/lib/mythic-alchemy";
 import { getMarketTaxMultiplier, getMarketTaxRate, usePreferences } from "@/lib/preferences";
 import { getProfileBarteringBoost, getProfileConquestRank } from "@/lib/profile-calculations";
-import { getProfileStorageKey } from "@/lib/profile-storage";
-import { getProfileSkillLevel, isStarterProfile, useProfiles } from "@/lib/profiles";
+import {
+  getProfileSkillLevel,
+  getProfileStorageKey,
+  isStarterProfile,
+  readProfileScopedStorage,
+  shouldUseLegacyProfileStorageFallback,
+  useProfiles,
+} from "@/lib/profiles";
 import type { AssaultRank } from "@/lib/skill-profit";
 import {
   DEFAULT_MYTHIC_LOADOUT,
@@ -101,11 +107,12 @@ export function useMythicAlchemyState() {
 
   useEffect(() => {
     setLoaded(false);
-    const legacyActive = activeProfileId ? [] : readJson(MYTHIC_STORAGE_KEYS.active, [], isStringArray);
-    const legacyRecipePrices = activeProfileId ? {} : readJson(MYTHIC_STORAGE_KEYS.recipePrices, {}, isNumberRecord);
-    const legacyUses = activeProfileId ? {} : readJson(MYTHIC_STORAGE_KEYS.uses, {}, isNumberRecord);
-    const legacyMatPrices = activeProfileId ? {} : readJson(MYTHIC_STORAGE_KEYS.materialPrices, {}, isNestedNumberRecord);
-    const legacySellPrices = activeProfileId ? {} : readJson(MYTHIC_STORAGE_KEYS.sellPrices, {}, isNumberRecord);
+    const allowLegacy = shouldUseLegacyProfileStorageFallback(configuredProfile);
+    const legacyActive = allowLegacy ? readJson(MYTHIC_STORAGE_KEYS.active, [], isStringArray) : [];
+    const legacyRecipePrices = allowLegacy ? readJson(MYTHIC_STORAGE_KEYS.recipePrices, {}, isNumberRecord) : {};
+    const legacyUses = allowLegacy ? readJson(MYTHIC_STORAGE_KEYS.uses, {}, isNumberRecord) : {};
+    const legacyMatPrices = allowLegacy ? readJson(MYTHIC_STORAGE_KEYS.materialPrices, {}, isNestedNumberRecord) : {};
+    const legacySellPrices = allowLegacy ? readJson(MYTHIC_STORAGE_KEYS.sellPrices, {}, isNumberRecord) : {};
 
     const hydratedActive = readJson(profileStorageKeys.active, legacyActive, isStringArray);
     setActiveRecipeNames(hydratedActive);
@@ -114,9 +121,7 @@ export function useMythicAlchemyState() {
     setCustomMaterialPrices(readJson(profileStorageKeys.materialPrices, legacyMatPrices, isNestedNumberRecord));
     setCustomSellPrices(readJson(profileStorageKeys.sellPrices, legacySellPrices, isNumberRecord));
 
-    const storedCostMode =
-      localStorage.getItem(profileStorageKeys.costMode) ??
-      (activeProfileId ? null : localStorage.getItem(MYTHIC_STORAGE_KEYS.costMode));
+    const storedCostMode = readProfileScopedStorage(MYTHIC_STORAGE_KEYS.costMode, configuredProfile);
     setRecipeCostMode(isMythicRecipeCostMode(storedCostMode) ? storedCostMode : "full");
     setLoadout(readMythicLoadoutSettings(MYTHIC_LOADOUT_STORAGE_KEY));
 

@@ -933,7 +933,7 @@ describe("Forge Lessons Calculator Logic & Invariance Contracts", () => {
   });
 
   it("verifies forge storage keys isolate per profile scope", async () => {
-    const { getProfileStorageKey } = await import("@/lib/profile-storage");
+    const { getProfileStorageKey } = await import("@/lib/profiles");
     const { FORGE_OWNED_STORAGE_KEY, FORGE_LESSON_QUEUE_STORAGE_KEY, FORGE_LESSON_GOAL_STORAGE_KEY } = await import("@/app/forge/hooks/useForgeLessons");
     const { FORGE_PLANNER_STORAGE_KEY } = await import("@/lib/forge-planner");
 

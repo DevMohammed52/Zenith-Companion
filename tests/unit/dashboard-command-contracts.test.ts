@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { getPetShowcaseProfile } from "@/app/types";
 import { calculateCraftingQueuePlan, type QueueItemLookup, type QueueMarketData } from "@/lib/crafting-queue";
 import { calculateEssenceSession, type EssenceItemLookup } from "@/lib/essences";
+import { buildPrePaintInitScript } from "@/lib/profile-starter";
 
 describe("dashboard command center contracts", () => {
   const pagePath = path.join(process.cwd(), "src", "app", "page.tsx");
@@ -95,8 +96,9 @@ describe("dashboard command center contracts", () => {
     expect(pageContent).toContain("calculateEssenceSession");
     expect(pageContent).toContain("getRankedProfitPerHour");
     expect(pageContent).toContain('row.saleSource === "market" ? (!row.isLiquid || row.stableVolume3d < minVolume) : false');
-    expect(pageContent).toMatch(/readMythicNamesFromKey\(activeMythicStorageKey\)[\s\S]*?\?\?\s*readMythicNamesFromKey\(MYTHIC_ACTIVE_RECIPES_STORAGE_KEY\)/);
-    expect(pageContent).toMatch(/readSkillProfitStateFromKey\(skillProfitStorageKey\)[\s\S]*?\?\?\s*readSkillProfitStateFromKey\(SKILL_PROFIT_STORAGE_KEY\)/);
+    expect(pageContent).toContain("shouldUseLegacyProfileStorageFallback(activeProfile)");
+    expect(pageContent).toMatch(/readMythicNamesFromKey\(activeMythicStorageKey\)[\s\S]*?readMythicNamesFromKey\(MYTHIC_ACTIVE_RECIPES_STORAGE_KEY\)/);
+    expect(pageContent).toMatch(/readSkillProfitStateFromKey\(skillProfitStorageKey\)[\s\S]*?readSkillProfitStateFromKey\(SKILL_PROFIT_STORAGE_KEY\)/);
   });
 
   it("passes profileClassName into calculateHousingBuffs and handles foundation, empty buffs, and local zone limits", () => {
@@ -164,10 +166,12 @@ describe("dashboard command center contracts", () => {
     const css = readFileSync(globalsCssPath, "utf-8");
     const indicatorCss = readFileSync(indicatorCssPath, "utf-8");
 
+    const prePaintScript = buildPrePaintInitScript();
     expect(pageContent).toContain('if (!profilesLoaded || typeof document === "undefined") return;');
-    expect(layoutContent).toContain("dataset.profileSetup");
-    expect(layoutContent).toContain("dataset.desktopNavigation");
-    expect(layoutContent).toContain("dataset.mobileNavigation");
+    expect(layoutContent).toContain("buildPrePaintInitScript()");
+    expect(prePaintScript).toContain("dataset.profileSetup");
+    expect(prePaintScript).toContain("dataset.desktopNavigation");
+    expect(prePaintScript).toContain("dataset.mobileNavigation");
     expect(layoutContent).toContain("Zenith Companion — IdleMMO Market & Character Tools");
     expect(layoutContent).not.toContain("transition: all 0.3s ease;");
     expect(existsSync(ogImagePath)).toBe(true);
@@ -183,9 +187,8 @@ describe("dashboard command center contracts", () => {
 
   it("isolates PRE_PAINT_INIT_SCRIPT preferences and profiles parsing and matches sanitizeProfile starter defaults", () => {
     const layoutContent = readFileSync(layoutPath, "utf-8");
-    const scriptMatch = layoutContent.match(/const PRE_PAINT_INIT_SCRIPT = `(.*?)`;/);
-    expect(scriptMatch).not.toBeNull();
-    const script = scriptMatch![1];
+    expect(layoutContent).toContain("buildPrePaintInitScript()");
+    const script = buildPrePaintInitScript();
 
     const runScript = (storage: Record<string, string>) => {
       const dataset: Record<string, string> = {};

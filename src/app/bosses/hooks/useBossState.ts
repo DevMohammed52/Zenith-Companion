@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useItemModal } from "@/context/ItemModalContext";
 import { formatCountdown } from "@/lib/format";
 import { getMarketTaxMultiplier, usePreferences } from "@/lib/preferences";
-import { useProfiles } from "@/lib/profiles";
+import { getProfileStorageKey, readProfileScopedStorage, useProfiles } from "@/lib/profiles";
 import {
     getItemEffectBonus,
     getProfileBarteringBoost,
@@ -26,7 +26,6 @@ import {
     isTeleportDiscountClass,
     getRoutineBossKey,
 } from "@/lib/world-boss-routing";
-import { getProfileStorageKey } from "@/lib/profile-storage";
 import {
     WORLD_BOSS_ROUTINE_STORAGE_KEY,
     WORLD_BOSS_ITEM_MODIFIER_STORAGE_KEY,
@@ -106,7 +105,7 @@ export function useBossState() {
     useEffect(() => {
         setRoutineSettingsLoaded(false);
         try {
-            const stored = localStorage.getItem(routineStorageKey) ?? (activeProfileId ? null : localStorage.getItem(WORLD_BOSS_ROUTINE_STORAGE_KEY));
+            const stored = readProfileScopedStorage(WORLD_BOSS_ROUTINE_STORAGE_KEY, activeProfile);
             if (stored) {
                 const saved = JSON.parse(stored);
                 if (Array.isArray(saved.routineBossKeys)) {
@@ -149,7 +148,7 @@ export function useBossState() {
         } finally {
             setRoutineSettingsLoaded(true);
         }
-    }, [activeProfileId, routineStorageKey]);
+    }, [activeProfile, activeProfileId, routineStorageKey]);
 
     // Save routine planner settings
     useEffect(() => {
@@ -180,12 +179,12 @@ export function useBossState() {
     // Load item modifier profile setting
     useEffect(() => {
         try {
-            const stored = localStorage.getItem(worldBossItemStorageKey) ?? (activeProfileId ? null : localStorage.getItem(WORLD_BOSS_ITEM_MODIFIER_STORAGE_KEY));
+            const stored = readProfileScopedStorage(WORLD_BOSS_ITEM_MODIFIER_STORAGE_KEY, activeProfile);
             setWorldBossItemModifierName(typeof stored === "string" ? stored : "");
         } catch {
             setWorldBossItemModifierName("");
         }
-    }, [activeProfileId, worldBossItemStorageKey]);
+    }, [activeProfile, activeProfileId, worldBossItemStorageKey]);
 
     // Save item modifier
     useEffect(() => {

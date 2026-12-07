@@ -8,8 +8,11 @@ import {
   sanitizeCraftingQueue,
   sanitizeQueueQty,
 } from '@/lib/crafting-queue';
-import { useProfiles } from '@/lib/profiles';
-import { getProfileStorageKey } from '@/lib/profile-storage';
+import {
+  getProfileStorageKey,
+  shouldUseLegacyProfileStorageFallback,
+  useProfiles,
+} from '@/lib/profiles';
 import { useToast } from '@/components/ui/Toast';
 
 interface CraftingContextType {
@@ -38,21 +41,22 @@ export function CraftingProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setIsLoaded(false);
-    const nextQueue = readStoredQueue(storageKey, activeProfileId ? undefined : CRAFTING_QUEUE_STORAGE_KEY);
+    const legacyKey = shouldUseLegacyProfileStorageFallback(activeProfile) ? CRAFTING_QUEUE_STORAGE_KEY : undefined;
+    const nextQueue = readStoredQueue(storageKey, legacyKey);
     setQueue(nextQueue);
     setLoadedStorageKey(storageKey);
     loadedStorageKeyRef.current = storageKey;
     setIsLoaded(true);
 
     const handleStorageUpdate = (event: StorageEvent) => {
-      if (event.key === storageKey || event.key === null) {
-        setQueue(readStoredQueue(storageKey, activeProfileId ? undefined : CRAFTING_QUEUE_STORAGE_KEY));
+      if (event.key === storageKey || (legacyKey && event.key === legacyKey) || event.key === null) {
+        setQueue(readStoredQueue(storageKey, legacyKey));
       }
     };
 
     window.addEventListener("storage", handleStorageUpdate);
     return () => window.removeEventListener("storage", handleStorageUpdate);
-  }, [activeProfileId, storageKey]);
+  }, [activeProfile, activeProfileId, storageKey]);
 
   useEffect(() => {
     if (isLoaded && loadedStorageKey === storageKey && loadedStorageKeyRef.current === storageKey) {

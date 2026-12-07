@@ -11,6 +11,7 @@ import UsageTracker from "@/components/UsageTracker";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
 import OfflineSupport from "@/components/OfflineSupport";
 import PwaInstallPromptCapture from "@/components/PwaInstallPromptCapture";
+import { buildPrePaintInitScript } from "@/lib/profile-starter";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zenith-companion.vercel.app"),
@@ -137,7 +138,7 @@ const jsonLd = {
   ],
 };
 
-const PRE_PAINT_INIT_SCRIPT = `(function(){var d=document.documentElement;d.dataset.theme="ember";d.dataset.desktopNavigation="sidebar";d.dataset.mobileNavigation="standard";d.dataset.profileSetup="needed";try{var rawPref=localStorage.getItem("zenith_preferences");var pref=rawPref?JSON.parse(rawPref):null;if(pref&&typeof pref.theme==="string")d.dataset.theme=pref.theme;if(pref&&pref.desktopNavigationStyle==="dock")d.dataset.desktopNavigation="dock";if(pref&&pref.mobileNavigationStyle==="command")d.dataset.mobileNavigation="command";}catch(e){}try{var rawProf=localStorage.getItem("zenith_character_profiles_v1");var profState=rawProf?JSON.parse(rawProf):null;var list=profState&&Array.isArray(profState.profiles)?profState.profiles:[];var active=list.find(function(p){return p&&p.id===profState.activeProfileId;})||list[0]||null;var totalLvl=active&&active.levels&&active.levels.totalLevel!==undefined?Number(active.levels.totalLevel):20;var combatLvl=active&&active.levels&&active.levels.combat!==undefined?Number(active.levels.combat):1;var barterLvl=active&&active.boosts&&active.boosts.barteringLevel!==undefined?Number(active.boosts.barteringLevel):0;var cls=active&&typeof active.className==="string"&&active.className?active.className:"Warrior";var isStarter=!active||(String(active.name||"Main Character").trim()==="Main Character"&&cls==="Warrior"&&totalLvl===20&&combatLvl===1&&barterLvl===0&&(!active.importSource||active.importSource.mode==="manual")&&(!active.importSource||!Array.isArray(active.importSource.importedSections)||active.importSource.importedSections.length===0)&&(!active.fieldSources||Object.keys(active.fieldSources).length===0));d.dataset.profileSetup=isStarter?"needed":"ready";}catch(e){}})();`;
+const PRE_PAINT_INIT_SCRIPT = buildPrePaintInitScript();
 
 export default function RootLayout({
   children,

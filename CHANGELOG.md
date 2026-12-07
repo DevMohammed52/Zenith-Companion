@@ -3,6 +3,12 @@
 All notable changes to Zenith Companion will be documented in this file.
 Updates are organized chronologically by release date.
 
+## [2026-12-08]
+
+### Fixed
+- **[2026-12-08 00:41] Daily Streak Auto-Update Across All Pages**: Daily Streak Magic Find now advances automatically across UTC daily resets from any page instead of requiring a visit to `/profiles`.
+- **[2026-12-08 00:41] Manual Stat Preservation & Alt Data Isolation**: Manually edited Combat and Pet stats now stay intact when changing equipment or skill levels, and Alt characters stay separated from legacy single-character Crafting, Forge, and Skill Profit saved settings.
+
 ## [2026-12-07]
 
 ### Changed

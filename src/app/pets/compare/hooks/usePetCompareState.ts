@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getProfileStorageKey } from "@/lib/profile-storage";
-import { useProfiles } from "@/lib/profiles";
+import { getProfileStorageKey, readProfileScopedStorage, useProfiles } from "@/lib/profiles";
 import {
   COMPARISON_STAT_KEYS,
   QUALITY_ORDER,
@@ -102,7 +101,7 @@ export function usePetCompareState() {
     } catch {}
 
     try {
-      const raw = localStorage.getItem(storageKey) ?? (activeProfileId ? null : localStorage.getItem(STORAGE_KEY));
+      const raw = readProfileScopedStorage(STORAGE_KEY, activeProfile);
       if (raw) {
         const stored = JSON.parse(raw) as CompareState;
         if (!hasUrlSelection) {

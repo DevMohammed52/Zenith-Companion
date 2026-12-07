@@ -2,9 +2,15 @@
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { PREFERENCE_STORAGE_KEY, usePreferences } from "@/lib/preferences";
-import { getProfileSkillLevel, isStarterProfile, useProfiles } from "@/lib/profiles";
+import {
+  getProfileSkillLevel,
+  getProfileStorageKey,
+  isStarterProfile,
+  readProfileScopedStorage,
+  shouldUseLegacyProfileStorageFallback,
+  useProfiles,
+} from "@/lib/profiles";
 import { getProfileBarteringBoost } from "@/lib/profile-calculations";
-import { getProfileStorageKey } from "@/lib/profile-storage";
 import {
   DEFAULT_PAGE_SIZE,
   DEFAULT_SETTINGS,
@@ -128,11 +134,12 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
 
   // Multi-tab storage event synchronization
   useEffect(() => {
+    const legacyFallback = shouldUseLegacyProfileStorageFallback(configuredProfile);
     const handleStorage = (event: StorageEvent) => {
       if (
         event.key === null ||
         event.key === storageKey ||
-        event.key === STORAGE_KEY ||
+        (legacyFallback && event.key === STORAGE_KEY) ||
         event.key === PREFERENCE_STORAGE_KEY
       ) {
         setStorageReloadTick((tick) => tick + 1);
@@ -140,7 +147,7 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     };
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
-  }, [storageKey]);
+  }, [configuredProfile, storageKey]);
 
   // Hydration from Local Storage
   useEffect(() => {
@@ -164,7 +171,7 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     let nextPageSize = DEFAULT_STATE.pageSize || DEFAULT_PAGE_SIZE;
 
     try {
-      const stored = localStorage.getItem(storageKey) || localStorage.getItem(STORAGE_KEY);
+      const stored = readProfileScopedStorage(STORAGE_KEY, configuredProfile);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {

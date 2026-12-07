@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
-import type { CharacterProfile, ProfileFieldSource } from "@/lib/profiles";
+import { getProfileSkillInputLevel, type CharacterProfile, type ProfileFieldSource } from "@/lib/profiles";
 import styles from "../Profiles.module.css";
 import { ProfileNumberField } from "./ProfileControls";
+
+export { getProfileSkillInputLevel as getSkillInputLevel };
 
 export const SKILL_FIELDS: Array<[string, string]> = [
   ["woodcutting", "Woodcutting"],
@@ -27,18 +29,6 @@ export const MASTERY_FIELDS: Array<[string, string]> = [
   ["yule-mastery", "Yule Mastery"],
 ];
 
-export function getSkillInputLevel(
-  skills: CharacterProfile["skills"] | undefined,
-  skillKey: string,
-): number | "" {
-  if (!skills) return "";
-  const entry =
-    skills[skillKey] ??
-    skills[skillKey.replace(/-/g, "_")] ??
-    skills[skillKey.replace(/_/g, "-")];
-  return typeof entry?.level === "number" || entry?.level === "" ? entry.level : "";
-}
-
 export interface ProfileSkillsSectionProps {
   skills: CharacterProfile["skills"] | undefined;
   getSkillInputLevel?: (skillKey: string) => number | "";
@@ -54,7 +44,7 @@ export function ProfileSkillsSection({
 }: ProfileSkillsSectionProps) {
   const resolveLevel = (key: string) => {
     if (customGetLevel) return customGetLevel(key);
-    return getSkillInputLevel(skills, key);
+    return getProfileSkillInputLevel(skills, key);
   };
 
   return (

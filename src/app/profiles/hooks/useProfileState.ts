@@ -2,8 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  collectProfileFieldPaths,
   createDefaultProfile,
+  currentUtcResetDate,
+  daysBetweenUtcDates,
+  findProfileSkillEntry,
+  getProfileSkillInputLevel,
   MAX_PROFILES,
+  updateMagicFindFromStreak,
   useProfiles,
   type CharacterProfile,
   type CombatStyle,
@@ -20,8 +26,10 @@ import {
   calculateProfileSecondaryStats,
   barteringBuffPercent,
   dailyStreakMagicFind,
+  deriveProfileWritePatch,
   getClassInfo,
   getPetMasteryStatBonus,
+  PROFILE_PET_STAT_FIELDS,
   sortProfileItems,
   type ClassInfo,
   type PetDatabaseRecord,
@@ -40,42 +48,10 @@ import {
 } from "@/lib/local-backup";
 import { useModalA11y } from "@/lib/use-modal-a11y";
 import { PROFILE_BACKUP_HASH, PROFILE_SECTION_IDS, type ProfileSectionId } from "../types";
-import { SECONDARY_FIELDS } from "../components/ProfileCombatSection";
-import { PET_STAT_FIELDS, type PetPickerValue } from "../components/ProfilePetSection";
+import type { PetPickerValue } from "../components/ProfilePetSection";
 import { CHARACTER_HASH_PATTERN } from "./useLiveProfileImport";
 
-export function currentUtcResetDate(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-export function daysBetweenUtcDates(fromDate: string, toDate: string): number {
-  const from = Date.parse(`${fromDate}T00:00:00.000Z`);
-  const to = Date.parse(`${toDate}T00:00:00.000Z`);
-  if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return 0;
-  return Math.floor((to - from) / 86_400_000);
-}
-
-export function updateMagicFindFromStreak(
-  magicFind: CharacterProfile["magicFind"],
-  nextDailyStreak: number | "",
-) {
-  const previousBonus = dailyStreakMagicFind(magicFind.dailyStreak);
-  const nextBonus = dailyStreakMagicFind(nextDailyStreak);
-  const syncValue = (current: number | "") => {
-    const numeric = Number(current || 0);
-    if (numeric === previousBonus || numeric < nextBonus) return nextBonus;
-    return current;
-  };
-
-  return {
-    ...magicFind,
-    dailyStreak: nextDailyStreak,
-    dailyStreakLastAutoDate: currentUtcResetDate(),
-    combat: syncValue(magicFind.combat),
-    dungeon: syncValue(magicFind.dungeon),
-    worldBoss: syncValue(magicFind.worldBoss),
-  };
-}
+export { currentUtcResetDate, daysBetweenUtcDates, updateMagicFindFromStreak };
 
 export function profilePetSnapshotKey(pet: Pick<CharacterProfile["pet"], "species" | "level" | "evolution">): string {
   return `${pet.species.toLowerCase()}::${pet.level || ""}::${pet.evolution || ""}`;
@@ -204,12 +180,18 @@ export function useProfileState(): UseProfileStateReturn {
   const [petDb, setPetDb] = useState<{ pets: PetDatabaseRecord[]; mastery?: { levels?: PetMasteryLevelRecord[] } } | null>(null);
 
   const confirmCancelRef = useRef<HTMLButtonElement | null>(null);
-  const lastAutoStatKey = useRef("");
-  const lastPetStatKey = useRef("");
 
   const profile = activeProfile;
   const backupDue = state.profiles.length > 0 && (!lastBackupAt || Date.now() - lastBackupAt > PROFILE_BACKUP_DUE_MS);
-  const needsItemData = activeProfileSection === "gear";
+  const hasEquippedGear = Boolean(profile && Object.values(profile.gear || {}).some(Boolean));
+  const needsItemData =
+    activeProfileSection === "gear" ||
+    (hasEquippedGear && (
+      activeProfileSection === "identity" ||
+      activeProfileSection === "levels" ||
+      activeProfileSection === "pet" ||
+      activeProfileSection === "combat"
+    ));
   const needsPetData = activeProfileSection === "pet" || activeProfileSection === "levels";
   const { allItemsDb, catalogIndexes } = useCatalogData({ autoLoad: needsItemData });
 
@@ -320,25 +302,28 @@ export function useProfileState(): UseProfileStateReturn {
     profile ? calculateProfileSecondaryStats(profile, itemByName) : null
   ), [itemByName, profile]);
 
-  const autoStatKey = useMemo(() => {
-    if (!profile) return "";
-    return JSON.stringify({
-      className: profile.className,
-      levels: profile.levels,
-      gear: profile.gear,
-      gearTiers: profile.gearTiers,
-      petStats: profile.pet.stats,
-    });
-  }, [profile]);
-
   const combatStatTotal = calculatedSecondary
     ? calculatedSecondary.attackPower + calculatedSecondary.protection + calculatedSecondary.agility + calculatedSecondary.accuracy
     : 0;
 
   const patchActive = useCallback((patch: Partial<CharacterProfile>, options?: ProfileUpdateOptions) => {
     if (!profile) return;
-    updateProfile(profile.id, patch, options);
-  }, [profile, updateProfile]);
+    const explicitPaths = options?.fieldPaths || collectProfileFieldPaths(patch);
+    const derived = deriveProfileWritePatch(profile, patch, {
+      itemByName,
+      selectedPet,
+      petDbMasteryLevels: petDb?.mastery?.levels,
+      explicitFieldPaths: explicitPaths,
+    });
+    updateProfile(profile.id, derived.patch, {
+      ...options,
+      fieldPaths: explicitPaths,
+      calculatedFieldPaths: [
+        ...(options?.calculatedFieldPaths || []),
+        ...derived.calculatedFieldPaths,
+      ],
+    });
+  }, [itemByName, petDb?.mastery?.levels, profile, selectedPet, updateProfile]);
 
   const fieldSource = useCallback((path: string) => profile?.fieldSources?.[path], [profile?.fieldSources]);
 
@@ -387,21 +372,13 @@ export function useProfileState(): UseProfileStateReturn {
   }, [patchActive, profile]);
 
   const getSkillInputLevel = useCallback((skillKey: string): number | "" => {
-    if (!profile?.skills) return "";
-    const entry =
-      profile.skills[skillKey] ??
-      profile.skills[skillKey.replace(/-/g, "_")] ??
-      profile.skills[skillKey.replace(/_/g, "-")];
-    return typeof entry?.level === "number" || entry?.level === "" ? entry.level : "";
+    return getProfileSkillInputLevel(profile?.skills, skillKey);
   }, [profile?.skills]);
 
   const updateSkillLevel = useCallback((skillKey: string, levelValue: number | "") => {
     if (!profile) return;
     const currentSkills = profile.skills || {};
-    const existing =
-      currentSkills[skillKey] ??
-      currentSkills[skillKey.replace(/-/g, "_")] ??
-      currentSkills[skillKey.replace(/_/g, "-")];
+    const existing = findProfileSkillEntry(currentSkills, skillKey);
     const nextEntry: ProfileSkillSnapshot = {
       level: levelValue,
       experience: existing?.experience ?? "",
@@ -424,59 +401,6 @@ export function useProfileState(): UseProfileStateReturn {
       source: "manual",
       fieldPaths: paths,
     });
-  }, [patchActive, profile]);
-
-  useEffect(() => {
-    if (!profile || !calculatedSecondary || !autoStatKey || !Object.keys(itemByName).length) return;
-    if (lastAutoStatKey.current === autoStatKey) return;
-    lastAutoStatKey.current = autoStatKey;
-    const current = profile.secondaryStats;
-    const changed = SECONDARY_FIELDS.some(([key]) => Number(current[key] || 0) !== Number(calculatedSecondary[key] || 0));
-    if (changed) {
-      patchActive(
-        { secondaryStats: calculatedSecondary },
-        { source: "calculated", fieldPaths: SECONDARY_FIELDS.map(([key]) => `secondaryStats.${key}`) },
-      );
-    }
-  }, [autoStatKey, calculatedSecondary, itemByName, patchActive, profile]);
-
-  useEffect(() => {
-    if (!profile || !selectedPet) return;
-    const petStatKey = JSON.stringify({
-      species: selectedPet.name,
-      level: profile.pet.level || 1,
-      evolution: profile.pet.evolution || 0,
-      petMasteryBonus,
-    });
-    if (lastPetStatKey.current === petStatKey) return;
-    lastPetStatKey.current = petStatKey;
-    const nextStats = calculatePetStats(selectedPet, profile.pet.level || 1, profile.pet.evolution || 0, petMasteryBonus);
-    const changed = PET_STAT_FIELDS.some(([key]) => Number(profile.pet.stats[key] || 0) !== Number(nextStats[key] || 0));
-    if (!changed) return;
-    patchActive(
-      { pet: { ...profile.pet, stats: nextStats } },
-      { source: "calculated", fieldPaths: PET_STAT_FIELDS.map(([key]) => `pet.stats.${key}`) },
-    );
-  }, [patchActive, petMasteryBonus, profile, selectedPet]);
-
-  useEffect(() => {
-    if (!profile) return;
-    const today = currentUtcResetDate();
-    const lastAutoDate = profile.magicFind.dailyStreakLastAutoDate;
-    if (!lastAutoDate) {
-      patchActive(
-        { magicFind: { ...profile.magicFind, dailyStreakLastAutoDate: today } },
-        { source: "calculated", fieldPaths: ["magicFind.dailyStreakLastAutoDate"] },
-      );
-      return;
-    }
-    const elapsedDays = daysBetweenUtcDates(lastAutoDate, today);
-    if (elapsedDays <= 0 || profile.magicFind.dailyStreak === "") return;
-    const nextDailyStreak = Math.max(0, Number(profile.magicFind.dailyStreak || 0) + elapsedDays);
-    patchActive(
-      { magicFind: updateMagicFindFromStreak(profile.magicFind, nextDailyStreak) },
-      { source: "calculated", fieldPaths: ["magicFind.dailyStreak", "magicFind.dailyStreakLastAutoDate"] },
-    );
   }, [patchActive, profile]);
 
   const updateDailyStreak = useCallback((value: number | "") => {
@@ -526,12 +450,6 @@ export function useProfileState(): UseProfileStateReturn {
         stats: { ...ownedPet.stats },
         notes: ownedPet.notes || `${ownedPet.nickname || ownedPet.species} owned snapshot`,
       };
-      lastPetStatKey.current = JSON.stringify({
-        species: ownedPet.species,
-        level: nextPet.level,
-        evolution: nextPet.evolution,
-        petMasteryBonus,
-      });
       patchActive(
         {
           pet: nextPet,
@@ -548,24 +466,32 @@ export function useProfileState(): UseProfileStateReturn {
 
     const pet = selection.pet;
     const stats = calculatePetStats(pet, profile.pet.level || 1, profile.pet.evolution || 0, petMasteryBonus);
-    patchActive({
-      pet: {
-        ...profile.pet,
-        species: pet.name,
-        quality: pet.quality || "",
-        stats,
-        notes: `${pet.name}${pet.acquisition?.[0]?.boss ? ` from ${pet.acquisition[0].boss}` : ""}`,
+    patchActive(
+      {
+        pet: {
+          ...profile.pet,
+          species: pet.name,
+          quality: pet.quality || "",
+          stats,
+          notes: `${pet.name}${pet.acquisition?.[0]?.boss ? ` from ${pet.acquisition[0].boss}` : ""}`,
+        },
+        ownedPets: profile.ownedPets.map((ownedPet) => ({ ...ownedPet, active: false, equipped: false })),
       },
-      ownedPets: profile.ownedPets.map((ownedPet) => ({ ...ownedPet, active: false, equipped: false })),
-    });
+      {
+        fieldPaths: ["pet.species", "pet.quality", "pet.notes", "ownedPets"],
+        calculatedFieldPaths: PROFILE_PET_STAT_FIELDS.map((key) => `pet.stats.${key}`),
+      },
+    );
   }, [patchActive, petMasteryBonus, profile]);
 
   const updatePetFormula = useCallback((patch: Partial<CharacterProfile["pet"]>) => {
     if (!profile) return;
     const nextPet = { ...profile.pet, ...patch };
-    const stats = selectedPet ? calculatePetStats(selectedPet, nextPet.level, nextPet.evolution, petMasteryBonus) : nextPet.stats;
-    patchActive({ pet: { ...nextPet, stats } });
-  }, [patchActive, petMasteryBonus, profile, selectedPet]);
+    patchActive(
+      { pet: nextPet },
+      { fieldPaths: Object.keys(patch).map((key) => `pet.${key}`) },
+    );
+  }, [patchActive, profile]);
 
   const handleExport = useCallback(async () => {
     const payload = exportProfiles();

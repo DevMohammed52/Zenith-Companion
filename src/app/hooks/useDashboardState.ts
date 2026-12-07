@@ -24,11 +24,13 @@ import type { WorldLocation } from "@/lib/locations";
 import { MYTHIC_ACTIVE_RECIPES_STORAGE_KEY } from "@/lib/mythic-alchemy";
 import { usePreferences } from "@/lib/preferences";
 import { getProfileBarteringBoost, getProfileConquestRank } from "@/lib/profile-calculations";
-import { getProfileStorageKey } from "@/lib/profile-storage";
 import {
   DEFAULT_PROFILE_BACKGROUND_IMAGE_URL,
   DEFAULT_PROFILE_SKIN_IMAGE_URL,
+  getProfileStorageKey,
   isStarterProfile,
+  readProfileScopedStorage,
+  shouldUseLegacyProfileStorageFallback,
   useProfiles,
 } from "@/lib/profiles";
 import type { QualityName } from "@/lib/quality";
@@ -208,11 +210,11 @@ export function useDashboardState(): UseDashboardStateReturn {
     [activeProfile?.id],
   );
   const forgePlannerStorageKey = useMemo(
-    () => getProfileStorageKey(FORGE_PLANNER_STORAGE_KEY, activeProfile?.id) ?? FORGE_PLANNER_STORAGE_KEY,
+    () => getProfileStorageKey(FORGE_PLANNER_STORAGE_KEY, activeProfile?.id),
     [activeProfile?.id],
   );
   const skillProfitStorageKey = useMemo(
-    () => getProfileStorageKey(SKILL_PROFIT_STORAGE_KEY, activeProfile?.id) ?? SKILL_PROFIT_STORAGE_KEY,
+    () => getProfileStorageKey(SKILL_PROFIT_STORAGE_KEY, activeProfile?.id),
     [activeProfile?.id],
   );
 
@@ -235,18 +237,15 @@ export function useDashboardState(): UseDashboardStateReturn {
   }, [activeProfile, profilesLoaded]);
 
   const syncLocalDashboardStorage = useCallback(() => {
+    const legacyFallback = shouldUseLegacyProfileStorageFallback(activeProfile);
     setActiveMythicNames(
       readMythicNamesFromKey(activeMythicStorageKey)
-        ?? readMythicNamesFromKey(MYTHIC_ACTIVE_RECIPES_STORAGE_KEY)
+        ?? (legacyFallback ? readMythicNamesFromKey(MYTHIC_ACTIVE_RECIPES_STORAGE_KEY) : null)
         ?? [],
     );
 
     try {
-      const savedForge =
-        localStorage.getItem(forgePlannerStorageKey)
-        ?? (forgePlannerStorageKey !== FORGE_PLANNER_STORAGE_KEY
-          ? localStorage.getItem(FORGE_PLANNER_STORAGE_KEY)
-          : null);
+      const savedForge = readProfileScopedStorage(FORGE_PLANNER_STORAGE_KEY, activeProfile);
       if (!savedForge) {
         setForgeLines([]);
       } else {
@@ -259,10 +258,10 @@ export function useDashboardState(): UseDashboardStateReturn {
 
     setPersistedSkillProfit(
       readSkillProfitStateFromKey(skillProfitStorageKey)
-        ?? readSkillProfitStateFromKey(SKILL_PROFIT_STORAGE_KEY)
+        ?? (legacyFallback ? readSkillProfitStateFromKey(SKILL_PROFIT_STORAGE_KEY) : null)
         ?? DEFAULT_PERSISTED_SKILL_PROFIT,
     );
-  }, [activeMythicStorageKey, forgePlannerStorageKey, skillProfitStorageKey]);
+  }, [activeMythicStorageKey, activeProfile, skillProfitStorageKey]);
 
   useEffect(() => {
     syncLocalDashboardStorage();

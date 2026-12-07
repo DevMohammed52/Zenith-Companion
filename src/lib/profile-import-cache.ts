@@ -1,4 +1,5 @@
 import type { ImportedProfileDraft } from "@/lib/profile-import";
+import { sanitizeAltMuseumSnapshot } from "@/lib/profiles";
 
 export const IMPORT_CACHE_STORAGE_KEY = "zenith.profileImport.cache.v1";
 export const IMPORT_CACHE_EVENT = "zenith-import-cache-updated";
@@ -50,20 +51,10 @@ function sanitizeCachedEntryResult(result: LiveProfileImportResult, rootHashTail
   const rootTail = rootHashTail || result.characters[0]?.draft?.importSource?.characterHashTail;
   const characters = result.characters.map((char, index) => {
     if (index === 0 || !char?.draft) return char;
-    const draft = { ...char.draft };
-    const altHashTail = draft.importSource?.characterHashTail;
-    const museumTail = draft.museum?.sourceHashTail;
-
-    if (draft.museum && ((rootTail && museumTail === rootTail) || (altHashTail && museumTail && altHashTail !== museumTail))) {
-      draft.museum = undefined;
-      if (draft.importSource?.importedSections) {
-        draft.importSource = {
-          ...draft.importSource,
-          importedSections: draft.importSource.importedSections.filter((section) => section !== "museum"),
-        };
-      }
-    }
-    return { ...char, draft };
+    return {
+      ...char,
+      draft: sanitizeAltMuseumSnapshot(char.draft, { rootHashTail: rootTail }),
+    };
   });
   return { ...result, characters };
 }

@@ -460,3 +460,106 @@ export function calculateProfileSecondaryStats(
     damage: roundStat(totals.damage),
   };
 }
+
+const PROFILE_SECONDARY_STAT_FIELDS: ReadonlyArray<keyof CharacterProfile["secondaryStats"]> = [
+  "attackPower",
+  "protection",
+  "agility",
+  "accuracy",
+  "criticalChance",
+  "criticalDamage",
+  "movementSpeed",
+  "damage",
+];
+
+export const PROFILE_PET_STAT_FIELDS: ReadonlyArray<keyof CharacterProfile["pet"]["stats"]> = [
+  "agility",
+  "accuracy",
+  "protection",
+  "attackPower",
+  "movementSpeed",
+  "maxHealth",
+  "maxStamina",
+  "criticalDamage",
+  "criticalChance",
+];
+
+/** Derives non-manual pet and combat secondary stats synchronously at write time. */
+export function deriveProfileWritePatch(
+  profile: CharacterProfile,
+  patch: Partial<CharacterProfile>,
+  context: {
+    itemByName: Record<string, ProfileItemRecord | undefined>;
+    selectedPet?: PetDatabaseRecord;
+    petDbMasteryLevels?: PetMasteryLevelRecord[];
+    explicitFieldPaths?: string[];
+  },
+): { patch: Partial<CharacterProfile>; calculatedFieldPaths: string[] } {
+  const nextPatch: Partial<CharacterProfile> = { ...patch };
+  const calculatedFieldPaths: string[] = [];
+
+  const explicitPetStatsEdit = Boolean(
+    context.explicitFieldPaths?.some((path) => path === "pet" || path.startsWith("pet.stats")),
+  );
+  const petFormulaChanged = Boolean(
+    (patch.pet && (
+      (patch.pet.level !== undefined && patch.pet.level !== profile.pet.level) ||
+      (patch.pet.evolution !== undefined && patch.pet.evolution !== profile.pet.evolution) ||
+      (patch.pet.species !== undefined && patch.pet.species !== profile.pet.species)
+    )) ||
+    (patch.levels?.petMastery !== undefined && patch.levels.petMastery !== profile.levels.petMastery),
+  );
+
+  if (!explicitPetStatsEdit && petFormulaChanged && context.selectedPet) {
+    const basePet = nextPatch.pet ? { ...profile.pet, ...nextPatch.pet } : { ...profile.pet };
+    const nextPetMasteryLevel =
+      patch.levels?.petMastery !== undefined ? patch.levels.petMastery : profile.levels.petMastery;
+    const masteryBonus = getPetMasteryStatBonus(context.petDbMasteryLevels, nextPetMasteryLevel ?? 1);
+    const computedPet = calculatePetStats(
+      context.selectedPet,
+      basePet.level || 1,
+      basePet.evolution || 0,
+      masteryBonus,
+    );
+    const nextPetStats = { ...basePet.stats };
+    for (const key of PROFILE_PET_STAT_FIELDS) {
+      if (profile.fieldSources[`pet.stats.${key}`]?.source === "manual") continue;
+      nextPetStats[key] = computedPet[key];
+      calculatedFieldPaths.push(`pet.stats.${key}`);
+    }
+    nextPatch.pet = { ...basePet, stats: nextPetStats };
+  }
+
+  const touchedSecondaryInputs = Boolean(
+    patch.className !== undefined ||
+    patch.combatStyle !== undefined ||
+    patch.levels !== undefined ||
+    patch.gear !== undefined ||
+    patch.gearTiers !== undefined ||
+    patch.pet !== undefined,
+  );
+
+  if (touchedSecondaryInputs && patch.secondaryStats === undefined) {
+    const candidateProfile: CharacterProfile = {
+      ...profile,
+      ...nextPatch,
+      levels: nextPatch.levels ? { ...profile.levels, ...nextPatch.levels } : profile.levels,
+      gear: nextPatch.gear ? { ...profile.gear, ...nextPatch.gear } : profile.gear,
+      gearTiers: nextPatch.gearTiers ? { ...profile.gearTiers, ...nextPatch.gearTiers } : profile.gearTiers,
+      pet: nextPatch.pet ? { ...profile.pet, ...nextPatch.pet } : profile.pet,
+    };
+    const hasEquippedGear = Object.values(candidateProfile.gear || {}).some(Boolean);
+    if (!hasEquippedGear || Object.keys(context.itemByName).length > 0) {
+      const computedSecondary = calculateProfileSecondaryStats(candidateProfile, context.itemByName);
+      const nextSecondary = { ...profile.secondaryStats };
+      for (const key of PROFILE_SECONDARY_STAT_FIELDS) {
+        if (profile.fieldSources[`secondaryStats.${key}`]?.source === "manual") continue;
+        nextSecondary[key] = computedSecondary[key];
+        calculatedFieldPaths.push(`secondaryStats.${key}`);
+      }
+      nextPatch.secondaryStats = nextSecondary;
+    }
+  }
+
+  return { patch: nextPatch, calculatedFieldPaths };
+}

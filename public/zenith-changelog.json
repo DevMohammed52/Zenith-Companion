@@ -3,6 +3,36 @@
   "description": "All notable changes to Zenith Companion will be documented in this file. Updates are organized chronologically by release date.",
   "releases": [
     {
+      "version": "2026-12-08",
+      "date": "2026-12-08",
+      "rawHeading": "## [2026-12-08]",
+      "isUnreleased": false,
+      "sections": [
+        {
+          "category": "Fixed",
+          "items": [
+            {
+              "id": "2026-12-08-Fixed-0",
+              "title": "Daily Streak Auto-Update Across All Pages",
+              "timestamp": "2026-12-08 00:41",
+              "description": "Daily Streak Magic Find now advances automatically across UTC daily resets from any page instead of requiring a visit to `/profiles`.",
+              "subItems": [],
+              "raw": "- **[2026-12-08 00:41] Daily Streak Auto-Update Across All Pages**: Daily Streak Magic Find now advances automatically across UTC daily resets from any page instead of requiring a visit to `/profiles`."
+            },
+            {
+              "id": "2026-12-08-Fixed-1",
+              "title": "Manual Stat Preservation & Alt Data Isolation",
+              "timestamp": "2026-12-08 00:41",
+              "description": "Manually edited Combat and Pet stats now stay intact when changing equipment or skill levels, and Alt characters stay separated from legacy single-character Crafting, Forge, and Skill Profit saved settings.",
+              "subItems": [],
+              "raw": "- **[2026-12-08 00:41] Manual Stat Preservation & Alt Data Isolation**: Manually edited Combat and Pet stats now stay intact when changing equipment or skill levels, and Alt characters stay separated from legacy single-character Crafting, Forge, and Skill Profit saved settings."
+            }
+          ]
+        }
+      ],
+      "totalChanges": 2
+    },
+    {
       "version": "2026-12-07",
       "date": "2026-12-07",
       "rawHeading": "## [2026-12-07]",
@@ -881,14 +911,14 @@
     }
   ],
   "meta": {
-    "totalReleases": 10,
-    "latestVersion": "2026-12-07",
-    "latestDate": "2026-12-07",
+    "totalReleases": 11,
+    "latestVersion": "2026-12-08",
+    "latestDate": "2026-12-08",
     "categories": [
-      "Changed",
       "Fixed",
+      "Changed",
       "Added"
     ],
-    "generatedAt": "2026-12-07T14:37:42.842Z"
+    "generatedAt": "2026-12-07T19:12:02.753Z"
   }
 }

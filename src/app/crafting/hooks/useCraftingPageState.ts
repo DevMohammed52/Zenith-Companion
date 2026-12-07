@@ -15,8 +15,13 @@ import {
 } from "@/lib/crafting-queue";
 import { usePreferences } from "@/lib/preferences";
 import { getProfileBarteringBoost } from "@/lib/profile-calculations";
-import { getProfileStorageKey } from "@/lib/profile-storage";
-import { isStarterProfile, useProfiles } from "@/lib/profiles";
+import {
+  getProfileStorageKey,
+  isStarterProfile,
+  readProfileScopedStorage,
+  useProfiles,
+  type CharacterProfile,
+} from "@/lib/profiles";
 import {
   type CartRecipeOption,
   type UseCraftingPageStateReturn,
@@ -25,10 +30,10 @@ import { calculateCartTotals, formatShoppingListText } from "../utils/cart-math"
 
 const CHECKED_NEEDS_STORAGE_KEY = "zenith_crafting_checked_needs_v1";
 
-function readCheckedNeeds(key: string): Record<string, boolean> {
+function readCheckedNeeds(profile: CharacterProfile | null): Record<string, boolean> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(key);
+    const raw = readProfileScopedStorage(CHECKED_NEEDS_STORAGE_KEY, profile);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const clean: Record<string, boolean> = {};
@@ -69,9 +74,9 @@ export function useCraftingPageState(): UseCraftingPageStateReturn {
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    setCheckedNeedNames(readCheckedNeeds(checkedStorageKey));
+    setCheckedNeedNames(readCheckedNeeds(configuredProfile));
     setHydratedKey(checkedStorageKey);
-  }, [checkedStorageKey]);
+  }, [checkedStorageKey, configuredProfile]);
 
   useEffect(() => {
     if (hydratedKey !== checkedStorageKey) return;

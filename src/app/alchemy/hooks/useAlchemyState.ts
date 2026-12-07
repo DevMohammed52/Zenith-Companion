@@ -21,8 +21,14 @@ import {
   getProfileBarteringBoost,
   getProfileConquestRank,
 } from "@/lib/profile-calculations";
-import { getProfileStorageKey } from "@/lib/profile-storage";
-import { getProfileSkillLevel, isStarterProfile, useProfiles } from "@/lib/profiles";
+import {
+  getProfileSkillLevel,
+  getProfileStorageKey,
+  isStarterProfile,
+  readProfileScopedStorage,
+  shouldUseLegacyProfileStorageFallback,
+  useProfiles,
+} from "@/lib/profiles";
 import type { AssaultRank } from "@/lib/skill-profit";
 import {
   ALCHEMY_SETTINGS_STORAGE_KEY,
@@ -168,21 +174,21 @@ export function useAlchemyState() {
     }
 
     setOwnedMaterials(
-      readOwnedMaterials(ownedStorageKey, activeProfileId ? undefined : OWNED_STORAGE_KEY),
+      readOwnedMaterials(
+        ownedStorageKey,
+        shouldUseLegacyProfileStorageFallback(configuredProfile) ? OWNED_STORAGE_KEY : undefined,
+      ),
     );
-    const storedOwnedMode = localStorage.getItem(ownedModeStorageKey);
-    const legacyOwnedMode = activeProfileId ? null : localStorage.getItem(OWNED_MODE_STORAGE_KEY);
+    const storedOwnedMode = readProfileScopedStorage(OWNED_MODE_STORAGE_KEY, configuredProfile);
     const savedOwnedMode =
       storedOwnedMode !== null
         ? storedOwnedMode === "true"
-        : legacyOwnedMode !== null
-          ? legacyOwnedMode === "true"
-          : Boolean(saved.ownedCostMode);
+        : Boolean(saved.ownedCostMode);
     setOwnedCostMode(savedOwnedMode);
     setSettingsLoaded(true);
     // Intentionally omit preferences.assaultRank & searchParams after hydration so manual edits hold
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProfileId, ownedModeStorageKey, ownedStorageKey]);
+  }, [activeProfileId, configuredProfile, ownedModeStorageKey, ownedStorageKey]);
 
   // Persist user filter and loadout choices
   useEffect(() => {

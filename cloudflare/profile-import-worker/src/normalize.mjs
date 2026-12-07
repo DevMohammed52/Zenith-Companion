@@ -1,5 +1,7 @@
 import { cryptoRandomId, sha256Hex } from "./security.mjs";
 
+export { sha256Hex };
+
 const MUSEUM_CATEGORIES = new Set([
   "SKINS",
   "BACKGROUNDS",
@@ -9,7 +11,7 @@ const MUSEUM_CATEGORIES = new Set([
   "BESTIARY",
 ]);
 
-const API_STAT_TO_PROFILE_STAT = {
+export const API_STAT_TO_PROFILE_STAT = {
   agility: "agility",
   accuracy: "accuracy",
   protection: "protection",
@@ -20,7 +22,7 @@ const API_STAT_TO_PROFILE_STAT = {
   critical_chance: "criticalChance",
 };
 
-const API_CLASS_TO_PROFILE_CLASS = {
+export const API_CLASS_TO_PROFILE_CLASS = {
   WARRIOR: "Warrior",
   SHADOWBLADE: "Shadowblade",
   SHADOW_BLADE: "Shadowblade",
@@ -42,9 +44,9 @@ const API_CLASS_TO_PROFILE_CLASS = {
   CURSED: "Cursed",
 };
 
-const LEVEL_100_EXPERIENCE = 15_878_925;
-const ASCENSION_EXPERIENCE_STEP = 1_000_000;
-const ASCENSION_SKILL_KEYS = new Set([
+export const LEVEL_100_EXPERIENCE = 15_878_925;
+export const ASCENSION_EXPERIENCE_STEP = 1_000_000;
+export const ASCENSION_SKILL_KEYS = new Set([
   "woodcutting",
   "mining",
   "fishing",

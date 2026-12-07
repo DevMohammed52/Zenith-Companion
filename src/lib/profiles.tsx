@@ -9,194 +9,78 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { AssaultRank } from "@/lib/skill-profit";
-import { createDefaultHousing, sanitizeHousing, type ProfileHousing } from "@/lib/housing";
-import { sanitizeMuseumSnapshot, type ProfileMuseumSnapshot } from "@/lib/museum";
+import { createDefaultHousing, sanitizeHousing } from "@/lib/housing";
+import { sanitizeMuseumSnapshot } from "@/lib/museum";
+import {
+  PROFILE_STORAGE_KEY,
+  currentUtcResetDate,
+  daysBetweenUtcDates,
+  findProfileSkillEntry,
+  getProfileSkillInputLevel,
+  getProfileSkillLevel,
+  getProfileStorageKey,
+  isStarterProfile,
+  readProfileScopedStorage,
+  sanitizeAltMuseumSnapshot,
+  shouldUseLegacyProfileStorageFallback,
+  type StarterProfileCandidate,
+} from "@/lib/profile-starter";
+import type {
+  CharacterProfile,
+  CombatStyle,
+  MuseumIsolationSubject,
+  ProfileFieldSource,
+  ProfileFieldSourceKind,
+  ProfileGuildSummary,
+  ProfileImportSource,
+  ProfileImportSourceMode,
+  ProfileKind,
+  ProfileLocationSnapshot,
+  ProfileMetricsSnapshot,
+  ProfileOwnedPet,
+  ProfilePetStats,
+  ProfileSkillSnapshot,
+  ProfileUpdateOptions,
+  ProfilesState,
+} from "@/lib/profile-types";
 
-export const PROFILE_STORAGE_KEY = "zenith_character_profiles_v1";
+export {
+  PROFILE_STORAGE_KEY,
+  currentUtcResetDate,
+  daysBetweenUtcDates,
+  findProfileSkillEntry,
+  getProfileSkillInputLevel,
+  getProfileSkillLevel,
+  getProfileStorageKey,
+  isStarterProfile,
+  readProfileScopedStorage,
+  sanitizeAltMuseumSnapshot,
+  shouldUseLegacyProfileStorageFallback,
+  type StarterProfileCandidate,
+};
+export type {
+  CharacterProfile,
+  CombatStyle,
+  MuseumIsolationSubject,
+  ProfileFieldSource,
+  ProfileFieldSourceKind,
+  ProfileGuildSummary,
+  ProfileImportSource,
+  ProfileImportSourceMode,
+  ProfileKind,
+  ProfileLocationSnapshot,
+  ProfileMetricsSnapshot,
+  ProfileOwnedPet,
+  ProfilePetStats,
+  ProfileSkillSnapshot,
+  ProfileUpdateOptions,
+  ProfilesState,
+};
 export const PROFILE_UPDATED_EVENT = "zenith-profiles-updated";
 export const MAX_PROFILES = 5;
 export const DEFAULT_PROFILE_SKIN_IMAGE_URL =
   "https://cdn.idle-mmo.com/uploaded/skins/2h65o3Ag4fa8xWGt1n4ik3xbe0nET7-metaRWltaXIgKHJlcGxhY2UgdGhlIG9sZCBvbmUpLnBuZw==-.png";
 export const DEFAULT_PROFILE_BACKGROUND_IMAGE_URL = "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg";
-
-export type ProfileKind = "main" | "alt";
-export type CombatStyle = "swordShield" | "dualDaggers" | "bow";
-export type ProfileImportSourceMode = "manual" | "imported" | "mixed";
-
-export type ProfileImportSource = {
-  mode: ProfileImportSourceMode;
-  characterHashTail?: string;
-  characterHashDigest?: string;
-  importedAt?: string;
-  refreshedAt?: string;
-  importedSections: string[];
-  missingOrPrivate: string[];
-  notes: string;
-};
-
-export type ProfileFieldSourceKind = "manual" | "imported" | "calculated";
-
-export type ProfileFieldSource = {
-  source: ProfileFieldSourceKind;
-  updatedAt: string;
-  importedAt?: string;
-};
-
-export type ProfileSkillSnapshot = {
-  level: number | "";
-  experience: number | "";
-};
-
-export type ProfileLocationSnapshot = {
-  id?: number;
-  name: string;
-  locked?: boolean;
-};
-
-export type ProfileGuildSummary = {
-  id?: number;
-  tag: string;
-  level?: number | "";
-  position?: string;
-};
-
-export type ProfileMetricsSnapshot = {
-  importedAt?: string;
-  endpointUpdatedAt?: string;
-  categories: Record<string, Record<string, number>>;
-};
-
-export type ProfilePetStats = {
-  agility: number | "";
-  accuracy: number | "";
-  protection: number | "";
-  attackPower: number | "";
-  movementSpeed: number | "";
-  maxHealth: number | "";
-  maxStamina: number | "";
-  criticalDamage: number | "";
-  criticalChance: number | "";
-};
-
-export type ProfileOwnedPet = {
-  id: string;
-  apiId?: number;
-  petId?: number;
-  species: string;
-  nickname: string;
-  imageUrl?: string;
-  quality: string;
-  level: number | "";
-  experience: number | "";
-  totalExperience: number | "";
-  evolution: number | "";
-  evolutionMax?: number | "";
-  evolutionBonusPerStage?: number | "";
-  evolutionCurrentBonus?: number | "";
-  evolutionNextBonus?: number | "";
-  evolutionCanEvolve?: boolean;
-  evolutionTargets: Array<{ key: string; label: string }>;
-  active: boolean;
-  equipped: boolean;
-  source: ProfileFieldSourceKind;
-  importedAt?: string;
-  hashTail?: string;
-  stats: ProfilePetStats;
-  health?: {
-    current?: number | "";
-    maximum?: number | "";
-    percentage?: number | "";
-  };
-  battle?: {
-    startedAt?: string;
-    endsAt?: string;
-  };
-  location?: ProfileLocationSnapshot;
-  createdAt?: string;
-  notes: string;
-};
-
-export type CharacterProfile = {
-  schemaVersion: 1;
-  id: string;
-  name: string;
-  kind: ProfileKind;
-  className: string;
-  imageUrl: string;
-  backgroundUrl: string;
-  currentStatus: string;
-  location?: ProfileLocationSnapshot;
-  guild?: ProfileGuildSummary;
-  combatStyle: CombatStyle;
-  notes: string;
-  levels: {
-    totalLevel: number | "";
-    combat: number | "";
-    strength: number | "";
-    defence: number | "";
-    speed: number | "";
-    dexterity: number | "";
-    huntingMastery: number | "";
-    dungeoneering: number | "";
-    petMastery: number | "";
-  };
-  secondaryStats: {
-    attackPower: number | "";
-    protection: number | "";
-    agility: number | "";
-    accuracy: number | "";
-    criticalChance: number | "";
-    criticalDamage: number | "";
-    movementSpeed: number | "";
-    damage: number | "";
-  };
-  magicFind: {
-    combat: number | "";
-    dungeon: number | "";
-    worldBoss: number | "";
-    dailyStreak: number | "";
-    dailyStreakLastAutoDate?: string;
-  };
-  efficiency: {
-    hunting: number | "";
-    dungeon: number | "";
-  };
-  boosts: {
-    conquestRank: AssaultRank;
-    barteringLevel: number | "";
-  };
-  timers: {
-    activeHours: number | "";
-    idleTimerHours: number | "";
-  };
-  pet: {
-    species: string;
-    quality: string;
-    level: number | "";
-    evolution: number | "";
-    stats: ProfilePetStats;
-    notes: string;
-  };
-  ownedPets: ProfileOwnedPet[];
-  skills: Record<string, ProfileSkillSnapshot>;
-  metricsSnapshot?: ProfileMetricsSnapshot;
-  gear: Record<string, string>;
-  gearTiers: Record<string, number | "">;
-  tools: Record<string, string>;
-  housing: ProfileHousing;
-  importSource: ProfileImportSource;
-  fieldSources: Record<string, ProfileFieldSource>;
-  museum?: ProfileMuseumSnapshot;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type ProfilesState = {
-  schemaVersion: 1;
-  activeProfileId: string | null;
-  profiles: CharacterProfile[];
-};
 
 type ProfilesContextValue = {
   state: ProfilesState;
@@ -210,12 +94,6 @@ type ProfilesContextValue = {
   replaceState: (state: ProfilesState) => void;
   exportProfiles: () => string;
   importProfiles: (payload: string) => { ok: boolean; error?: string };
-};
-
-export type ProfileUpdateOptions = {
-  source?: ProfileFieldSourceKind;
-  fieldPaths?: string[];
-  markFields?: boolean;
 };
 
 const DEFAULT_GEAR = {
@@ -689,17 +567,8 @@ export function sanitizeProfile(input: Partial<CharacterProfile> | null | undefi
   }
   next.housing = sanitizeHousing(next.housing);
 
-  if (next.kind === "alt" && next.museum) {
-    const altHashTail = next.importSource?.characterHashTail;
-    const museumTail = next.museum.sourceHashTail;
-    if (altHashTail && museumTail && altHashTail !== museumTail) {
-      next.museum = undefined;
-      if (next.importSource?.importedSections) {
-        next.importSource.importedSections = next.importSource.importedSections.filter(
-          (section) => section !== "museum"
-        );
-      }
-    }
+  if (next.kind === "alt") {
+    return sanitizeAltMuseumSnapshot(next) as CharacterProfile;
   }
 
   return next;
@@ -714,39 +583,13 @@ export function sanitizeProfilesState(input: Partial<ProfilesState> | null | und
   const mainProfile = profiles[mainIndex];
   const normalizedProfiles = profiles.map((profile, index) => {
     const kind = index === mainIndex ? ("main" as const) : ("alt" as const);
-    let nextProfile = { ...profile, kind };
-
-    if (kind === "alt" && nextProfile.museum) {
-      const altHashTail = nextProfile.importSource?.characterHashTail;
-      const altMuseumTail = nextProfile.museum.sourceHashTail;
-      const mainHashTail = mainProfile?.importSource?.characterHashTail;
-      const mainMuseumTail = mainProfile?.museum?.sourceHashTail;
-
-      const isCopiedFromMain = Boolean(
-        mainProfile?.museum &&
-        (altMuseumTail === mainMuseumTail || (mainHashTail && altMuseumTail === mainHashTail)) &&
-        (!altHashTail || altHashTail !== altMuseumTail)
-      );
-
-      const isMismatchedAltHash = Boolean(
-        altHashTail && altMuseumTail && altHashTail !== altMuseumTail
-      );
-
-      if (isCopiedFromMain || isMismatchedAltHash) {
-        nextProfile = {
-          ...nextProfile,
-          museum: undefined,
-          importSource: {
-            ...nextProfile.importSource,
-            importedSections: (nextProfile.importSource?.importedSections || []).filter(
-              (section) => section !== "museum"
-            ),
-          },
-        };
-      }
-    }
-
-    return nextProfile;
+    const nextProfile: CharacterProfile = { ...profile, kind };
+    if (kind !== "alt") return nextProfile;
+    return sanitizeAltMuseumSnapshot(nextProfile, {
+      hasRootMuseum: Boolean(mainProfile?.museum),
+      rootHashTail: mainProfile?.importSource?.characterHashTail,
+      rootMuseumTail: mainProfile?.museum?.sourceHashTail,
+    });
   });
   return {
     schemaVersion: 1,
@@ -761,18 +604,96 @@ export function getActiveProfile(state: ProfilesState): CharacterProfile | null 
   return state.profiles.find((profile) => profile.id === state.activeProfileId) || state.profiles[0] || null;
 }
 
-export function isStarterProfile(profile: CharacterProfile | null | undefined) {
-  if (!profile) return false;
-  return (
-    profile.name.trim() === "Main Character" &&
-    profile.className === "Warrior" &&
-    Number(profile.levels.totalLevel || 0) === 20 &&
-    Number(profile.levels.combat || 0) === 1 &&
-    Number(profile.boosts.barteringLevel || 0) === 0 &&
-    profile.importSource.mode === "manual" &&
-    profile.importSource.importedSections.length === 0 &&
-    Object.keys(profile.fieldSources || {}).length === 0
-  );
+function streakMagicFindBonus(streak: number | ""): number {
+  if (streak === "" || streak === null || streak === undefined) return 0;
+  const num = Number(streak);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.min(10, Math.floor(num / 10));
+}
+
+export function updateMagicFindFromStreak(
+  magicFind: CharacterProfile["magicFind"],
+  nextDailyStreak: number | "",
+  today = currentUtcResetDate(),
+): CharacterProfile["magicFind"] {
+  const previousBonus = streakMagicFindBonus(magicFind.dailyStreak);
+  const nextBonus = streakMagicFindBonus(nextDailyStreak);
+  const syncValue = (current: number | "") => {
+    const numeric = Number(current || 0);
+    if (numeric === previousBonus || numeric < nextBonus) return nextBonus;
+    return current;
+  };
+
+  return {
+    ...magicFind,
+    dailyStreak: nextDailyStreak,
+    dailyStreakLastAutoDate: today,
+    combat: syncValue(magicFind.combat),
+    dungeon: syncValue(magicFind.dungeon),
+    worldBoss: syncValue(magicFind.worldBoss),
+  };
+}
+
+export function advanceProfileDailyStreak(
+  profile: CharacterProfile,
+  today = currentUtcResetDate(),
+): { profile: CharacterProfile; changed: boolean } {
+  if (isStarterProfile(profile)) {
+    return { profile, changed: false };
+  }
+  const nowIso = new Date().toISOString();
+  const lastAutoDate = profile.magicFind.dailyStreakLastAutoDate;
+  if (!lastAutoDate) {
+    return {
+      profile: {
+        ...profile,
+        magicFind: {
+          ...profile.magicFind,
+          dailyStreakLastAutoDate: today,
+        },
+        fieldSources: markProfileFieldSources(
+          profile.fieldSources,
+          ["magicFind.dailyStreakLastAutoDate"],
+          "calculated",
+          nowIso,
+        ),
+        updatedAt: nowIso,
+      },
+      changed: true,
+    };
+  }
+  const elapsedDays = daysBetweenUtcDates(lastAutoDate, today);
+  if (elapsedDays <= 0 || profile.magicFind.dailyStreak === "") {
+    return { profile, changed: false };
+  }
+  const nextDailyStreak = Math.max(0, Number(profile.magicFind.dailyStreak || 0) + elapsedDays);
+  return {
+    profile: {
+      ...profile,
+      magicFind: updateMagicFindFromStreak(profile.magicFind, nextDailyStreak, today),
+      fieldSources: markProfileFieldSources(
+        profile.fieldSources,
+        ["magicFind.dailyStreak", "magicFind.dailyStreakLastAutoDate"],
+        "calculated",
+        nowIso,
+      ),
+      updatedAt: nowIso,
+    },
+    changed: true,
+  };
+}
+
+export function reconcileProfilesDailyStreak(
+  state: ProfilesState,
+  today = currentUtcResetDate(),
+): { state: ProfilesState; changed: boolean } {
+  let changed = false;
+  const profiles = state.profiles.map((profile) => {
+    const result = advanceProfileDailyStreak(profile, today);
+    if (result.changed) changed = true;
+    return result.profile;
+  });
+  return changed ? { state: { ...state, profiles }, changed: true } : { state, changed: false };
 }
 
 export function getProfileDungeonStatTotal(profile: CharacterProfile | null | undefined) {
@@ -783,28 +704,6 @@ export function getProfileDungeonStatTotal(profile: CharacterProfile | null | un
     Number(profile.secondaryStats.agility || 0) +
     Number(profile.secondaryStats.accuracy || 0)
   );
-}
-
-export function getProfileSkillLevel(
-  profile: CharacterProfile | null | undefined,
-  skillName: string,
-): number | null {
-  if (!profile?.skills) return null;
-  const raw = skillName.trim().toLowerCase();
-  if (!raw) return null;
-
-  const asUnderscores = raw.replace(/[- ]+/g, "_").replace(/[^a-z0-9_]/g, "");
-  const asHyphens = raw.replace(/[_ ]+/g, "-").replace(/[^a-z0-9-]/g, "");
-
-  const entry =
-    profile.skills[raw] ??
-    profile.skills[asUnderscores] ??
-    profile.skills[asHyphens] ??
-    profile.skills[skillName];
-
-  if (!entry) return null;
-  const level = Number(entry.level);
-  return Number.isFinite(level) && level > 0 ? level : null;
 }
 
 export function getProfileCombatPrimary(profile: CharacterProfile | null | undefined) {
@@ -818,26 +717,31 @@ export function getProfileCombatPrimary(profile: CharacterProfile | null | undef
 
 let fallbackProfilesState: ProfilesState | null = null;
 
-export function readStoredProfilesState(): { state: ProfilesState; hasStoredProfiles: boolean } {
+export function readStoredProfilesState(): { state: ProfilesState; hasStoredProfiles: boolean; needsWrite?: boolean } {
   try {
     const stored = localStorage.getItem(PROFILE_STORAGE_KEY);
     if (stored) {
       const parsed = sanitizeProfilesState(JSON.parse(stored));
       if (parsed.profiles.length > 0 && parsed.activeProfileId) {
-        fallbackProfilesState = parsed;
-        return { state: parsed, hasStoredProfiles: true };
+        const reconciled = reconcileProfilesDailyStreak(parsed);
+        fallbackProfilesState = reconciled.state;
+        return {
+          state: reconciled.state,
+          hasStoredProfiles: true,
+          needsWrite: reconciled.changed,
+        };
       }
     }
     const initial = sanitizeProfilesState({ profiles: [createDefaultProfile("Main Character")] });
     fallbackProfilesState = initial;
-    return { state: initial, hasStoredProfiles: false };
+    return { state: initial, hasStoredProfiles: false, needsWrite: true };
   } catch {
     if (fallbackProfilesState && fallbackProfilesState.profiles.length > 0) {
-      return { state: fallbackProfilesState, hasStoredProfiles: false };
+      return { state: fallbackProfilesState, hasStoredProfiles: false, needsWrite: false };
     }
     const initial = sanitizeProfilesState({ profiles: [createDefaultProfile("Main Character")] });
     fallbackProfilesState = initial;
-    return { state: initial, hasStoredProfiles: false };
+    return { state: initial, hasStoredProfiles: false, needsWrite: false };
   }
 }
 
@@ -869,9 +773,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         setState(event.detail as ProfilesState);
         return;
       }
-      const { state: next, hasStoredProfiles } = readStoredProfilesState();
+      const { state: next, hasStoredProfiles, needsWrite } = readStoredProfilesState();
       setState(next);
-      if (!hasStoredProfiles) {
+      if (!hasStoredProfiles || needsWrite) {
         try {
           localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next));
         } catch {}
@@ -881,9 +785,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       if (event.key === PROFILE_STORAGE_KEY || event.key === null) handleUpdate();
     };
 
-    const { state: initial, hasStoredProfiles } = readStoredProfilesState();
+    const { state: initial, hasStoredProfiles, needsWrite } = readStoredProfilesState();
     setState(initial);
     if (!hasStoredProfiles) {
+      writeProfilesState(initial);
+    } else if (needsWrite) {
       writeProfilesState(initial);
     }
     setLoaded(true);
@@ -955,12 +861,21 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       ...state,
       profiles: state.profiles.map((profile) => {
         if (profile.id === profileId) {
+          let nextFieldSources = shouldMarkFields
+            ? markProfileFieldSources(profile.fieldSources, patchPaths, source, now)
+            : patch.fieldSources || profile.fieldSources;
+          if (shouldMarkFields && options.calculatedFieldPaths?.length) {
+            nextFieldSources = markProfileFieldSources(
+              nextFieldSources,
+              options.calculatedFieldPaths,
+              "calculated",
+              now,
+            );
+          }
           return sanitizeProfile({
             ...profile,
             ...patch,
-            fieldSources: shouldMarkFields
-              ? markProfileFieldSources(profile.fieldSources, patchPaths, source, now)
-              : patch.fieldSources || profile.fieldSources,
+            fieldSources: nextFieldSources,
             updatedAt: now,
           });
         }

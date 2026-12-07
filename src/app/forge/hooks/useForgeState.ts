@@ -4,9 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useCatalogData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { getMarketTaxMultiplier, usePreferences } from "@/lib/preferences";
-import { useProfiles } from "@/lib/profiles";
+import { getProfileStorageKey, readProfileScopedStorage, useProfiles } from "@/lib/profiles";
 import { getProfileBarteringBoost } from "@/lib/profile-calculations";
-import { getProfileStorageKey } from "@/lib/profile-storage";
 import {
   buildForgeRecipeOptions,
   calculateForgePlanner,
@@ -119,19 +118,9 @@ export function useForgeState(): ForgeState {
 
   // Load profile-specific planner draft when activeProfile switches
   useEffect(() => {
-    const profileId = activeProfile?.id;
     try {
-      const profilePlannerKey = getProfileStorageKey(FORGE_PLANNER_STORAGE_KEY, profileId);
-      const profileOwnedKey = getProfileStorageKey(FORGE_OWNED_STORAGE_KEY, profileId);
-      let stored = localStorage.getItem(profilePlannerKey);
-      let storedOwned = localStorage.getItem(profileOwnedKey);
-      if (!stored) {
-        // Fallback to legacy global key on first load
-        stored = localStorage.getItem(FORGE_PLANNER_STORAGE_KEY);
-      }
-      if (!storedOwned) {
-        storedOwned = localStorage.getItem(FORGE_OWNED_STORAGE_KEY);
-      }
+      const stored = readProfileScopedStorage(FORGE_PLANNER_STORAGE_KEY, activeProfile);
+      const storedOwned = readProfileScopedStorage(FORGE_OWNED_STORAGE_KEY, activeProfile);
       const parsed = stored ? (JSON.parse(stored) as Partial<PlannerDraft>) : null;
       const owned = storedOwned ? JSON.parse(storedOwned) : parsed?.ownedMaterials;
       setDraft({
@@ -143,7 +132,7 @@ export function useForgeState(): ForgeState {
     } finally {
       setHasLoaded(true);
     }
-  }, [activeProfile?.id]);
+  }, [activeProfile, activeProfile?.id]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

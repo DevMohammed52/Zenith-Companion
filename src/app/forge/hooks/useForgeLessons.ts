@@ -3,12 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import rawMaterials from "@/data/normalized-forge-materials.json";
 import rawXpLevels from "@/data/skill-xp-levels.json";
-import { getProfileSkillLevel, isStarterProfile, useProfiles } from "@/lib/profiles";
+import {
+  getProfileSkillLevel,
+  getProfileStorageKey,
+  isStarterProfile,
+  readProfileScopedStorage,
+  shouldUseLegacyProfileStorageFallback,
+  useProfiles,
+  type CharacterProfile,
+} from "@/lib/profiles";
 import { getProfileConquestRank } from "@/lib/profile-calculations";
 import { usePreferences } from "@/lib/preferences";
 import { useCatalogData } from "@/context/DataContext";
 import { getSafeMarketPrice } from "@/lib/market-pricing";
-import { getProfileStorageKey } from "@/lib/profile-storage";
 import { ASCENSION_BUFFS, getAssaultBuff, type AssaultRank } from "@/lib/skill-profit";
 import {
   FORGE_OWNED_STORAGE_KEY,
@@ -526,14 +533,9 @@ export function detectProfileForgeXp(profile: any): number {
   return Number.isFinite(exp) && exp > 0 ? exp : 0;
 }
 
-function readScopedStorage<T>(baseKey: string, profileId: string | null | undefined, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
+function readScopedStorage<T>(baseKey: string, profile: CharacterProfile | null | undefined, fallback: T): T {
   try {
-    const profileKey = getProfileStorageKey(baseKey, profileId);
-    let raw = localStorage.getItem(profileKey);
-    if (!raw && !profileId) {
-      raw = localStorage.getItem(baseKey);
-    }
+    const raw = readProfileScopedStorage(baseKey, profile);
     if (raw) {
       return JSON.parse(raw);
     }
@@ -541,41 +543,29 @@ function readScopedStorage<T>(baseKey: string, profileId: string | null | undefi
   return fallback;
 }
 
-function readScopedLevel(profile: any): number {
+function readScopedLevel(profile: CharacterProfile | null | undefined): number {
   const fromProfile = detectProfileForgeLevel(profile);
   if (fromProfile > 1) return fromProfile;
-  if (typeof window !== "undefined") {
-    try {
-      const profileKey = getProfileStorageKey("zenith_forge_lesson_level", profile?.id);
-      let stored = localStorage.getItem(profileKey);
-      if (!stored && !profile?.id) {
-        stored = localStorage.getItem("zenith_forge_lesson_level");
-      }
-      if (stored) {
-        const parsed = parseInt(stored, 10);
-        if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 100) return parsed;
-      }
-    } catch {}
-  }
+  try {
+    const stored = readProfileScopedStorage("zenith_forge_lesson_level", profile);
+    if (stored) {
+      const parsed = parseInt(stored, 10);
+      if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 100) return parsed;
+    }
+  } catch {}
   return fromProfile || 1;
 }
 
-function readScopedGoal(profile: any, currentLevel: number): number {
-  if (typeof window !== "undefined") {
-    try {
-      const profileKey = getProfileStorageKey(FORGE_LESSON_GOAL_STORAGE_KEY, profile?.id);
-      let stored = localStorage.getItem(profileKey);
-      if (!stored && !profile?.id) {
-        stored = localStorage.getItem(FORGE_LESSON_GOAL_STORAGE_KEY);
+function readScopedGoal(profile: CharacterProfile | null | undefined, currentLevel: number): number {
+  try {
+    const stored = readProfileScopedStorage(FORGE_LESSON_GOAL_STORAGE_KEY, profile);
+    if (stored) {
+      const parsed = parseInt(stored, 10);
+      if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 100) {
+        return Math.max(parsed, Math.min(100, currentLevel + 1));
       }
-      if (stored) {
-        const parsed = parseInt(stored, 10);
-        if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 100) {
-          return Math.max(parsed, Math.min(100, currentLevel + 1));
-        }
-      }
-    } catch {}
-  }
+    }
+  } catch {}
   return Math.min(100, currentLevel + 1);
 }
 
@@ -719,7 +709,7 @@ export function useForgeLessons() {
       hasDailyBlessing?: boolean;
       extraExpBuffPercent?: number;
       extraEffBuffPercent?: number;
-    }>(FORGE_LESSON_BUFFS_STORAGE_KEY, activeProfileId, {});
+    }>(FORGE_LESSON_BUFFS_STORAGE_KEY, activeProfile, {});
     const profileConquest = activeProfile ? (getProfileConquestRank(activeProfile) as AssaultRank) : "none";
     setConquestRank(nextSaved.conquestRank ?? profileConquest);
     setEnergizingPoolExp(Number(nextSaved.energizingPoolExp) || 0);
@@ -965,7 +955,7 @@ export function useForgeLessons() {
 
   // 6. Active Lesson Queue state (materialName -> quantity) with persistence
   const [lessonQueue, setLessonQueue] = useState<Record<string, number>>(() => {
-    return readScopedStorage<Record<string, number>>(FORGE_LESSON_QUEUE_STORAGE_KEY, activeProfile?.id, {});
+    return readScopedStorage<Record<string, number>>(FORGE_LESSON_QUEUE_STORAGE_KEY, activeProfile, {});
   });
 
   const [lastReplacedQueue, setLastReplacedQueue] = useState<Record<string, number> | null>(null);
@@ -996,7 +986,7 @@ export function useForgeLessons() {
 
     const profileQueue = readScopedStorage<Record<string, number>>(
       FORGE_LESSON_QUEUE_STORAGE_KEY,
-      activeProfileId,
+      activeProfile,
       {}
     );
     setLessonQueue(profileQueue);
@@ -1004,7 +994,7 @@ export function useForgeLessons() {
 
     const profileOwned = readScopedStorage<Record<string, number>>(
       FORGE_OWNED_STORAGE_KEY,
-      activeProfileId,
+      activeProfile,
       {}
     );
     setOwnedMaterials(profileOwned);
@@ -1021,14 +1011,15 @@ export function useForgeLessons() {
     const ownedKey = getProfileStorageKey(FORGE_OWNED_STORAGE_KEY, profileId);
     const queueKey = getProfileStorageKey(FORGE_LESSON_QUEUE_STORAGE_KEY, profileId);
 
+    const legacyFallback = shouldUseLegacyProfileStorageFallback(activeProfile);
     const handleStorage = (e: StorageEvent) => {
-      if ((e.key === ownedKey || (!profileId && e.key === FORGE_OWNED_STORAGE_KEY)) && e.newValue) {
+      if ((e.key === ownedKey || (legacyFallback && e.key === FORGE_OWNED_STORAGE_KEY)) && e.newValue) {
         try {
           setOwnedMaterials(JSON.parse(e.newValue));
         } catch {
           // ignore
         }
-      } else if ((e.key === queueKey || (!profileId && e.key === FORGE_LESSON_QUEUE_STORAGE_KEY)) && e.newValue) {
+      } else if ((e.key === queueKey || (legacyFallback && e.key === FORGE_LESSON_QUEUE_STORAGE_KEY)) && e.newValue) {
         try {
           setLessonQueue(JSON.parse(e.newValue));
         } catch {

@@ -5,14 +5,18 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCatalogData, useWorldData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { usePreferences } from "@/lib/preferences";
-import { getProfileDungeonStatTotal, useProfiles } from "@/lib/profiles";
+import {
+  getProfileDungeonStatTotal,
+  getProfileStorageKey,
+  readProfileScopedStorage,
+  useProfiles,
+} from "@/lib/profiles";
 import {
   getItemEffectBonus,
   getProfileBarteringBoost,
   getProfileEquippedSpecialItem,
   type ProfileItemRecord,
 } from "@/lib/profile-calculations";
-import { getProfileStorageKey } from "@/lib/profile-storage";
 import {
   getProfileBaseIdleActionHours,
 } from "@/lib/housing";
@@ -108,7 +112,7 @@ export function useDungeonState() {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(completionsStorageKey) ?? (activeProfile?.id ? null : localStorage.getItem(DUNGEON_COMPLETIONS_STORAGE_KEY));
+      const stored = readProfileScopedStorage(DUNGEON_COMPLETIONS_STORAGE_KEY, activeProfile);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -125,7 +129,7 @@ export function useDungeonState() {
       setCompletionsLoadedKey(completionsStorageKey);
       completionsLoadedKeyRef.current = completionsStorageKey;
     }
-  }, [activeProfile?.id, completionsStorageKey]);
+  }, [activeProfile, activeProfile?.id, completionsStorageKey]);
 
   useEffect(() => {
     if (completionsLoadedKey !== completionsStorageKey) return;
@@ -147,7 +151,7 @@ export function useDungeonState() {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(eventCompletionsStorageKey) ?? (activeProfile?.id ? null : localStorage.getItem(EVENT_DUNGEON_COMPLETIONS_STORAGE_KEY));
+      const stored = readProfileScopedStorage(EVENT_DUNGEON_COMPLETIONS_STORAGE_KEY, activeProfile);
       if (!stored) {
         setEventDungeonCompletionCount("");
       } else {
@@ -160,7 +164,7 @@ export function useDungeonState() {
       setEventLoadedKey(eventCompletionsStorageKey);
       eventLoadedKeyRef.current = eventCompletionsStorageKey;
     }
-  }, [activeProfile?.id, eventCompletionsStorageKey]);
+  }, [activeProfile, activeProfile?.id, eventCompletionsStorageKey]);
 
   useEffect(() => {
     if (eventLoadedKey !== eventCompletionsStorageKey) return;
@@ -182,7 +186,7 @@ export function useDungeonState() {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(itemModifiersStorageKey) ?? (activeProfile?.id ? null : localStorage.getItem(DUNGEON_ITEM_MODIFIERS_STORAGE_KEY));
+      const stored = readProfileScopedStorage(DUNGEON_ITEM_MODIFIERS_STORAGE_KEY, activeProfile);
       setDungeonItemModifierSelections(getStoredDungeonModifierSelections(stored));
     } catch {
       setDungeonItemModifierSelections({ ...EMPTY_DUNGEON_ITEM_MODIFIERS });
@@ -190,7 +194,7 @@ export function useDungeonState() {
       setItemModifiersLoadedKey(itemModifiersStorageKey);
       itemModifiersLoadedKeyRef.current = itemModifiersStorageKey;
     }
-  }, [activeProfile?.id, itemModifiersStorageKey]);
+  }, [activeProfile, activeProfile?.id, itemModifiersStorageKey]);
 
   useEffect(() => {
     if (itemModifiersLoadedKey !== itemModifiersStorageKey) return;
