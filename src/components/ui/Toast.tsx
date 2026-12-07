@@ -5,12 +5,13 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { Icon } from "./Icon";
 import { type IconConcept } from "@/lib/icons";
-import { ZENITH_NOTIFY_EVENT, type ZenithNotification } from "@/lib/notifications";
+import { emitFeedback, mapToastVariantToCue } from "@/lib/feedback";
 import styles from "./Toast.module.css";
 
 export type ToastVariant = "default" | "success" | "info" | "warning" | "error";
@@ -316,17 +317,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
         return [newToast, ...prev].slice(0, MAX_VISIBLE_TOASTS + 2);
       });
 
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(
-          new CustomEvent("zenith:toast", {
-            detail: {
-              id: generatedId,
-              title: targetTitle,
-              variant: targetVariant,
-            },
-          })
-        );
-      }
+      emitFeedback(mapToastVariantToCue(targetVariant));
 
       return generatedId;
     },
@@ -357,55 +348,18 @@ export function ToastProvider({ children }: ToastProviderProps) {
     [toastFn]
   );
 
-  const toastCallable = Object.assign(toastFn, {
-    success,
-    error,
-    info,
-    warning,
-    dismiss,
-    dismissAll,
-  });
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const handleLegacyNotification = (event: Event) => {
-      const customEvent = event as CustomEvent<ZenithNotification>;
-      const detail = customEvent.detail;
-      if (!detail?.title) return;
-
-      const variant: ToastVariant =
-        detail.tone === "success"
-          ? "success"
-          : detail.tone === "warning"
-          ? "warning"
-          : detail.tone === "tip"
-          ? "info"
-          : "default";
-
-      toastCallable({
-        title: detail.title,
-        description: detail.body,
-        variant,
-        action:
-          detail.actionHref && detail.actionLabel
-            ? {
-                label: detail.actionLabel,
-                onClick: () => {
-                  if (detail.actionHref?.startsWith("http")) {
-                    window.open(detail.actionHref, "_blank", "noopener,noreferrer");
-                  } else if (detail.actionHref) {
-                    window.location.href = detail.actionHref;
-                  }
-                },
-              }
-            : undefined,
-      });
-    };
-
-    window.addEventListener(ZENITH_NOTIFY_EVENT, handleLegacyNotification);
-    return () => window.removeEventListener(ZENITH_NOTIFY_EVENT, handleLegacyNotification);
-  }, [toastCallable]);
+  const toastCallable = useMemo(
+    () =>
+      Object.assign(toastFn, {
+        success,
+        error,
+        info,
+        warning,
+        dismiss,
+        dismissAll,
+      }),
+    [toastFn, success, error, info, warning, dismiss, dismissAll]
+  );
 
   return (
     <ToastContext.Provider value={{ toast: toastCallable, dismiss, dismissAll, toasts }}>

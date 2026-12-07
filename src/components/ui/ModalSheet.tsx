@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useId, useState } from "react";
 import { createPortal } from "react-dom";
-import { playZenithSound } from "@/lib/audio";
+import { emitFeedback } from "@/lib/feedback";
 import styles from "./ModalSheet.module.css";
 
 export type ModalSheetMaxWidth = "sm" | "md" | "lg" | "xl";
@@ -54,7 +54,7 @@ export function ModalSheet({
   useEffect(() => {
     if (previousOpenRef.current !== isOpen) {
       previousOpenRef.current = isOpen;
-      playZenithSound(isOpen ? "open" : "close");
+      emitFeedback(isOpen ? "open" : "close", { haptics: false });
     }
   }, [isOpen]);
 

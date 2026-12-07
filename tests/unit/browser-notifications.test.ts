@@ -1,17 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  getBrowserNotificationState,
-  requestBrowserNotificationPermission,
-  showBrowserNotification,
-} from "@/lib/browser-notifications";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const allowedNotificationApiFiles = new Set([
-  path.normalize("src/lib/browser-notifications.ts"),
-]);
 
 const forbiddenNotificationApiPatterns = [
   { label: "permission prompt", pattern: /\brequestPermission\s*\(/ },
@@ -32,48 +24,7 @@ function collectFiles(directory: string): string[] {
 }
 
 describe("browser notification trust model", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("treats non-browser environments as unsupported", async () => {
-    expect(getBrowserNotificationState()).toBe("unsupported");
-    await expect(requestBrowserNotificationPermission()).resolves.toBe("unsupported");
-    expect(showBrowserNotification({ title: "Test", body: "Hidden" })).toBe(false);
-  });
-
-  it("uses the browser API only after the helper is called", async () => {
-    const createdNotifications: Array<{ title: string; options?: NotificationOptions }> = [];
-    class FakeNotification {
-      static permission: NotificationPermission = "granted";
-
-      static requestPermission = vi.fn<() => Promise<NotificationPermission>>(() => Promise.resolve("granted"));
-
-      constructor(title: string, options?: NotificationOptions) {
-        createdNotifications.push({ title, options });
-      }
-    }
-
-    vi.stubGlobal("window", {
-      Notification: FakeNotification,
-    });
-
-    expect(getBrowserNotificationState()).toBe("granted");
-    await expect(requestBrowserNotificationPermission()).resolves.toBe("granted");
-    expect(FakeNotification.requestPermission).toHaveBeenCalledTimes(1);
-    expect(showBrowserNotification({ title: "Market watch", body: "Threshold reached", tag: "watch-1" })).toBe(true);
-    expect(createdNotifications).toEqual([
-      {
-        title: "Market watch",
-        options: {
-          body: "Threshold reached",
-          tag: "watch-1",
-        },
-      },
-    ]);
-  });
-
-  it("keeps browser notification and push APIs behind the policy helper", () => {
+  it("keeps browser notification and push APIs absent across src and service worker", () => {
     const files = [
       ...collectFiles(path.join(rootDir, "src")),
       path.join(rootDir, "public", "sw.js"),
@@ -81,8 +32,6 @@ describe("browser notification trust model", () => {
 
     const violations = files.flatMap((filePath) => {
       const relativePath = path.normalize(path.relative(rootDir, filePath));
-      if (allowedNotificationApiFiles.has(relativePath)) return [];
-
       const contents = readFileSync(filePath, "utf8");
       return forbiddenNotificationApiPatterns
         .filter(({ pattern }) => pattern.test(contents))

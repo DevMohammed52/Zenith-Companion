@@ -5,8 +5,7 @@ import Sidebar from "@/components/Sidebar";
 import ShellHeader from "@/components/ShellHeader";
 import SiteFooter from "@/components/SiteFooter";
 import shellStyles from "./Shell.module.css";
-import ZenithAudio from "@/components/ZenithAudio";
-import ZenithHaptics from "@/components/ZenithHaptics";
+import ZenithFeedbackController from "@/components/ZenithFeedbackController";
 import LocalBackupReminder from "@/components/LocalBackupReminder";
 import UsageTracker from "@/components/UsageTracker";
 import WebVitalsReporter from "@/components/WebVitalsReporter";
@@ -168,8 +167,7 @@ export default function RootLayout({
                     <div className={`${shellStyles.layoutRoot} layout-root`}>
                       <Sidebar />
                       <MobileBottomDock />
-                      <ZenithAudio />
-                      <ZenithHaptics />
+                      <ZenithFeedbackController />
                       <LocalBackupReminder />
                       <UsageTracker />
                       <WebVitalsReporter />

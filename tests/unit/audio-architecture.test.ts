@@ -7,11 +7,14 @@ import {
   type CanonicalSoundCue,
 } from "../../src/lib/audio-sprite";
 import {
+  emitFeedback,
+  HAPTIC_PATTERNS,
   mapToastVariantToCue,
-  playZenithSound,
-  resolveSoundCue,
-  ZENITH_SOUND_EVENT,
-} from "../../src/lib/audio";
+  resolveFeedbackCue,
+  resolveHapticPattern,
+  ZENITH_FEEDBACK_EVENT,
+  type FeedbackRequest,
+} from "../../src/lib/feedback";
 import {
   CALIBRATED_MASTER_GAIN,
   createZenithAudioEngine,
@@ -19,7 +22,6 @@ import {
   selectPreferredSpriteFormat,
   shouldAllowCuePlayback,
 } from "../../src/lib/audio-engine";
-import { HAPTIC_PATTERNS, resolveHapticPattern } from "../../src/lib/haptics";
 
 const ROOT = process.cwd();
 const ALL_CUES: CanonicalSoundCue[] = [
@@ -75,11 +77,11 @@ describe("Audio sprite assets & licensing contracts", () => {
 
 describe("Sound cue resolution, toast mapping & Web Audio engine", () => {
   it("resolves canonical and legacy cues and maps toast variants cleanly", () => {
-    expect(resolveSoundCue("ui")).toBe("select");
-    expect(resolveSoundCue("notify")).toBe("affirm");
-    expect(resolveSoundCue("success")).toBe("complete");
-    expect(resolveSoundCue("contact")).toBe("complete");
-    expect(resolveSoundCue("error")).toBe("error");
+    expect(resolveFeedbackCue("ui")).toBe("select");
+    expect(resolveFeedbackCue("notify")).toBe("affirm");
+    expect(resolveFeedbackCue("success")).toBe("complete");
+    expect(resolveFeedbackCue("contact")).toBe("complete");
+    expect(resolveFeedbackCue("error")).toBe("error");
 
     expect(mapToastVariantToCue("success")).toBe("complete");
     expect(mapToastVariantToCue("warning")).toBe("warning");
@@ -101,15 +103,19 @@ describe("Sound cue resolution, toast mapping & Web Audio engine", () => {
     expect(shouldAllowCuePlayback("complete", 1125, map)).toBe(true);
   });
 
-  it("dispatches custom sound events via playZenithSound", () => {
-    const dispatched: string[] = [];
+  it("dispatches unified feedback events via emitFeedback", () => {
+    const dispatched: FeedbackRequest[] = [];
     const listener = (event: Event) => {
-      dispatched.push((event as CustomEvent<{ cue: string }>).detail.cue);
+      dispatched.push((event as CustomEvent<FeedbackRequest>).detail);
     };
     vi.stubGlobal("window", new EventTarget());
-    window.addEventListener(ZENITH_SOUND_EVENT, listener);
-    playZenithSound("complete");
-    expect(dispatched).toEqual(["complete"]);
+    window.addEventListener(ZENITH_FEEDBACK_EVENT, listener);
+    emitFeedback("complete");
+    emitFeedback("open", { haptics: false });
+    expect(dispatched).toEqual([
+      { cue: "complete" },
+      { cue: "open", channels: { haptics: false } },
+    ]);
   });
 
   it("builds a lazy Web Audio graph with calibrated gain, 2.5 kHz low-pass filter, sprite slicing, and cleanup", async () => {
@@ -228,5 +234,27 @@ describe("Semantic haptics & Settings UI constraints", () => {
     expect(prefsSrc).not.toContain("ambientMusic:");
     expect(prefsSrc).not.toContain("soundEffects:");
     expect(prefsSrc).not.toContain("audioVolume:");
+  });
+
+  it("consolidates legacy sound/haptic/notification wrappers into ZenithFeedbackController and feedback.ts", () => {
+    const removedFiles = [
+      path.join(ROOT, "src", "lib", "notifications.ts"),
+      path.join(ROOT, "src", "lib", "audio.ts"),
+      path.join(ROOT, "src", "lib", "haptics.ts"),
+      path.join(ROOT, "src", "lib", "browser-notifications.ts"),
+      path.join(ROOT, "src", "components", "ZenithAudio.tsx"),
+      path.join(ROOT, "src", "components", "ZenithHaptics.tsx"),
+    ];
+    for (const removed of removedFiles) {
+      expect(fs.existsSync(removed)).toBe(false);
+    }
+
+    const layoutSrc = fs.readFileSync(path.join(ROOT, "src", "app", "layout.tsx"), "utf8");
+    const toastSrc = fs.readFileSync(path.join(ROOT, "src", "components", "ui", "Toast.tsx"), "utf8");
+    expect(layoutSrc).toContain("<ZenithFeedbackController />");
+    expect(layoutSrc).not.toContain("<ZenithAudio />");
+    expect(layoutSrc).not.toContain("<ZenithHaptics />");
+    expect(toastSrc).not.toContain("zenith-notify");
+    expect(toastSrc).not.toContain("zenith:toast");
   });
 });
