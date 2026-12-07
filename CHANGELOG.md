@@ -9,7 +9,11 @@ Updates are organized chronologically by release date.
 - **[2026-12-07 17:30] Per-Route Social Share Previews**: Added Astral Slate OpenGraph and Twitter preview cards with the Zenith crest and live catalog highlights across all 26 public Zenith Companion tools and reference pages.
 
 ### Changed
+- **[2026-12-07 19:03] Item Modal Market Tab & Faster Popup Loading**: Redesigned the Item Details Market tab with Sell Verdict & Liquidity health (comparing 12% Membership vs. 15% Standard net sell and NPC vendor edge, or direct NPC payout for Account-Bound items), interactive `30d` / `14d` / `7d` / `3d` price trend buttons with raw outlier readouts, recent trade spread with sample counts, Volume & Trade Stability metrics (`30d` / `7d` / `3d` volume and daily pace), and expanded Recipe Economics (`ROI %`, per-use recipe cost, multi-use full recipe profit, and clickable material cost shares); removed the non-functional `Queue Craft` button and split Item Details loading so pages load lighter before opening an item.
 - **[2026-12-07 17:30] Search Metadata & Brand Artwork Overhaul**: Updated page titles, search descriptions, structured breadcrumb and app metadata, `robots.txt` / `sitemap.xml` indexing coverage, initial SSR headings across calculator and directory pages, and regenerated the social preview banner, install screenshots, and README hero graphic in Astral Slate.
+
+### Fixed
+- **[2026-12-07 19:03] Item Fallback Resolution, Profile Bartering Guard & Mobile Modal Fit**: Fixed item lookup caching across repeated opens, avoided unnecessary fallback catalog downloads on missing (`404`) items, excluded guest starter profiles from Bartering bonuses inside Item Details, and fixed mobile action-button overlap at `375px` and tab bar clipping at `320px`.
 
 ## [2026-12-06]
 
