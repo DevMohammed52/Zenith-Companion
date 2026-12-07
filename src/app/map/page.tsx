@@ -14,11 +14,13 @@ function MapLoadingSkeleton() {
   return (
     <main className={styles.page}>
       <SkeletonContainer busy className={styles.shell}>
-        <Card padding="md">
-          <div className={styles.skeletonStack}>
-            <Skeleton height={22} width="160px" />
-            <Skeleton height={36} width="260px" />
-            <Skeleton height={44} width="100%" />
+        <Card padding="md" className={styles.heroCard}>
+          <div className={styles.heroTop}>
+            <div className={styles.heroTitleBlock}>
+              <span className={styles.eyebrow}><span>World Atlas</span></span>
+              <h1 className={styles.pageTitle}>World Map</h1>
+              <p className={styles.pageSubtitle}>Inspect Solaris Isle regions, live weather buffs, conquest control, enemy sources, loot drops, gathered resources, and teleport costs.</p>
+            </div>
           </div>
         </Card>
         <div className={styles.atlasGrid}>

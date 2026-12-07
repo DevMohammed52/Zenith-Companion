@@ -23,7 +23,7 @@ export function EnemiesHeader({
             <span>Enemy Database</span>
           </h1>
           <p className={styles.subtitle}>
-            Browse {stats.enemies} enemies across IdleMMO with combat stats, drop tables, and weather synergies.
+            Browse {stats.enemies > 0 ? stats.enemies : "all"} enemies across IdleMMO with combat stats, drop tables, and weather synergies.
           </p>
         </div>
       </header>

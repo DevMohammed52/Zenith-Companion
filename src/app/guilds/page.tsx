@@ -15,13 +15,12 @@ import styles from "./page.module.css";
 function GuildsLoadingSkeleton() {
   return (
     <SkeletonContainer busy className={styles.shell}>
-      <Card padding="md">
-        <div className={styles.skeletonStack}>
-          <Skeleton height={20} width="140px" />
-          <Skeleton height={34} width="260px" />
-          <Skeleton height={22} width="75%" />
-        </div>
-      </Card>
+      <GuildsHeader
+        database={null}
+        conquestGuildCount={0}
+        openSlotsGuildCount={0}
+        onOpenGuide={() => {}}
+      />
       <Card padding="md">
         <div className={styles.skeletonGrid}>
           <Skeleton height={160} width="100%" />

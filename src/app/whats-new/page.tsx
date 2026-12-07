@@ -1,23 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseChangelog, type ParsedChangelog } from "@/lib/changelog-parser";
-import { createRouteMetadata } from "@/lib/route-metadata";
 import { APP_VERSION, APP_RELEASE_DATE } from "@/lib/version";
 import WhatsNewClient from "./WhatsNewClient";
-
-export const metadata = createRouteMetadata({
-  title: "What's New in Zenith",
-  description:
-    "Official release history and changelog for Zenith Companion. Browse new features, calculation engine improvements, UI overhauls, and bug fixes.",
-  path: "/whats-new",
-  keywords: [
-    "Zenith Companion What's New",
-    "Zenith updates",
-    "Zenith changelog",
-    "IdleMMO tools release notes",
-    "Zenith Companion patch notes",
-  ],
-});
 
 function loadChangelogData(): ParsedChangelog {
   try {

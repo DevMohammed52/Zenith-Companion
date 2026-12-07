@@ -139,7 +139,15 @@ function LoreContent() {
 
 export default function LorePage() {
   return (
-    <Suspense fallback={<main className={styles.page}><div className={styles.fallbackState}>Loading lore archive...</div></main>}>
+    <Suspense
+      fallback={(
+        <main className={styles.page} aria-labelledby="lore-page-title">
+          <LoreCanvas />
+          <LoreHeader loading entriesCount={0} relationsCount={0} theoriesCount={0} />
+          <div className={styles.fallbackState}>Loading lore archive...</div>
+        </main>
+      )}
+    >
       <LoreContent />
     </Suspense>
   );

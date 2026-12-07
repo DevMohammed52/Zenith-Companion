@@ -36,7 +36,7 @@ function DungeonsLoadingSkeleton() {
   return (
     <SkeletonContainer announcement="Loading dungeon calculator..." className={styles.page}>
       <div className={styles.skeletonCard}>
-        <Skeleton variant="text" width="36%" height={28} />
+        <header className={styles.headerBlock}><h1 className={styles.pageTitle}>Dungeon Planner</h1><p className={styles.subtitle}>Compare entry readiness, gold per run, shard value, and queued run limits.</p></header>
         <Skeleton variant="rectangular" width="100%" height={84} />
       </div>
       <div className={styles.skeletonCard}>

@@ -147,7 +147,7 @@ export default function ItemsPage() {
     <Suspense
       fallback={(
         <main className={`container items-db-page ${styles.page}`} aria-busy="true" aria-label="Loading item directory">
-          <Skeleton variant="rectangular" height={72} />
+          <ItemsHeader totalCataloged={1357} filteredCount={1357} />
           <Skeleton variant="rectangular" height={184} />
           <Skeleton variant="rectangular" height={640} />
         </main>

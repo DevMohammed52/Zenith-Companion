@@ -224,7 +224,14 @@ export default function AlchemyPage() {
       <Suspense
         fallback={
           <div className={styles.pageShell}>
-            <Skeleton height="168px" variant="rectangular" />
+            <header className={styles.headerBlock}>
+              <div className={styles.titleRow}>
+                <div className={styles.titleGroup}>
+                  <h1 className={styles.title} id="alchemy-page-title">Alchemy Profit</h1>
+                </div>
+              </div>
+              <Skeleton height="108px" variant="rectangular" />
+            </header>
             <Skeleton height="128px" variant="rectangular" />
             <div className={styles.skeletonList}>
               {Array.from({ length: 8 }).map((_, idx) => (

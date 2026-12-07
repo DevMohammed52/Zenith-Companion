@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/api/"],
+      disallow: ["/admin/", "/api/", "/error-preview", "/loading-preview", "/ui-preview"],
     },
     sitemap: "https://zenith-companion.vercel.app/sitemap.xml",
   };

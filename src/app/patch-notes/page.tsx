@@ -90,7 +90,7 @@ function PatchNotesContent() {
 
 export default function IdleMmoPatchNotesPage() {
   return (
-    <Suspense fallback={<div className={styles.container}><PatchNotesSkeleton /></div>}>
+    <Suspense fallback={<main className={styles.container} aria-labelledby="patch-notes-page-title"><PatchNotesHeader meta={null} totalCount={0} /><PatchNotesSkeleton /></main>}>
       <PatchNotesContent />
     </Suspense>
   );

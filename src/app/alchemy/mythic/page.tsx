@@ -139,7 +139,7 @@ function MythicAlchemyContent() {
 
 export default function MythicAlchemyPage() {
   return (
-    <Suspense fallback={<main className={`container ${styles.pageShell}`}><Skeleton height="1000px" variant="rectangular" /></main>}>
+    <Suspense fallback={<main className={`container ${styles.pageShell}`} aria-labelledby="mythic-lab-page-title"><header className={styles.headerBlock}><h1 className={styles.title} id="mythic-lab-page-title">Mythic Lab</h1></header><Skeleton height="920px" variant="rectangular" /></main>}>
       <MythicAlchemyContent />
     </Suspense>
   );

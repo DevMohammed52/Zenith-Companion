@@ -9,18 +9,40 @@ type RouteMetadataInput = {
   description: string;
   path: string;
   keywords?: string[];
+  noIndex?: boolean;
 };
 
-export function createRouteMetadata({ title, description, path, keywords = [] }: RouteMetadataInput): Metadata {
-  const socialTitle = `${title} | ${SITE_NAME}`;
+export function createRouteMetadata({
+  title,
+  description,
+  path,
+  keywords = [],
+  noIndex = false,
+}: RouteMetadataInput): Metadata {
+  const cleanTitle = title.replace(/\s*\|\s*Zenith Companion$/i, "");
+  const socialTitle = `${cleanTitle} | ${SITE_NAME}`;
 
   return {
-    title,
+    title: {
+      absolute: socialTitle,
+    },
     description,
     keywords,
     alternates: {
       canonical: path,
     },
+    ...(noIndex
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+            googleBot: {
+              index: false,
+              follow: true,
+            },
+          },
+        }
+      : {}),
     openGraph: {
       type: "website",
       url: path,

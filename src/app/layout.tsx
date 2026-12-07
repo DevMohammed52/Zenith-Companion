@@ -100,7 +100,7 @@ const jsonLd = {
       "name": "Zenith Companion",
       "alternateName": ["IdleMMO Companion", "Zenith IdleMMO"],
       "description":
-        "Profile-aware IdleMMO companion for live market prices, alchemy profit calculations, world boss timers, combat simulation, and character planning.",
+        "Profile-aware IdleMMO companion for live market prices, alchemy and skilling profit calculators, best-in-slot gear, dungeon EV, world boss timers, and character syncing.",
       "potentialAction": {
         "@type": "SearchAction",
         "target": {
@@ -126,11 +126,12 @@ const jsonLd = {
         "priceCurrency": "USD",
       },
       "featureList": [
-        "IdleMMO Alchemy Profit Calculator",
-        "IdleMMO Item Market Prices and Volume Analytics",
-        "IdleMMO World Boss Timers and Respawn Trackers",
-        "IdleMMO Combat Simulator",
-        "IdleMMO Skill Profit Optimizers",
+        "IdleMMO Item Database and Market Price Analytics",
+        "IdleMMO Alchemy and Mythic Profit Calculators",
+        "IdleMMO Best-in-Slot Gear and Upgrade Planner",
+        "IdleMMO Dungeon Drop EV and Shard Calculator",
+        "IdleMMO World Boss Timers and Weather Synergies",
+        "IdleMMO Live Profile Import and Skill Profit Optimizers",
       ],
     },
   ],

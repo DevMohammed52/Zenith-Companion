@@ -33,7 +33,7 @@ function BossesLoadingFallback() {
     return (
         <SkeletonContainer announcement="Loading world boss tracker..." className={styles.page}>
             <div className={styles.skeletonCard}>
-                <Skeleton variant="text" width="38%" height={28} />
+                <header className={styles.headerBlock}><h1 className={styles.pageTitle}>World Bosses</h1><p className={styles.subtitle}>Live spawn countdowns, market-weighted loot expectations, and travel-optimal boss circuits.</p></header>
                 <Skeleton variant="rectangular" width="100%" height={84} />
             </div>
             <div className={styles.skeletonCard}>

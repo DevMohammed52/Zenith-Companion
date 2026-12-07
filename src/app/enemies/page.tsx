@@ -83,8 +83,14 @@ export default function EnemiesPage() {
   return (
     <Suspense
       fallback={(
-        <main className={styles.page}>
-          <div className={styles.fallbackState}>Loading enemy bestiary...</div>
+        <main className={styles.page} aria-labelledby="enemy-db-page-title">
+          <div className={styles.shell}>
+            <EnemiesHeader
+              stats={{ enemies: 0, locations: 0, favored: 0, penalized: 0 }}
+              filteredEnemiesCount={0}
+            />
+            <div className={styles.fallbackState}>Loading enemy bestiary...</div>
+          </div>
         </main>
       )}
     >
