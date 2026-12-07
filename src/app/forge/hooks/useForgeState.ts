@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useData } from "@/context/DataContext";
+import { useCatalogData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { getMarketTaxMultiplier, usePreferences } from "@/lib/preferences";
 import { useProfiles } from "@/lib/profiles";
@@ -30,7 +30,7 @@ import {
 } from "../types";
 
 export function useForgeState(): ForgeState {
-  const { allItemsDb, marketData, loading } = useData();
+  const { allItemsDb, marketData, loading } = useCatalogData();
   const { openItemByName, prefetchItem } = useItemModal();
   const { preferences } = usePreferences();
   const { activeProfile } = useProfiles();

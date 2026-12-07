@@ -19,6 +19,7 @@ import {
 import QualityText from "@/components/QualityText";
 import { formatGold } from "@/lib/format";
 import { formatHours } from "@/lib/housing";
+import { useCatalogData } from "@/context/DataContext";
 import { getEssenceOptionsForSkill, SUPPORTED_ESSENCE_SKILLS } from "@/lib/essences";
 import {
   ASCENSION_BUFFS,
@@ -119,6 +120,7 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
     allItemsDb,
     marketData,
   } = calc;
+  const { catalogIndexes } = useCatalogData({ autoLoad: false });
 
   const activeFilterCount = [
     deferredSearchTerm.trim().length > 0,
@@ -422,7 +424,13 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
                     <EssencePicker
                       allItemsDb={allItemsDb as Record<string, any> | null}
                       label={`${skill} essence`}
-                      options={getEssenceOptionsForSkill(skill, allItemsDb, marketData, preferences.customPrices)}
+                      options={getEssenceOptionsForSkill(
+                        skill,
+                        allItemsDb,
+                        marketData,
+                        preferences.customPrices,
+                        catalogIndexes.essenceItemsBySkill[skill],
+                      )}
                       value={selectedName}
                       onChange={(essenceName) => patchEssence(skill, essenceName)}
                       onOpenChange={handleEssencePickerOpenChange}

@@ -1,11 +1,12 @@
 "use client";
 
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useData } from "@/context/DataContext";
+import { useCatalogData } from "@/context/DataContext";
 import {
   calculateEssenceSession,
   getEssenceBuffForSkill,
   getEssenceOptionsForSkill,
+  isEssenceSupportedSkill,
 } from "@/lib/essences";
 import { usePreferences } from "@/lib/preferences";
 import { useProfiles } from "@/lib/profiles";
@@ -58,7 +59,7 @@ import {
 
 export function useHousingState() {
   const { activeProfile, loaded, updateProfile } = useProfiles();
-  const { marketData, allItemsDb } = useData();
+  const { marketData, allItemsDb, itemRegistry, catalogIndexes } = useCatalogData();
   const { preferences } = usePreferences();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<"all" | "idle" | "special" | "guest">("all");
@@ -74,7 +75,6 @@ export function useHousingState() {
   const [roomCostShare, setRoomCostShare] = useState(1);
   const [activeHousingTab, setActiveHousingTab] = useState<HousingTab>("overview");
   const [gearData, setGearData] = useState<GearData | null>(null);
-  const [itemRegistry, setItemRegistry] = useState<ItemRegistry | null>(null);
 
   const housing = sanitizeHousing(activeProfile?.housing);
   const summary = useMemo(
@@ -121,7 +121,7 @@ export function useHousingState() {
   }, [allItemsDb, profitPlannerEssence]);
 
   useEffect(() => {
-    if (!profitDataActive || (gearData && itemRegistry)) return undefined;
+    if (!profitDataActive || gearData) return undefined;
     let cancelled = false;
     fetch("/gear-data.json")
       .then((res) => (res.ok ? res.json() : null))
@@ -130,16 +130,10 @@ export function useHousingState() {
       })
       .catch(() => {});
 
-    fetch("/all-items-db.json")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled) setItemRegistry(data);
-      })
-      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [gearData, itemRegistry, profitDataActive]);
+  }, [gearData, profitDataActive]);
 
   const foundationComponent = HOUSING_COMPONENTS.find((component) => component.id === "foundation");
   const slotComponent = HOUSING_COMPONENTS.find((component) => component.id === "slot");
@@ -296,7 +290,7 @@ export function useHousingState() {
   const plannerOfflineHours = Math.max(0, 24 - plannerPlaytimeHours);
 
   const forgeRecipes = useMemo(
-    () => (profitDataActive ? buildForgeRecipes(gearData, itemRegistry) : []),
+    () => (profitDataActive ? buildForgeRecipes(gearData, itemRegistry as ItemRegistry | null) : []),
     [gearData, itemRegistry, profitDataActive],
   );
 
@@ -399,8 +393,14 @@ export function useHousingState() {
 
   const essenceOptions = useMemo(() => [
     { value: "", label: "No essence", hint: "No crystal cost or boost" },
-    ...getEssenceOptionsForSkill(plannerSkill, allItemsDb, marketData, preferences.customPrices),
-  ], [allItemsDb, marketData, plannerSkill, preferences.customPrices]);
+    ...getEssenceOptionsForSkill(
+      plannerSkill,
+      allItemsDb,
+      marketData,
+      preferences.customPrices,
+      isEssenceSupportedSkill(plannerSkill) ? catalogIndexes.essenceItemsBySkill[plannerSkill] : undefined,
+    ),
+  ], [allItemsDb, catalogIndexes.essenceItemsBySkill, marketData, plannerSkill, preferences.customPrices]);
 
   const existingRoomFamilyId = useMemo(() => (
     housing.selectedComponents.find((id) => {

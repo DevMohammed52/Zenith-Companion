@@ -1,6 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useWorldData } from "@/context/DataContext";
 import {
   formatConquestNumber,
   getZoneIntensity,
@@ -20,13 +21,21 @@ import {
 } from "../types";
 
 export function useConquestState(): UseConquestStateReturn {
+  const { worldLocations, ensureLocationsLoaded } = useWorldData({ autoLoad: false });
   const [data, setData] = useState<ConquestData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [seasonIndex, setSeasonIndex] = useState<ConquestSeasonIndex | null>(null);
   const [selectedSeason, setSelectedSeason] = useState<string>("current");
   const [seasonLoading, setSeasonLoading] = useState(false);
   const [guildLevels, setGuildLevels] = useState<Record<number, number>>({});
-  const [zoneDescriptions, setZoneDescriptions] = useState<Record<string, string>>({});
+  const zoneDescriptions = useMemo(() => {
+    const dMap: Record<string, string> = {};
+    for (const loc of worldLocations || []) {
+      const desc = (loc as { description?: string }).description;
+      if (loc.key && typeof desc === "string" && desc) dMap[loc.key] = desc;
+    }
+    return dMap;
+  }, [worldLocations]);
   const [selectedZoneKey, setSelectedZoneKey] = useState<string | null>(null);
   const [filter, setFilter] = useState<ZoneFilter>("all");
   const [detailTab, setDetailTab] = useState<DetailTab>("guilds");
@@ -50,6 +59,10 @@ export function useConquestState(): UseConquestStateReturn {
       // Ignore malformed URL params
     }
   }, []);
+
+  useEffect(() => {
+    void ensureLocationsLoaded();
+  }, [ensureLocationsLoaded]);
 
   const initialAuxLoadedRef = useRef(false);
 
@@ -87,11 +100,6 @@ export function useConquestState(): UseConquestStateReturn {
           fetch("/guild-search-index.json", { cache: "force-cache" })
             .then((res) => (res.ok ? (res.json() as Promise<Array<{ id?: number; level?: number }>>) : null))
             .catch(() => null),
-          fetch("/world-locations.json", { cache: "force-cache" })
-            .then((res) =>
-              res.ok ? (res.json() as Promise<{ locations?: Array<{ key?: string; description?: string }> }>) : null,
-            )
-            .catch(() => null),
         ])
       : Promise.resolve(null);
 
@@ -100,7 +108,7 @@ export function useConquestState(): UseConquestStateReturn {
         if (cancelled) return;
         if (aux) {
           initialAuxLoadedRef.current = true;
-          const [index, guilds, worldLocs] = aux;
+          const [index, guilds] = aux;
           if (index) setSeasonIndex(index);
           if (Array.isArray(guilds)) {
             const gMap: Record<number, number> = {};
@@ -108,13 +116,6 @@ export function useConquestState(): UseConquestStateReturn {
               if (typeof g.id === "number" && typeof g.level === "number") gMap[g.id] = g.level;
             }
             setGuildLevels(gMap);
-          }
-          if (Array.isArray(worldLocs?.locations)) {
-            const dMap: Record<string, string> = {};
-            for (const loc of worldLocs.locations) {
-              if (loc.key && loc.description) dMap[loc.key] = loc.description;
-            }
-            setZoneDescriptions(dMap);
           }
         }
         seasonCacheRef.current[cacheKey] = payload;

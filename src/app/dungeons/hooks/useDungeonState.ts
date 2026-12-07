@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useWorldData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { usePreferences } from "@/lib/preferences";
 import { getProfileDungeonStatTotal, useProfiles } from "@/lib/profiles";
@@ -46,7 +46,9 @@ import {
 export function useDungeonState() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { marketData, staticData, allItemsDb, loading } = useData();
+  const { marketData, allItemsDb, loading: catalogLoading } = useCatalogData();
+  const { staticData, loading: worldLoading } = useWorldData();
+  const loading = catalogLoading || worldLoading;
   const isLoading = loading && (!staticData?.dungeons || !marketData || !allItemsDb);
   const { preferences } = usePreferences();
   const { activeProfile } = useProfiles();

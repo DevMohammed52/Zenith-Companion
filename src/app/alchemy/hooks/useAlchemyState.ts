@@ -3,7 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCrafting } from "@/context/CraftingContext";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useScraperStatus } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import {
   PENALTY_CLASSES,
@@ -52,7 +52,8 @@ import {
 export const DEFAULT_ALCHEMY_PAGE_SIZE = 25;
 
 export function useAlchemyState() {
-  const { marketData: data, scraperStatus, allItemsDb, loading: dataLoading } = useData();
+  const { marketData: data, allItemsDb, loading: dataLoading } = useCatalogData();
+  const scraperStatus = useScraperStatus();
   const { preferences, setPreferences } = usePreferences();
   const { activeProfile, loaded: profilesLoaded } = useProfiles();
   const { openItemByName, prefetchItem } = useItemModal();

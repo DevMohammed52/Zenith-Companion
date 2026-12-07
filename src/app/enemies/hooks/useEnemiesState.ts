@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useWorldData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import {
   buildEnrichedEnemies,
@@ -21,7 +21,9 @@ import {
 
 export function useEnemiesState() {
   const searchParams = useSearchParams();
-  const { staticData, worldLocations, marketData, loading } = useData();
+  const { marketData, loading: catalogLoading } = useCatalogData();
+  const { staticData, worldLocations, loading: worldLoading } = useWorldData();
+  const loading = catalogLoading || worldLoading;
   const { openItemByName } = useItemModal();
   const searchParamVal = searchParams.get("search") ?? "";
   const locationParamVal = searchParams.get("location") ?? "all";

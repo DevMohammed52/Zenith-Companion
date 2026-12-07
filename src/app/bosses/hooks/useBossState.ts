@@ -13,7 +13,7 @@ import {
     getProfileEquippedSpecialItem,
     type ProfileItemRecord,
 } from "@/lib/profile-calculations";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useWorldData } from "@/context/DataContext";
 import type { LoreNameInput } from "@/lib/lore-links";
 import type { TravelMode } from "@/lib/world-boss-routing";
 import {
@@ -49,7 +49,9 @@ import {
 export function useBossState() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const { marketData, staticData, allItemsDb, loading } = useData();
+    const { marketData, allItemsDb, loading: catalogLoading } = useCatalogData();
+    const { staticData, loading: worldLoading } = useWorldData();
+    const loading = catalogLoading || worldLoading;
     const { preferences, setPreferences } = usePreferences();
     const { activeProfile, updateProfile } = useProfiles();
     const { openItemByName, prefetchItem } = useItemModal();

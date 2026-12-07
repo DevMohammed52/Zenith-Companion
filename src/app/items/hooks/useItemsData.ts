@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useItemModal } from '@/context/ItemModalContext';
-import { useData } from '@/context/DataContext';
+import { useCatalogData } from '@/context/DataContext';
 import {
   getAllLoreForItem,
   getCachedLoreDataset,
@@ -47,7 +47,7 @@ export function useItemsData() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loreDataset, setLoreDataset] = useState<LoreDataset | null>(() => getCachedLoreDataset());
   const { openItem } = useItemModal();
-  const { marketData, allItemsDb, loading } = useData();
+  const { marketData, allItemsDb, loading } = useCatalogData();
 
   useEffect(() => {
     let cancelled = false;

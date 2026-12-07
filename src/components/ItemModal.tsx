@@ -22,7 +22,7 @@ import {
   Tooltip,
   type BadgeVariant,
 } from '@/components/ui';
-import { useData } from '@/context/DataContext';
+import { useCatalogData } from '@/context/DataContext';
 import { useItemModal } from '@/context/ItemModalContext';
 import {
   getAllLoreForItem,
@@ -82,7 +82,7 @@ export default function ItemModal({ id, onClose }: ItemModalProps) {
   const { preferences } = usePreferences();
   const { activeProfile } = useProfiles();
   const { openItemByName, getCachedItem, setCachedItem } = useItemModal();
-  const { marketData, allItemsDb } = useData();
+  const { marketData, allItemsDb } = useCatalogData();
 
   const [item, setItem] = useState<CachedItemRecord | null>(null);
   const [loading, setLoading] = useState(true);

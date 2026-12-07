@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useWorldData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { useProfiles } from "@/lib/profiles";
 import { normalizeLocationKey, type WorldLocation } from "@/lib/locations";
@@ -42,7 +42,9 @@ export const DROPS_PAGE_SIZE = 18;
 
 export function useMapState() {
   const searchParams = useSearchParams();
-  const { staticData, marketData, allItemsDb, worldLocations, loading } = useData();
+  const { marketData, allItemsDb, loading: catalogLoading } = useCatalogData();
+  const { staticData, worldLocations, loading: worldLoading } = useWorldData();
+  const loading = catalogLoading || worldLoading;
   const { activeProfile } = useProfiles();
   const { openItemByName } = useItemModal();
 

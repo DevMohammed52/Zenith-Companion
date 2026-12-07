@@ -103,7 +103,7 @@ export function safeDate(value?: string) {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
-export function getWeatherTimeline(location: { forecast?: ForecastDay[] }) {
+export function getWeatherTimeline(location: { forecast?: ForecastDay[] | unknown[] }) {
   const forecast = (location.forecast || []) as ForecastDay[];
   const seen = new Set<string>();
   return forecast
@@ -118,7 +118,7 @@ export function getWeatherTimeline(location: { forecast?: ForecastDay[] }) {
     .sort((a, b) => new Date(a.starts_at || 0).getTime() - new Date(b.starts_at || 0).getTime());
 }
 
-export function getCurrentWeather(location: { forecast?: ForecastDay[] }, now = Date.now()) {
+export function getCurrentWeather(location: { forecast?: ForecastDay[] | unknown[] }, now = Date.now()) {
   const timeline = getWeatherTimeline(location);
   const current = timeline.find((weather) => {
     const start = safeDate(weather.starts_at)?.getTime() ?? 0;
@@ -163,6 +163,24 @@ export function isFavorableWeather(kind: WeatherPreferenceKind) {
 
 export function isPenalizedWeather(kind: WeatherPreferenceKind) {
   return kind === "dislikes" || kind === "hates";
+}
+
+export function getForecastEnemyCrosscheck(weather: ForecastWeather, enemies: EnrichedEnemy[]) {
+  const weatherName = weather.name || weather.key || "";
+  const buckets = {
+    favored: [] as EnrichedEnemy[],
+    neutral: [] as EnrichedEnemy[],
+    penalized: [] as EnrichedEnemy[],
+  };
+
+  for (const enemy of enemies) {
+    const match = getWeatherPreferenceKind(enemy.weatherPreference, weatherName);
+    if (isFavorableWeather(match)) buckets.favored.push(enemy);
+    if (match === "neutral") buckets.neutral.push(enemy);
+    if (isPenalizedWeather(match)) buckets.penalized.push(enemy);
+  }
+
+  return buckets;
 }
 
 export function compareEnemiesByProgression(a: EnrichedEnemy, b: EnrichedEnemy) {

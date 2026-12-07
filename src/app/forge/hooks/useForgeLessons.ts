@@ -6,7 +6,7 @@ import rawXpLevels from "@/data/skill-xp-levels.json";
 import { getProfileSkillLevel, isStarterProfile, useProfiles } from "@/lib/profiles";
 import { getProfileConquestRank } from "@/lib/profile-calculations";
 import { usePreferences } from "@/lib/preferences";
-import { useData } from "@/context/DataContext";
+import { useCatalogData } from "@/context/DataContext";
 import { getSafeMarketPrice } from "@/lib/market-pricing";
 import { getProfileStorageKey } from "@/lib/profile-storage";
 import { ASCENSION_BUFFS, getAssaultBuff, type AssaultRank } from "@/lib/skill-profit";
@@ -440,7 +440,7 @@ function useSafePreferences() {
 
 function useSafeData() {
   try {
-    return useData();
+    return useCatalogData();
   } catch {
     return { marketData: null } as any;
   }

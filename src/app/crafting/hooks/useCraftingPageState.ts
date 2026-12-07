@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useToast } from "@/components/ui";
 import { ALCHEMY_ITEMS, type Recipe } from "@/constants";
 import { useCrafting } from "@/context/CraftingContext";
-import { useData } from "@/context/DataContext";
+import { useCatalogData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import {
   MAX_BASIC_ALCHEMY_LEVEL,
@@ -43,7 +43,7 @@ function readCheckedNeeds(key: string): Record<string, boolean> {
 
 export function useCraftingPageState(): UseCraftingPageStateReturn {
   const { queue, addToQueue, setQueueQty, replaceQueue, clearQueue } = useCrafting();
-  const { marketData, allItemsDb, loading, refresh } = useData();
+  const { marketData, allItemsDb, loading, refresh } = useCatalogData();
   const { preferences } = usePreferences();
   const { activeProfile } = useProfiles();
   const { openItemByName, prefetchItem } = useItemModal();

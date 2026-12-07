@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { WEATHER_DATA, type WeatherData } from "@/constants/weatherData";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useWorldData } from "@/context/DataContext";
 import { useProfiles } from "@/lib/profiles";
 import {
   buildEnrichedEnemies,
@@ -19,7 +19,8 @@ import {
 } from "../types";
 
 export function useWeatherState() {
-  const { staticData, worldLocations, marketData, allItemsDb } = useData();
+  const { marketData, allItemsDb } = useCatalogData();
+  const { staticData, worldLocations } = useWorldData();
   const { activeProfile } = useProfiles();
   const [activeWeather, setActiveWeatherState] = useState<WeatherData>(WEATHER_DATA[0]);
   const [weatherRefreshTick, setWeatherRefreshTick] = useState(0);

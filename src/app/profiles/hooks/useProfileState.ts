@@ -13,7 +13,7 @@ import {
   type ProfileUpdateOptions,
   type ProfilesState,
 } from "@/lib/profiles";
-import { useData } from "@/context/DataContext";
+import { useCatalogData } from "@/context/DataContext";
 import { useToast } from "@/components/ui/Toast";
 import {
   calculatePetStats,
@@ -211,7 +211,7 @@ export function useProfileState(): UseProfileStateReturn {
   const backupDue = state.profiles.length > 0 && (!lastBackupAt || Date.now() - lastBackupAt > PROFILE_BACKUP_DUE_MS);
   const needsItemData = activeProfileSection === "gear";
   const needsPetData = activeProfileSection === "pet" || activeProfileSection === "levels";
-  const { allItemsDb } = useData({ autoLoad: needsItemData });
+  const { allItemsDb, catalogIndexes } = useCatalogData({ autoLoad: needsItemData });
 
   const housingSummary = useMemo(
     () => calculateHousingBuffs(profile?.housing, { profileClassName: profile?.className }),
@@ -286,16 +286,11 @@ export function useProfileState(): UseProfileStateReturn {
 
   const itemOptionsByType = useMemo(() => {
     const grouped: Record<string, ProfileItemRecord[]> = {};
-    Object.values((allItemsDb || {}) as Record<string, ProfileItemRecord>).forEach((item) => {
-      if (!item?.name || !item?.type) return;
-      if (!grouped[item.type]) grouped[item.type] = [];
-      grouped[item.type].push(item);
-    });
-    Object.keys(grouped).forEach((type) => {
-      grouped[type] = sortProfileItems(grouped[type]);
-    });
+    for (const [type, list] of Object.entries(catalogIndexes.itemsByType)) {
+      grouped[type] = sortProfileItems(list as ProfileItemRecord[]);
+    }
     return grouped;
-  }, [allItemsDb]);
+  }, [catalogIndexes.itemsByType]);
 
   const itemByName = useMemo(() => (allItemsDb || {}) as Record<string, ProfileItemRecord>, [allItemsDb]);
 

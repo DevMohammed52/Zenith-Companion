@@ -16,7 +16,7 @@ import {
   Tabs,
 } from "@/components/ui";
 import QualityText from "@/components/QualityText";
-import { useData } from "@/context/DataContext";
+import { useCatalogData } from "@/context/DataContext";
 import { formatEssenceBuff } from "@/lib/essences";
 import { formatGold } from "@/lib/format";
 import { formatHours } from "@/lib/housing";
@@ -92,7 +92,7 @@ export function SkillProfitStrategyModal({
   onClose,
   onOpenItem,
 }: SkillProfitStrategyModalProps) {
-  const { marketData, allItemsDb } = useData();
+  const { marketData, allItemsDb } = useCatalogData();
   const { preferences, setPreferences } = usePreferences();
   const [scenarioPrices, setScenarioPrices] = useState<Record<string, string>>({});
   const [targetGoldPerHour, setTargetGoldPerHour] = useState("");

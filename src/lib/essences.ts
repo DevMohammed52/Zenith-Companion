@@ -179,11 +179,17 @@ export function getEssenceOptionsForSkill(
   items: EssenceItemLookup | null | undefined,
   marketData: EssenceMarketLookup | null | undefined,
   customPrices: Record<string, number> | null | undefined,
+  prefilteredEssences?: EssenceItemRecord[] | null,
 ) {
   if (!items || !isEssenceSupportedSkill(skill)) return [] as EssenceOption[];
 
+  const sourceList =
+    Array.isArray(prefilteredEssences) && prefilteredEssences.length > 0
+      ? prefilteredEssences
+      : Object.values(items);
+
   const seen = new Set<string>();
-  const options = Object.values(items).flatMap((item) => {
+  const options = sourceList.flatMap((item) => {
     const name = getEssenceName(item);
     if (!name || seen.has(name)) return [];
     seen.add(name);

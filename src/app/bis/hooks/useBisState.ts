@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { useData } from "@/context/DataContext";
+import { useCatalogData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { useProfiles } from "@/lib/profiles";
 import { useToast } from "@/components/ui/Toast";
@@ -86,7 +86,7 @@ export interface TableGearRow {
 }
 
 export function useBisState() {
-  const { marketData, allItemsDb, loading: dataLoading, ensureMarketLoaded } = useData();
+  const { marketData, allItemsDb, loading: dataLoading, ensureMarketLoaded } = useCatalogData();
   const { activeProfile, updateProfile } = useProfiles();
   const { openItemByName, prefetchItem } = useItemModal();
   const { toast } = useToast();

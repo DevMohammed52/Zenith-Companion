@@ -8,11 +8,23 @@ import {
   type WorldLocation,
 } from "@/lib/locations";
 import {
-  getWeatherPreferenceKind,
-  isFavorableWeather,
-  isPenalizedWeather,
+  getCurrentWeather,
+  getForecastEnemyCrosscheck,
+  getWeatherTimeline,
+  safeDate,
   type EnrichedEnemy,
+  type ForecastDay,
+  type ForecastWeather,
 } from "@/lib/world-intelligence";
+
+export {
+  getCurrentWeather,
+  getForecastEnemyCrosscheck,
+  getWeatherTimeline,
+  safeDate,
+  type ForecastDay,
+  type ForecastWeather,
+};
 
 export type PoiKind = "shrine" | "bank" | "dungeons" | "bosses" | "enemies";
 export type MapTab = "overview" | "resources" | "drops" | "weather";
@@ -23,23 +35,6 @@ export const MAP_TABS: Array<{ id: MapTab; label: string }> = [
   { id: "drops", label: "Loot Drops" },
   { id: "weather", label: "Weather Forecast" },
 ];
-
-export type ForecastWeather = {
-  key?: string;
-  icon?: string;
-  name?: string;
-  window?: string;
-  starts_at?: string;
-  starts_at_time?: string;
-  ends_at?: string;
-  buffs?: string[];
-};
-
-export type ForecastDay = {
-  day_name?: string;
-  date?: string;
-  weathers?: ForecastWeather[];
-};
 
 export type DropSummary = {
   name: string;
@@ -162,12 +157,6 @@ export function formatChance(value?: number) {
   return `${Number.isInteger(value) ? value : value.toFixed(1)}% best`;
 }
 
-export function safeDate(value?: string) {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date : null;
-}
-
 export function formatWindow(weather: ForecastWeather | null) {
   if (!weather) return "No active window";
   const start = safeDate(weather.starts_at);
@@ -185,52 +174,6 @@ export function formatDurationCompact(seconds: number | null) {
   const hrs = Math.floor(mins / 60);
   const remMins = mins % 60;
   return remMins > 0 ? `${hrs}h ${remMins}m` : `${hrs}h`;
-}
-
-export function getForecastEnemyCrosscheck(weather: ForecastWeather, enemies: EnrichedEnemy[]) {
-  const weatherName = weather.name || weather.key || "";
-  const buckets = {
-    favored: [] as EnrichedEnemy[],
-    neutral: [] as EnrichedEnemy[],
-    penalized: [] as EnrichedEnemy[],
-  };
-
-  for (const enemy of enemies) {
-    const match = getWeatherPreferenceKind(enemy.weatherPreference, weatherName);
-    if (isFavorableWeather(match)) buckets.favored.push(enemy);
-    if (match === "neutral") buckets.neutral.push(enemy);
-    if (isPenalizedWeather(match)) buckets.penalized.push(enemy);
-  }
-
-  return buckets;
-}
-
-export function getWeatherTimeline(location: { forecast?: ForecastDay[] }) {
-  const forecast = (location.forecast || []) as ForecastDay[];
-  const seen = new Set<string>();
-  return forecast
-    .flatMap((day) => (day.weathers || []).map((weather) => ({ ...weather, day_name: day.day_name, date: day.date })))
-    .filter((weather) => {
-      if (!weather.starts_at || !weather.ends_at) return false;
-      const key = `${weather.key || weather.name || "weather"}:${weather.starts_at}:${weather.ends_at}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => new Date(a.starts_at || 0).getTime() - new Date(b.starts_at || 0).getTime());
-}
-
-export function getCurrentWeather(location: WorldLocation) {
-  const now = Date.now();
-  const timeline = getWeatherTimeline({ forecast: location.forecast as ForecastDay[] | undefined });
-
-  const current = timeline.find((weather) => {
-    const start = safeDate(weather.starts_at)?.getTime() ?? 0;
-    const end = safeDate(weather.ends_at)?.getTime() ?? 0;
-    return start <= now && now < end;
-  }) || null;
-  const next = timeline.find((weather) => (safeDate(weather.starts_at)?.getTime() ?? 0) > now) || null;
-  return { current, next };
 }
 
 export function getLocationPosition(location: WorldLocation) {

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import type { IconConcept } from "@/lib/icons";
-import { useData } from "@/context/DataContext";
+import { useDataActions, useScraperStatus } from "@/context/DataContext";
 import {
   formatPublicDataAge,
   getPublicDataFreshnessLevel,
@@ -73,16 +73,13 @@ function formatExactDate(timestamp: number | null): string | null {
 }
 
 export default function DataFreshnessIndicator() {
-  const { scraperStatus } = useData({ autoLoad: false });
-  const [status, setStatus] = useState<PublicDataStatus | null>(null);
-  const [fetchState, setFetchState] = useState<FetchState>("idle");
+  const scraperStatus = useScraperStatus();
+  const { refreshScraperStatus } = useDataActions();
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (isPublicDataStatus(scraperStatus)) setStatus(scraperStatus);
-  }, [scraperStatus]);
+  const status: PublicDataStatus | null = isPublicDataStatus(scraperStatus) ? scraperStatus : null;
 
   useEffect(() => {
     const updateOnlineState = () => setOnline(navigator.onLine);
@@ -95,34 +92,11 @@ export default function DataFreshnessIndicator() {
     };
   }, []);
 
-  const fetchStatus = useCallback(async () => {
-    if (!navigator.onLine) {
-      setFetchState("error");
-      return;
-    }
-    setFetchState("loading");
-    try {
-      const response = await fetch(`/scraper-status.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!response.ok) throw new Error("status unavailable");
-      const payload: unknown = await response.json();
-      if (isPublicDataStatus(payload)) {
-        setStatus(payload);
-        setFetchState("ok");
-        setNow(Date.now());
-      }
-    } catch {
-      setFetchState("error");
-    }
-  }, []);
-
-  // Poll automatically every 5 minutes when tab is visible
   useEffect(() => {
-    void fetchStatus();
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === "visible") void fetchStatus();
-    }, 300_000);
-    return () => window.clearInterval(interval);
-  }, [fetchStatus]);
+    if (!status && navigator.onLine) {
+      void refreshScraperStatus();
+    }
+  }, [refreshScraperStatus, status]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -132,7 +106,7 @@ export default function DataFreshnessIndicator() {
   const model = useMemo(() => {
     const timestamp = parsePublicDataTimestamp(status);
     const baseLevel: PublicDataFreshnessLevel =
-      (!online || (fetchState === "error" && !timestamp))
+      !online
         ? "unavailable"
         : getPublicDataFreshnessLevel(status, now);
     const progress = getPublicDataProgress(status);
@@ -140,7 +114,7 @@ export default function DataFreshnessIndicator() {
     const exactDate = formatExactDate(timestamp);
     const isActivelySyncing = baseLevel === "running" && progress !== null && !progress.complete;
     return { level: baseLevel, progress, ageLabel, exactDate, isActivelySyncing };
-  }, [fetchState, now, online, status]);
+  }, [now, online, status]);
 
   const statusTitle = titleForLevel(model.level);
   const statusCopy = copyForLevel(model.level, model.ageLabel);

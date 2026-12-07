@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCrafting } from "@/context/CraftingContext";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useScraperStatus } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { PENALTY_CLASSES, calculateAlchemyBuffTotals } from "@/lib/alchemy-profit";
 import { calculateHousingBuffs, getProfileBaseIdleActionHours } from "@/lib/housing";
@@ -51,7 +51,8 @@ import {
 const MARKET_STALE_MINUTES = 90;
 
 export function useMythicAlchemyState() {
-  const { marketData: data, scraperStatus, allItemsDb, loading: dataLoading } = useData();
+  const { marketData: data, allItemsDb, loading: dataLoading } = useCatalogData();
+  const scraperStatus = useScraperStatus();
   const { preferences } = usePreferences();
   const { activeProfile } = useProfiles();
   const { openItemByName, prefetchItem } = useItemModal();

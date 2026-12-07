@@ -9,7 +9,7 @@ import {
 } from "react";
 import { usePreferences } from "@/lib/preferences";
 import { isStarterProfile, useProfiles } from "@/lib/profiles";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useWorldData } from "@/context/DataContext";
 import { getSafeMarketPrice } from "@/lib/market-pricing";
 import {
   barteringBuffPercent,
@@ -22,7 +22,12 @@ export function useSettingsState(): UseSettingsStateReturn {
   const { preferences, setPreferences } = usePreferences();
   const { activeProfile } = useProfiles();
   const needsProfileSetup = !activeProfile || isStarterProfile(activeProfile);
-  const { allItemsDb, marketData, staticData } = useData();
+  const { allItemsDb, marketData } = useCatalogData();
+  const { staticData, ensureStaticLoaded } = useWorldData({ autoLoad: false });
+
+  useEffect(() => {
+    void ensureStaticLoaded();
+  }, [ensureStaticLoaded]);
 
   const [customItemName, setCustomItemName] = useState("");
   const [customItemPrice, setCustomItemPrice] = useState<number | "">("");

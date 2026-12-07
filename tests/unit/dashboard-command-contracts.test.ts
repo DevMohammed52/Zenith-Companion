@@ -221,11 +221,14 @@ describe("dashboard command center contracts", () => {
 
   it("loads market data via shared DataContext.ensureMarketLoaded, loads allItemsDb when essences are configured, and passes (queue, marketData, allItemsDb) to calculateCraftingQueuePlan", () => {
     const pageContent = getDashboardFilesContent();
-    expect(pageContent).toContain("useData({ autoLoad: false })");
+    expect(pageContent).toContain("useCatalogData({ autoLoad: false })");
+    expect(pageContent).toContain("useWorldData({ autoLoad: false })");
     expect(pageContent).toContain("void ensureMarketLoaded();");
     expect(pageContent).toContain("if (hasConfiguredEssence && !allItemsDb)");
     expect(pageContent).toContain("void ensureLoaded();");
     expect(pageContent).not.toContain('fetch("/market-data.json"');
+    expect(pageContent).not.toContain('fetch("/static-data.json"');
+    expect(pageContent).not.toContain('fetch("/world-locations.json"');
     expect(pageContent).not.toContain("dashboardMarketData");
     expect(pageContent).toContain("calculateCraftingQueuePlan(");
 

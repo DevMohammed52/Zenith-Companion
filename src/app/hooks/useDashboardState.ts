@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useCrafting } from "@/context/CraftingContext";
-import { useData } from "@/context/DataContext";
+import { useCatalogData, useWorldData } from "@/context/DataContext";
 import { calculateCraftingQueuePlan, type QueueItemLookup, type QueueMarketData } from "@/lib/crafting-queue";
 import {
   SUPPORTED_ESSENCE_SKILLS,
@@ -187,8 +187,10 @@ export function useDashboardState(): UseDashboardStateReturn {
   const configuredProfile = activeProfile && !isStarterProfile(activeProfile) ? activeProfile : null;
   const needsProfileSetup = !configuredProfile;
   const { queue } = useCrafting();
-  const { marketData, allItemsDb, ensureMarketLoaded, ensureLoaded, staticData, worldLocations } =
-    useData({ autoLoad: false });
+  const { marketData, allItemsDb, ensureMarketLoaded, ensureLoaded } =
+    useCatalogData({ autoLoad: false });
+  const { staticData, worldLocations, ensureStaticLoaded, ensureLocationsLoaded } =
+    useWorldData({ autoLoad: false });
 
   const [hydrated, setHydrated] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -198,8 +200,6 @@ export function useDashboardState(): UseDashboardStateReturn {
     DEFAULT_PERSISTED_SKILL_PROFIT,
   );
   const [recentHrefs, setRecentHrefs] = useState<string[]>([]);
-  const [localBosses, setLocalBosses] = useState<WorldBossSummary[] | null>(null);
-  const [localLocations, setLocalLocations] = useState<WorldLocation[] | null>(null);
   const [localPets, setLocalPets] = useState<Array<{ name?: string; quality?: string; imageUrl?: string }> | null>(null);
   const [latestRelease, setLatestRelease] = useState<LatestReleaseHighlight | null>(null);
 
@@ -304,27 +304,15 @@ export function useDashboardState(): UseDashboardStateReturn {
     const needLocations = !Array.isArray(worldLocations);
 
     const timer = window.setTimeout(() => {
+      if (needBosses) void ensureStaticLoaded();
+      if (needLocations) void ensureLocationsLoaded();
       void (async () => {
         try {
-          const [bossRes, locRes, petRes, relRes] = await Promise.all([
-            needBosses ? fetch("/static-data.json", { cache: "no-cache" }).catch(() => null) : Promise.resolve(null),
-            needLocations ? fetch("/world-locations.json", { cache: "no-cache" }).catch(() => null) : Promise.resolve(null),
+          const [petRes, relRes] = await Promise.all([
             fetch("/pet-database.json", { cache: "no-cache" }).catch(() => null),
             fetch("/zenith-changelog.json", { cache: "no-cache" }).catch(() => null),
           ]);
           if (cancelled) return;
-          if (bossRes?.ok) {
-            const payload = (await bossRes.json()) as { world_bosses?: WorldBossSummary[] };
-            if (!cancelled && Array.isArray(payload?.world_bosses)) {
-              setLocalBosses(payload.world_bosses);
-            }
-          }
-          if (locRes?.ok) {
-            const payload = (await locRes.json()) as { locations?: WorldLocation[] };
-            if (!cancelled && Array.isArray(payload?.locations)) {
-              setLocalLocations(payload.locations);
-            }
-          }
           if (petRes?.ok) {
             const payload = (await petRes.json()) as {
               pets?: Array<{ name?: string; quality?: string; imageUrl?: string }>;
@@ -368,15 +356,15 @@ export function useDashboardState(): UseDashboardStateReturn {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [staticData, worldLocations]);
+  }, [ensureLocationsLoaded, ensureStaticLoaded, staticData, worldLocations]);
 
   const effectiveBosses = useMemo(
-    () => (Array.isArray(staticData?.world_bosses) ? (staticData.world_bosses as WorldBossSummary[]) : localBosses),
-    [localBosses, staticData],
+    () => (Array.isArray(staticData?.world_bosses) ? (staticData.world_bosses as WorldBossSummary[]) : null),
+    [staticData],
   );
   const effectiveLocations = useMemo(
-    () => (Array.isArray(worldLocations) ? worldLocations : localLocations),
-    [localLocations, worldLocations],
+    () => (Array.isArray(worldLocations) ? worldLocations : null),
+    [worldLocations],
   );
 
   const locationImagesByName = useMemo(() => {

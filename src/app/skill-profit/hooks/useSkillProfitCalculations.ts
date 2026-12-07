@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo } from "react";
-import { useData } from "@/context/DataContext";
+import { useCatalogData } from "@/context/DataContext";
 import { getProfileSkillLevel } from "@/lib/profiles";
 import { getProfileBarteringBoost, getProfileConquestRank } from "@/lib/profile-calculations";
 import {
@@ -39,7 +39,7 @@ import {
 } from "../types";
 
 export function useSkillProfitCalculations(state: UseSkillProfitStateReturn): UseSkillProfitCalculationsReturn {
-  const { marketData, allItemsDb, itemRegistry, loading } = useData();
+  const { marketData, allItemsDb, itemRegistry, loading } = useCatalogData();
 
   const {
     settings,
