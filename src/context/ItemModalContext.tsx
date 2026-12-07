@@ -1,76 +1,83 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import ItemModal from '@/components/ItemModal';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ITEM_ID_PATTERN, loadResolvedItem, type CachedItemRecord } from '@/lib/item-detail';
 
-interface SearchIndexItem {
+export interface SearchIndexItem {
   id: string;
   name: string;
 }
 
-type CachedItem = Record<string, unknown>;
-
 interface ItemModalContextType {
+  activeId: string | null;
   openItem: (id: string) => void;
   openItemByName: (name: string) => void;
   prefetchItem: (idOrName: string) => void;
   closeItem: () => void;
-  getCachedItem: (id: string) => CachedItem | undefined;
-  setCachedItem: (id: string, data: CachedItem) => void;
+  getCachedItem: (id: string) => CachedItemRecord | undefined;
+  setCachedItem: (id: string, data: CachedItemRecord) => void;
 }
 
 const ItemModalContext = createContext<ItemModalContextType | undefined>(undefined);
 
-function findSearchIndexItem(searchIndex: SearchIndexItem[], name: string) {
-  let found = searchIndex.find(i => i.name.toLowerCase() === name.toLowerCase());
+/**
+ * Matches an item name against the search index, falling back across common
+ * IdleMMO recipe and untradable naming conventions.
+ */
+export function findSearchIndexItem(searchIndex: SearchIndexItem[], name: string): SearchIndexItem | undefined {
+  const lowerTarget = name.toLowerCase();
+  const exact = searchIndex.find((entry) => entry.name.toLowerCase() === lowerTarget);
+  if (exact) return exact;
 
-  if (!found) {
-    const variants = [];
-    if (name.startsWith('Recipe: ')) {
-      const base = name.replace('Recipe: ', '');
-      variants.push(base + ' Recipe');
-      variants.push(base + ' Recipe (Untradable)');
-      variants.push(base + ' (Untradable)');
-
-      if (!base.toLowerCase().includes('crystal')) {
-        variants.push(base + ' Crystal (Untradable)');
-        variants.push(base + ' Crystal Recipe');
-      }
-    } else if (name.endsWith(' Recipe')) {
-      const base = name.replace(' Recipe', '');
-      variants.push('Recipe: ' + base);
-      variants.push(base + ' (Untradable)');
+  const variants: string[] = [];
+  if (name.startsWith('Recipe: ')) {
+    const base = name.replace('Recipe: ', '');
+    variants.push(
+      `${base} Recipe`,
+      `${base} Recipe (Untradable)`,
+      `${base} (Untradable)`,
+    );
+    if (!base.toLowerCase().includes('crystal')) {
+      variants.push(`${base} Crystal (Untradable)`, `${base} Crystal Recipe`);
     }
-
-    for (const variant of variants) {
-      found = searchIndex.find(i => i.name.toLowerCase() === variant.toLowerCase());
-      if (found) break;
-    }
+  } else if (name.endsWith(' Recipe')) {
+    const base = name.replace(' Recipe', '');
+    variants.push(`Recipe: ${base}`, `${base} (Untradable)`);
   }
 
-  return found;
+  for (const variant of variants) {
+    const variantLower = variant.toLowerCase();
+    const matched = searchIndex.find((entry) => entry.name.toLowerCase() === variantLower);
+    if (matched) return matched;
+  }
+
+  return undefined;
 }
 
+/**
+ * Provides global item inspector state, search-index resolution, and item prefetching
+ * without importing the ItemModal UI component directly.
+ */
 export function ItemModalProvider({ children }: { children: ReactNode }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [searchIndex, setSearchIndex] = useState<SearchIndexItem[] | null>(null);
   const [pendingItemName, setPendingItemName] = useState<string | null>(null);
-  const [itemCache] = useState<Map<string, CachedItem>>(new Map());
-  const searchIndexPromiseRef = React.useRef<Promise<SearchIndexItem[]> | null>(null);
+  const itemCacheRef = useRef<Map<string, CachedItemRecord>>(new Map());
+  const searchIndexPromiseRef = useRef<Promise<SearchIndexItem[]> | null>(null);
 
-  const loadSearchIndex = React.useCallback(() => {
+  const loadSearchIndex = useCallback(() => {
     if (searchIndex) return Promise.resolve(searchIndex);
     if (!searchIndexPromiseRef.current) {
       searchIndexPromiseRef.current = fetch('/search-index.json')
-        .then(r => r.ok ? r.json() : [])
+        .then((res) => (res.ok ? res.json() : []))
         .then((payload) => {
-          const rows = Array.isArray(payload) ? payload : [];
+          const rows = Array.isArray(payload) ? (payload as SearchIndexItem[]) : [];
           setSearchIndex(rows);
           return rows;
         })
         .catch(() => {
           setSearchIndex([]);
-          return [];
+          return [] as SearchIndexItem[];
         })
         .finally(() => {
           searchIndexPromiseRef.current = null;
@@ -85,42 +92,45 @@ export function ItemModalProvider({ children }: { children: ReactNode }) {
       void loadSearchIndex();
       return;
     }
-    if (searchIndex.length === 0) return;
-    const found = findSearchIndexItem(searchIndex, pendingItemName);
+
+    const found = searchIndex.length > 0 ? findSearchIndexItem(searchIndex, pendingItemName) : undefined;
     if (found) {
       setActiveId(found.id);
-      setPendingItemName(null);
     }
+    setPendingItemName(null);
   }, [loadSearchIndex, pendingItemName, searchIndex]);
 
-  const getCachedItem = React.useCallback((id: string) => itemCache.get(id), [itemCache]);
-  const setCachedItem = React.useCallback((id: string, data: CachedItem) => itemCache.set(id, data), [itemCache]);
+  const getCachedItem = useCallback((id: string) => itemCacheRef.current.get(id), []);
+  const setCachedItem = useCallback((id: string, data: CachedItemRecord) => {
+    itemCacheRef.current.set(id, data);
+  }, []);
 
-  const prefetchItem = React.useCallback(async (idOrName: string) => {
+  const prefetchItem = useCallback(async (idOrName: string) => {
     let id = idOrName;
     if (!idOrName.includes('-') && idOrName.length < 50) {
-        const index = await loadSearchIndex();
-        const found = findSearchIndexItem(index, idOrName);
-        if (found) id = found.id;
+      const index = await loadSearchIndex();
+      const found = findSearchIndexItem(index, idOrName);
+      if (found) id = found.id;
     }
 
-    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) return;
-    if (itemCache.has(id)) return;
-    
-    try {
-        const res = await fetch(`/api/items/${encodeURIComponent(id)}`);
-        if (res.ok) {
-            const data = await res.json();
-            itemCache.set(id, data);
-        }
-    } catch {}
-  }, [loadSearchIndex, itemCache]);
+    if (!ITEM_ID_PATTERN.test(id) || itemCacheRef.current.has(id)) return;
 
-  const openItem = React.useCallback((id: string) => {
+    try {
+      const resolved = await loadResolvedItem(id);
+      if (resolved) {
+        itemCacheRef.current.set(id, resolved);
+      }
+    } catch {
+      // Prefetch errors remain silent until user opens the modal explicitly.
+    }
+  }, [loadSearchIndex]);
+
+  const openItem = useCallback((id: string) => {
+    setPendingItemName(null);
     setActiveId(id);
   }, []);
-  
-  const openItemByName = React.useCallback((name: string) => {
+
+  const openItemByName = useCallback((name: string) => {
     if (!searchIndex) {
       setPendingItemName(name);
       void loadSearchIndex();
@@ -130,31 +140,38 @@ export function ItemModalProvider({ children }: { children: ReactNode }) {
     const found = findSearchIndexItem(searchIndex, name);
     if (found) {
       setActiveId(found.id);
-      setPendingItemName(null);
     }
+    setPendingItemName(null);
   }, [loadSearchIndex, searchIndex]);
 
-  const closeItem = React.useCallback(() => {
+  const closeItem = useCallback(() => {
+    setPendingItemName(null);
     setActiveId(null);
   }, []);
 
-  const value = React.useMemo(() => ({ 
-    openItem, 
-    openItemByName, 
-    prefetchItem, 
-    closeItem, 
-    getCachedItem, 
-    setCachedItem 
-  }), [openItem, openItemByName, prefetchItem, closeItem, getCachedItem, setCachedItem]);
+  const value = useMemo(
+    () => ({
+      activeId,
+      openItem,
+      openItemByName,
+      prefetchItem,
+      closeItem,
+      getCachedItem,
+      setCachedItem,
+    }),
+    [activeId, openItem, openItemByName, prefetchItem, closeItem, getCachedItem, setCachedItem],
+  );
 
   return (
     <ItemModalContext.Provider value={value}>
-      {activeId && <ItemModal id={activeId} onClose={closeItem} />}
       {children}
     </ItemModalContext.Provider>
   );
 }
 
+/**
+ * Accesses the global item modal controller from any client component inside RootLayout.
+ */
 export function useItemModal() {
   const context = useContext(ItemModalContext);
   if (context === undefined) {

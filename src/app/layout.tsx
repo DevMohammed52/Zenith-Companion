@@ -83,6 +83,7 @@ export const viewport: Viewport = {
 };
 
 import { ItemModalProvider } from "@/context/ItemModalContext";
+import ItemModalHost from "@/components/ItemModalHost";
 import { DataProvider } from "@/context/DataContext";
 import { CraftingProvider } from "@/context/CraftingContext";
 import { SidebarProvider } from "@/context/SidebarContext";
@@ -162,6 +163,7 @@ export default function RootLayout({
             <ToastProvider>
               <CraftingProvider>
                 <ItemModalProvider>
+                  <ItemModalHost />
                   <SidebarProvider>
                     <div className={`${shellStyles.layoutRoot} layout-root`}>
                       <Sidebar />
