@@ -3,6 +3,45 @@
   "description": "All notable changes to Zenith Companion will be documented in this file. Updates are organized chronologically by release date.",
   "releases": [
     {
+      "version": "2026-12-07",
+      "date": "2026-12-07",
+      "rawHeading": "## [2026-12-07]",
+      "isUnreleased": false,
+      "sections": [
+        {
+          "category": "Added",
+          "items": [
+            {
+              "id": "2026-12-07-Added-0",
+              "title": "Per-Route Social Share Previews",
+              "timestamp": "2026-12-07 17:30",
+              "description": "Added Astral Slate OpenGraph and Twitter preview cards with the Zenith crest and live catalog highlights across all 26 public Zenith Companion tools and reference pages.",
+              "subItems": [],
+              "raw": "- **[2026-12-07 17:30] Per-Route Social Share Previews**: Added Astral Slate OpenGraph and Twitter preview cards with the Zenith crest and live catalog highlights across all 26 public Zenith Companion tools and reference pages."
+            }
+          ]
+        },
+        {
+          "category": "Changed",
+          "items": [
+            {
+              "id": "2026-12-07-Changed-0",
+              "title": "Search Metadata & Brand Artwork Overhaul",
+              "timestamp": "2026-12-07 17:30",
+              "files": [
+                "robots.txt",
+                "sitemap.xml"
+              ],
+              "description": "Updated page titles, search descriptions, structured breadcrumb and app metadata, `robots.txt` / `sitemap.xml` indexing coverage, initial SSR headings across calculator and directory pages, and regenerated the social preview banner, install screenshots, and README hero graphic in Astral Slate.",
+              "subItems": [],
+              "raw": "- **[2026-12-07 17:30] Search Metadata & Brand Artwork Overhaul**: Updated page titles, search descriptions, structured breadcrumb and app metadata, `robots.txt` / `sitemap.xml` indexing coverage, initial SSR headings across calculator and directory pages, and regenerated the social preview banner, install screenshots, and README hero graphic in Astral Slate."
+            }
+          ]
+        }
+      ],
+      "totalChanges": 2
+    },
+    {
       "version": "2026-12-06",
       "date": "2026-12-06",
       "rawHeading": "## [2026-12-06]",
@@ -838,14 +877,14 @@
     }
   ],
   "meta": {
-    "totalReleases": 9,
-    "latestVersion": "2026-12-06",
-    "latestDate": "2026-12-06",
+    "totalReleases": 10,
+    "latestVersion": "2026-12-07",
+    "latestDate": "2026-12-07",
     "categories": [
+      "Added",
       "Changed",
-      "Fixed",
-      "Added"
+      "Fixed"
     ],
-    "generatedAt": "2026-12-06T12:22:15.796Z"
+    "generatedAt": "2026-12-07T12:00:05.076Z"
   }
 }

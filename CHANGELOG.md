@@ -3,6 +3,14 @@
 All notable changes to Zenith Companion will be documented in this file.
 Updates are organized chronologically by release date.
 
+## [2026-12-07]
+
+### Added
+- **[2026-12-07 17:30] Per-Route Social Share Previews**: Added Astral Slate OpenGraph and Twitter preview cards with the Zenith crest and live catalog highlights across all 26 public Zenith Companion tools and reference pages.
+
+### Changed
+- **[2026-12-07 17:30] Search Metadata & Brand Artwork Overhaul**: Updated page titles, search descriptions, structured breadcrumb and app metadata, `robots.txt` / `sitemap.xml` indexing coverage, initial SSR headings across calculator and directory pages, and regenerated the social preview banner, install screenshots, and README hero graphic in Astral Slate.
+
 ## [2026-12-06]
 
 ### Changed
