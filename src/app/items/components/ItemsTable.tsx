@@ -4,7 +4,7 @@ import React from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { GameImage } from '@/components/GameImage';
 import { GoldIcon } from '@/components/GoldIcon';
-import { getQualityColor, getQualityTextColor, getQualityTextStyle } from '@/lib/quality';
+import { getQualityTextColor, getQualityTextStyle } from '@/lib/quality';
 import { ItemCompactBadges } from './ItemBadges';
 import {
   formatGold,
@@ -103,16 +103,13 @@ export function ItemsTable({
                       onOpenItem(item.id);
                     }}
                   >
-                    <div
-                      className={styles.itemThumbWrapper}
-                      style={{ borderColor: getQualityColor(item.quality) }}
-                    >
+                    <div className={styles.itemThumbWrapper}>
                       <GameImage
                         src={item.image}
                         alt=""
-                        width={36}
-                        height={36}
-                        sizes="36px"
+                        width={44}
+                        height={44}
+                        sizes="44px"
                         loading="lazy"
                         fallbackSrc="/favicon.ico"
                       />

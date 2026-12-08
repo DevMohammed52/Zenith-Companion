@@ -131,7 +131,8 @@ describe('items architecture and modularization contracts', () => {
     expect(content).toContain('var(--border-subtle)');
     expect(content).toContain('var(--text-muted)');
     expect(content).toContain('var(--text-main)');
-    expect(content).toContain('var(--bg-base)');
+    expect(content).toContain('var(--bg-card)');
+    expect(content).toContain('var(--bg-panel)');
     expect(content).toContain('var(--border-focus)');
     expect(content).toContain('prefers-reduced-motion');
     expect(content).toMatch(/\.sortHeaderButton\s*\{[^}]*min-height:\s*44px/);

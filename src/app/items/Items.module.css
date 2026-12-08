@@ -423,13 +423,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  border-radius: 6px;
-  background: var(--bg-base);
-  border: 1.5px solid var(--border-subtle);
   overflow: hidden;
+}
+
+.itemThumbWrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .itemCopy {
@@ -584,13 +587,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
-  border-radius: 8px;
-  background: var(--bg-base);
-  border: 1.5px solid var(--border-subtle);
   overflow: hidden;
+}
+
+.cardThumbWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .cardIdentityCol {

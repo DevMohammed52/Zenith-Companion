@@ -37,9 +37,9 @@ export function ItemsCardGrid({ items, onOpenItem }: ItemsCardGridProps) {
                 <GameImage
                   src={item.image}
                   alt=""
-                  width={44}
-                  height={44}
-                  sizes="44px"
+                  width={52}
+                  height={52}
+                  sizes="52px"
                   loading="lazy"
                   fallbackSrc="/favicon.ico"
                 />
