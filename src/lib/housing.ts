@@ -1,6 +1,7 @@
 "use client";
 
 import { formatHours } from "./format";
+import { slugify } from "@/lib/logic-core.mjs";
 
 export type HousingMode = "none" | "owner" | "guest";
 
@@ -287,7 +288,7 @@ const MATERIALS: Record<string, Array<[string, number]>> = {
 const GOLD_COST_BY_TIER = [0, 5000, 10000, 20000, 35000, 60000] as const;
 
 function slug(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  return slugify(value);
 }
 
 function mats(name: string) {

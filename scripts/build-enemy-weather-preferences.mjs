@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { slugify } from "../src/lib/logic-core.mjs";
 
 const ROOT = process.cwd();
 const SOURCE_FILE = path.join(ROOT, "game_info", "01_research", "enemy_weather_preferences_collected.json");
@@ -23,13 +24,7 @@ function readJson(filePath) {
 }
 
 function slug(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/['`]/g, "")
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return slugify(value, { stripQuotes: true, ampersandAsAnd: true });
 }
 
 function normalizeWeatherList(values, entry, field, errors) {

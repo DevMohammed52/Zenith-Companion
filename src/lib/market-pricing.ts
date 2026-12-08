@@ -1,3 +1,10 @@
+import {
+  asNonNegativeNumber,
+  asPositiveNumber,
+  medianPositive as median,
+  spikeThreshold,
+} from "@/lib/market-core.mjs";
+
 export type MarketPriceDatum = {
   hashed_id?: string;
   image_url?: string;
@@ -41,34 +48,6 @@ export type SafeMarketPrice = {
   reason: "none" | "cache_guard" | "three_day_spike" | "missing";
   anchor?: number;
 };
-
-const SPIKE_MULTIPLIER = 3;
-const MIN_SPIKE_DELTA = 25;
-const MIN_SPIKE_DELTA_RATIO = 1.5;
-
-function asPositiveNumber(value: unknown) {
-  const parsed = Number(value || 0);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-}
-
-function asNonNegativeNumber(value: unknown) {
-  const parsed = Number(value ?? 0);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-}
-
-function median(values: number[]) {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-}
-
-function spikeThreshold(anchor: number) {
-  return Math.max(
-    anchor * SPIKE_MULTIPLIER,
-    anchor + Math.max(MIN_SPIKE_DELTA, anchor * MIN_SPIKE_DELTA_RATIO),
-  );
-}
 
 export function getSafeMarketPrice(item?: MarketPriceDatum | null): SafeMarketPrice {
   const cachedSafe = asPositiveNumber(item?.safe_price) || asPositiveNumber(item?.price);

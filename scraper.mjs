@@ -3,6 +3,15 @@ import path from 'path';
 import { execSync, execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { DEFAULT_ALCHEMY_RECIPES } from './src/lib/default-alchemy-recipes.mjs';
+import { normalizeQuality as normalizeSharedQuality } from './src/lib/logic-core.mjs';
+import {
+    asNonNegativeNumber,
+    asPositiveNumber,
+    isMarketSpike,
+    medianIncludingZero,
+    medianPositive as median,
+    medianRounded as medianNumber,
+} from './src/lib/market-core.mjs';
 import { computeRateLimitWaitMs } from './scripts/idlemmo-fetch-utils.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -31,9 +40,6 @@ const CONQUEST_DATA_FILE = path.join(__dirname, 'public', 'conquest-data.json');
 const ALL_ITEMS_DB_FILE = path.join(__dirname, 'public', 'all-items-db.json');
 const STATUS_FILE = path.join(__dirname, 'public', 'scraper-status.json');
 const PRIORITY_FILE = path.join(__dirname, 'public', 'scraper-priority.json');
-const MARKET_SPIKE_MULTIPLIER = 3;
-const MARKET_SPIKE_MIN_DELTA = 25;
-const MARKET_SPIKE_MIN_RATIO = 1.5;
 
 function readPositiveNumber(value, fallback) {
     const parsed = Number(value);
@@ -309,34 +315,10 @@ function getRetryDelayMs(response, attempt = 0) {
     return Math.min(exponentialBackoffMs + jitterMs, API_MAX_BACKOFF_MS);
 }
 
-function asPositiveNumber(value) {
-    const parsed = Number(value || 0);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-}
-
-function median(values) {
-    const clean = values.map(asPositiveNumber).filter(value => value > 0).sort((a, b) => a - b);
-    if (clean.length === 0) return 0;
-    const mid = Math.floor(clean.length / 2);
-    return clean.length % 2 === 0 ? (clean[mid - 1] + clean[mid]) / 2 : clean[mid];
-}
-
-function asNonNegativeNumber(value) {
-    const parsed = Number(value ?? 0);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-}
-
 function averageIncludingZero(values) {
     const clean = values.map(asNonNegativeNumber);
     if (clean.length === 0) return 0;
     return clean.reduce((sum, value) => sum + value, 0) / clean.length;
-}
-
-function medianIncludingZero(values) {
-    const clean = values.map(asNonNegativeNumber).sort((a, b) => a - b);
-    if (clean.length === 0) return 0;
-    const mid = Math.floor(clean.length / 2);
-    return clean.length % 2 === 0 ? (clean[mid - 1] + clean[mid]) / 2 : clean[mid];
 }
 
 function trimmedAverageIncludingZero(values, trimPercent = 0.1) {
@@ -369,15 +351,6 @@ function recentRows(history, days) {
     const now = Date.now();
     const cutoff = now - (days * 24 * 60 * 60 * 1000);
     return history.filter(h => new Date(h.date).getTime() >= cutoff);
-}
-
-function isMarketSpike(value, anchor) {
-    return value > 0
-        && anchor > 0
-        && value >= Math.max(
-            anchor * MARKET_SPIKE_MULTIPLIER,
-            anchor + Math.max(MARKET_SPIKE_MIN_DELTA, anchor * MARKET_SPIKE_MIN_RATIO),
-        );
 }
 
 function latestSoldMedian(latestSold) {
@@ -686,15 +659,7 @@ function mergeLiveCollection(currentItems = [], liveItems = [], sourceLabel) {
 }
 
 function normalizeQuality(value) {
-    if (!value) return "UNKNOWN";
-    return String(value).trim().toUpperCase();
-}
-
-function medianNumber(values) {
-    const sorted = values.filter(value => Number.isFinite(value)).sort((a, b) => a - b);
-    if (sorted.length === 0) return null;
-    const mid = Math.floor(sorted.length / 2);
-    return sorted.length % 2 === 0 ? Math.round((sorted[mid - 1] + sorted[mid]) / 2) : sorted[mid];
+    return normalizeSharedQuality(value, true);
 }
 
 function compactCompanionListing(listing) {

@@ -1,6 +1,6 @@
 import { getMerchantBuyPrice } from '@/constants';
 import { formatPublicDataAge, parsePublicDataTimestamp } from '@/lib/data-freshness';
-import { getRecipeExperienceInfo, getRecipeUses } from '@/lib/game-logic';
+import { getRecipeExperienceInfo, getRecipeUses } from '@/lib/logic-core.mjs';
 import { formatItemTypeLabel, isForcedUntradableItem } from '@/lib/item-display';
 import { getDropSourceLocation, type DropSourceWithLocation } from '@/lib/locations';
 import {

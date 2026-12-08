@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { normalizeQuality } from "../src/lib/logic-core.mjs";
+import { medianRounded } from "../src/lib/market-core.mjs";
 
 const root = process.cwd();
 const manualDir = path.join(root, "local_data", "derived_manual", "pets");
@@ -143,22 +145,10 @@ function readManualOptional(name, fallback = null) {
   return fs.existsSync(file) ? readJson(file) : fallback;
 }
 
-function normalizeQuality(value) {
-  if (!value) return "UNKNOWN";
-  return String(value).trim().toUpperCase();
-}
-
-function median(values) {
-  const sorted = values.filter((value) => Number.isFinite(value)).sort((a, b) => a - b);
-  if (sorted.length === 0) return null;
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 0 ? Math.round((sorted[mid - 1] + sorted[mid]) / 2) : sorted[mid];
-}
-
 function compactListing(listing) {
   return {
     level: listing.pet?.level ?? null,
-    quality: normalizeQuality(listing.pet?.quality),
+    quality: normalizeQuality(listing.pet?.quality, true),
     price: Number(listing.cost?.amount || 0),
     imageUrl: listing.pet?.image_url || null,
   };
@@ -171,7 +161,7 @@ function buildExchangeBlock(petName) {
   const prices = listings.map((listing) => listing.price);
   return {
     ...exchange,
-    medianPrice: median(prices),
+    medianPrice: medianRounded(prices),
     sampleListings: listings.slice(0, 12).map(({ imageUrl, ...listing }) => listing),
   };
 }

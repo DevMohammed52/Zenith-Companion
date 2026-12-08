@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { slugify } from "../src/lib/logic-core.mjs";
 
 const args = parseArgs();
 const cacheDir = path.resolve(String(args.cache || "local_data/idle_mmo_cache"));
@@ -66,12 +67,7 @@ function asString(value) {
 }
 
 function slug(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/['"]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return slugify(value, { stripQuotes: true });
 }
 
 function compactObject(input) {

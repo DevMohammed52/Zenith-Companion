@@ -1,6 +1,10 @@
 import type { CSSProperties } from "react";
+import {
+  QUALITY_ORDER as SHARED_QUALITY_ORDER,
+  normalizeQuality as normalizeSharedQuality,
+} from "@/lib/logic-core.mjs";
 
-export const QUALITY_ORDER = [
+export const QUALITY_ORDER = SHARED_QUALITY_ORDER as unknown as readonly [
   "UNKNOWN",
   "STANDARD",
   "REFINED",
@@ -9,7 +13,7 @@ export const QUALITY_ORDER = [
   "LEGENDARY",
   "MYTHIC",
   "UNIQUE",
-] as const;
+];
 
 export type QualityName = (typeof QUALITY_ORDER)[number];
 
@@ -94,8 +98,7 @@ export const QUALITY_COLORS: Record<QualityName, string> = QUALITY_ORDER.reduce(
 );
 
 export function normalizeQuality(value: unknown): QualityName {
-  const normalized = String(value || "").trim().toUpperCase();
-  return QUALITY_ORDER.includes(normalized as QualityName) ? (normalized as QualityName) : "UNKNOWN";
+  return normalizeSharedQuality(value) as QualityName;
 }
 
 export function getQualityRank(value: unknown) {

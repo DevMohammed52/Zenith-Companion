@@ -59,6 +59,45 @@ export function getRecipeUses(item) {
   return 1;
 }
 
+export const QUALITY_ORDER = [
+  "UNKNOWN",
+  "STANDARD",
+  "REFINED",
+  "PREMIUM",
+  "EPIC",
+  "LEGENDARY",
+  "MYTHIC",
+  "UNIQUE",
+];
+
+/**
+ * Normalizes an IdleMMO item/pet rarity string against canonical tiers.
+ * @param {unknown} value
+ * @param {boolean} [allowUnlisted]
+ */
+export function normalizeQuality(value, allowUnlisted = false) {
+  const normalized = String(value || "").trim().toUpperCase();
+  if (!normalized) return "UNKNOWN";
+  if (allowUnlisted || QUALITY_ORDER.includes(normalized)) return normalized;
+  return "UNKNOWN";
+}
+
+/**
+ * Produces lowercase hyphenated keys across housing, location caches, and weather tables.
+ * @param {unknown} value
+ * @param {{ stripQuotes?: boolean; ampersandAsAnd?: boolean }} [options]
+ */
+export function slugify(value, options = {}) {
+  let text = String(value || "").trim().toLowerCase();
+  if (options.stripQuotes) {
+    text = text.replace(/['"`]/g, "");
+  }
+  if (options.ampersandAsAnd) {
+    text = text.replace(/&/g, " and ");
+  }
+  return text.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
 /**
  * Normalizes item names for recipe linking
  */
