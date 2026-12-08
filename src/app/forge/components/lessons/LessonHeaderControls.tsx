@@ -414,7 +414,7 @@ export function LessonHeaderControls({
             <Icon name="forgeHeat" size="xs" aria-hidden="true" /> Forge Skill
           </span>
           <div className={styles.controlCellRow}>
-            <div style={{ width: "min(100%, 190px)", minWidth: "168px" }}>
+            <div style={{ width: "min(100%, 152px)", minWidth: "144px" }}>
               <NumberInput
                 value={forgeLevel}
                 min={1}

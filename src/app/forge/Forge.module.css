@@ -197,11 +197,11 @@
   position: relative;
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(250px, 1.05fr) minmax(0, 1.95fr);
+  grid-template-columns: minmax(240px, 0.92fr) minmax(0, 2.08fr);
   align-items: center;
-  gap: 0.75rem;
-  min-height: 96px;
-  padding: 0.65rem 0.85rem;
+  gap: 0.65rem;
+  min-height: 84px;
+  padding: 0.55rem 0.85rem;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
@@ -212,11 +212,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
   min-height: 56px;
   min-width: 0;
-  padding-right: 0.65rem;
+  padding-right: 0.55rem;
   border-right: 1px solid var(--border-subtle);
 }
 
@@ -246,9 +246,8 @@
 }
 
 .spotlightTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+  display: block;
+  max-width: 100%;
   font-size: 0.94rem;
   font-weight: 700;
   color: var(--text-primary);
@@ -270,9 +269,9 @@
 
 .controlsZone {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(180px, 1fr);
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 
@@ -281,7 +280,7 @@
   flex-direction: column;
   gap: 0.25rem;
   min-width: 0;
-  padding-left: 0.65rem;
+  padding-left: 0.5rem;
   border-left: 1px solid var(--border-subtle);
 }
 
@@ -316,7 +315,7 @@
 .buffTriggerCluster {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   flex-wrap: wrap;
   min-width: 0;
 }
@@ -353,8 +352,8 @@
 .filterBar {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.7rem 0.85rem;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
@@ -998,6 +997,27 @@
 }
 
 /* --- Responsive Breakpoints --- */
+@media (min-width: 1181px) {
+  .page {
+    gap: 0.6rem;
+    padding-top: 0.75rem;
+  }
+
+  .lessonsWorkspace {
+    gap: 0.55rem;
+  }
+
+  .parameterStrip {
+    min-height: 76px;
+    padding: 0.45rem 0.8rem;
+  }
+
+  .filterBar {
+    gap: 0.45rem;
+    padding: 0.5rem 0.8rem;
+  }
+}
+
 @media (max-width: 1180px) {
   .parameterStrip {
     grid-template-columns: 1fr;
@@ -1048,6 +1068,10 @@
   }
 
   .controlCellRow {
+    flex-wrap: wrap;
+  }
+
+  .buffTriggerCluster {
     flex-wrap: wrap;
   }
 

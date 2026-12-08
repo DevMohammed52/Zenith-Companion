@@ -29,11 +29,11 @@ const MOBILE_SORT_OPTIONS = [
     { value: "name", label: "Name" },
 ] as const;
 
-function BossesLoadingFallback() {
+function BossesLoadingFallback({ showHeader = true }: { showHeader?: boolean }) {
     return (
         <SkeletonContainer announcement="Loading world boss tracker..." className={styles.page}>
             <div className={styles.skeletonCard}>
-                <header className={styles.headerBlock}><h1 className={styles.pageTitle}>World Bosses</h1><p className={styles.subtitle}>Live spawn countdowns, market-weighted loot expectations, and travel-optimal boss circuits.</p></header>
+                {showHeader && <header className={styles.headerBlock}><h1 className={styles.pageTitle}>World Bosses</h1><p className={styles.subtitle}>Live spawn countdowns, market-weighted loot expectations, and travel-optimal boss circuits.</p></header>}
                 <Skeleton variant="rectangular" width="100%" height={84} />
             </div>
             <div className={styles.skeletonCard}>
@@ -76,7 +76,7 @@ function BossesContent() {
 
             <div className={styles.viewport} style={{ minHeight: "520px", contain: "layout" }}>
                 {isLoading ? (
-                    <BossesLoadingFallback />
+                    <BossesLoadingFallback showHeader={false} />
                 ) : activeBossView === "planner" ? (
                     <WorldBossRoutinePlanner state={state} />
                 ) : rows.length === 0 ? (

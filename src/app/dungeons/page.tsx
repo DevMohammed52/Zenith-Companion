@@ -32,11 +32,11 @@ const MOBILE_SORT_OPTIONS = [
   { value: "name", label: "Name" },
 ] as const;
 
-function DungeonsLoadingSkeleton() {
+function DungeonsLoadingSkeleton({ showHeader = true }: { showHeader?: boolean }) {
   return (
     <SkeletonContainer announcement="Loading dungeon calculator..." className={styles.page}>
       <div className={styles.skeletonCard}>
-        <header className={styles.headerBlock}><h1 className={styles.pageTitle}>Dungeon Planner</h1><p className={styles.subtitle}>Compare entry readiness, gold per run, shard value, and queued run limits.</p></header>
+        {showHeader && <header className={styles.headerBlock}><h1 className={styles.pageTitle}>Dungeon Planner</h1><p className={styles.subtitle}>Compare entry readiness, gold per run, shard value, and queued run limits.</p></header>}
         <Skeleton variant="rectangular" width="100%" height={84} />
       </div>
       <div className={styles.skeletonCard}>
@@ -87,7 +87,7 @@ function DungeonsContent() {
 
       <div className={styles.viewport} style={{ minHeight: "520px", contain: "layout" }}>
         {isLoading ? (
-          <DungeonsLoadingSkeleton />
+          <DungeonsLoadingSkeleton showHeader={false} />
         ) : rows.length === 0 ? (
           <EmptyState
             variant="search-empty"

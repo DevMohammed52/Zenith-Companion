@@ -6,6 +6,8 @@ Updates are organized chronologically by release date.
 ## [2026-12-08]
 
 ### Changed
+- **[2026-12-08 11:20] Larger, Unboxed Item Icons (`/items`)**: Removed rarity border boxes around item icons and enlarged item thumbnails across the Item Directory table and cards for clearer visual scanning.
+- **[2026-12-08 11:20] Forge Controls Spacing (`/forge`)**: Balanced controls spacing in Forge Lessons so session duration, buff badges, `Loadout & Boosts`, and top material rows display cleanly without label clipping.
 - **[2026-12-08 10:20] Non-Destructive What-If Loadouts Across Calculators**: Testing Membership in Alchemy Profit (`/alchemy`) or Forge Lessons (`/forge/lessons`), and adjusting Membership, Class, Conquest Rank, Bartering Level, or Gathering Tools in Skill Profit Planner (`/skill-profit`), now runs as temporary What-If simulations with one-click Reset instead of overwriting your saved character profile or global Settings.
 - **[2026-12-08 10:20] Guest Bartering Fallback in Dungeons & World Bosses**: Dungeon Planner (`/dungeons`) and World Bosses (`/bosses`) now apply your global Settings Bartering % automatically when no configured character profile is active.
 

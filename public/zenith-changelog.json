@@ -13,6 +13,22 @@
           "items": [
             {
               "id": "2026-12-08-Changed-0",
+              "title": "Larger, Unboxed Item Icons (`/items`)",
+              "timestamp": "2026-12-08 11:20",
+              "description": "Removed rarity border boxes around item icons and enlarged item thumbnails across the Item Directory table and cards for clearer visual scanning.",
+              "subItems": [],
+              "raw": "- **[2026-12-08 11:20] Larger, Unboxed Item Icons (`/items`)**: Removed rarity border boxes around item icons and enlarged item thumbnails across the Item Directory table and cards for clearer visual scanning."
+            },
+            {
+              "id": "2026-12-08-Changed-1",
+              "title": "Forge Controls Spacing (`/forge`)",
+              "timestamp": "2026-12-08 11:20",
+              "description": "Balanced controls spacing in Forge Lessons so session duration, buff badges, `Loadout & Boosts`, and top material rows display cleanly without label clipping.",
+              "subItems": [],
+              "raw": "- **[2026-12-08 11:20] Forge Controls Spacing (`/forge`)**: Balanced controls spacing in Forge Lessons so session duration, buff badges, `Loadout & Boosts`, and top material rows display cleanly without label clipping."
+            },
+            {
+              "id": "2026-12-08-Changed-2",
               "title": "Non-Destructive What-If Loadouts Across Calculators",
               "timestamp": "2026-12-08 10:20",
               "description": "Testing Membership in Alchemy Profit (`/alchemy`) or Forge Lessons (`/forge/lessons`), and adjusting Membership, Class, Conquest Rank, Bartering Level, or Gathering Tools in Skill Profit Planner (`/skill-profit`), now runs as temporary What-If simulations with one-click Reset instead of overwriting your saved character profile or global Settings.",
@@ -20,7 +36,7 @@
               "raw": "- **[2026-12-08 10:20] Non-Destructive What-If Loadouts Across Calculators**: Testing Membership in Alchemy Profit (`/alchemy`) or Forge Lessons (`/forge/lessons`), and adjusting Membership, Class, Conquest Rank, Bartering Level, or Gathering Tools in Skill Profit Planner (`/skill-profit`), now runs as temporary What-If simulations with one-click Reset instead of overwriting your saved character profile or global Settings."
             },
             {
-              "id": "2026-12-08-Changed-1",
+              "id": "2026-12-08-Changed-3",
               "title": "Guest Bartering Fallback in Dungeons & World Bosses",
               "timestamp": "2026-12-08 10:20",
               "description": "Dungeon Planner (`/dungeons`) and World Bosses (`/bosses`) now apply your global Settings Bartering % automatically when no configured character profile is active.",
@@ -51,7 +67,7 @@
           ]
         }
       ],
-      "totalChanges": 4
+      "totalChanges": 6
     },
     {
       "version": "2026-12-07",
@@ -940,6 +956,6 @@
       "Fixed",
       "Added"
     ],
-    "generatedAt": "2026-12-08T04:50:13.056Z"
+    "generatedAt": "2026-12-08T05:50:07.166Z"
   }
 }
