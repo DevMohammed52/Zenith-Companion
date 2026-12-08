@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getMarketTaxMultiplier, getMarketTaxRate } from "@/lib/market-pricing";
 import { AssaultRank, DEFAULT_TOOL_SELECTIONS, ToolSelections } from "@/lib/skill-profit";
 
 export type ThemeName = "ember" | "forest" | "arcane" | "frost";
@@ -223,8 +224,7 @@ export function writePreferences(next: Preferences): Preferences {
   return next;
 }
 
-export const getMarketTaxRate = (membership: boolean) => membership ? 0.12 : 0.15;
-export const getMarketTaxMultiplier = (membership: boolean) => 1 - getMarketTaxRate(membership);
+export { getMarketTaxMultiplier, getMarketTaxRate };
 
 export const applyTheme = (theme: ThemeName) => {
   if (typeof document !== 'undefined') {

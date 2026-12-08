@@ -46,9 +46,9 @@ import {
   type UsageMap,
 } from '@/lib/item-detail';
 import { getResourceLocationsForItem } from '@/lib/locations';
+import { resolveEffectiveLoadout } from '@/lib/loadout';
 import { usePreferences } from '@/lib/preferences';
-import { getProfileBarteringBoost } from '@/lib/profile-calculations';
-import { isStarterProfile, useProfiles } from '@/lib/profiles';
+import { useProfiles } from '@/lib/profiles';
 import { formatQualityLabel, getQualityPalette } from '@/lib/quality';
 import { loadUsageMap } from '@/lib/usage-map';
 import styles from './ItemModal.module.css';
@@ -169,10 +169,13 @@ export default function ItemModal({ id, onClose }: ItemModalProps) {
     };
   }, [loreDataset]);
 
-  const configuredProfile = activeProfile && !isStarterProfile(activeProfile) ? activeProfile : null;
-  const profileBarteringBoost = configuredProfile
-    ? getProfileBarteringBoost(configuredProfile)
-    : preferences.barteringBoost;
+  const {
+    effectiveBarteringBoost: profileBarteringBoost,
+    effectiveMembership,
+  } = useMemo(
+    () => resolveEffectiveLoadout({ activeProfile, preferences }),
+    [activeProfile, preferences],
+  );
 
   const itemName = item?.name as string | undefined;
   const tradeable = useMemo(() => isItemTradeable(item), [item]);

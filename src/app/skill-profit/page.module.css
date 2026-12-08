@@ -394,6 +394,13 @@
   color: var(--text-secondary);
 }
 
+.drawerSyncActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 .profileJumpLink {
   display: inline-flex;
   align-items: center;

@@ -1,4 +1,13 @@
-import { getMarketLiquidity, getSafeMarketPrice, type MarketLiquidityInfo, type MarketPriceDatum } from "@/lib/market-pricing";
+import {
+  getBarteringMultiplier,
+  getMarketLiquidity,
+  getMarketTaxMultiplier,
+  getSafeMarketPrice,
+  resolveItemVendorPrice,
+  resolveUnitPrice,
+  type MarketLiquidityInfo,
+  type MarketPriceDatum,
+} from "@/lib/market-pricing";
 import { getQualityRank } from "@/lib/quality";
 
 export type ForgeQuality = "REFINED" | "PREMIUM" | "EPIC" | "LEGENDARY" | "MYTHIC" | string;
@@ -269,8 +278,8 @@ export function calculateForgePlanner(
   const recipesByName = new Map(recipes.map((recipe) => [recipe.recipeName, recipe]));
   const cleanLines = sanitizeForgePlannerLines(lines);
   const cleanOwnedMaterials = sanitizeForgeOwnedMaterials(ownedMaterials);
-  const taxMultiplier = settings.membership ? 0.88 : 0.85;
-  const barteringMultiplier = 1 + (Number(settings.barteringBoost || 0) / 100);
+  const taxMultiplier = getMarketTaxMultiplier(Boolean(settings.membership));
+  const barteringMultiplier = getBarteringMultiplier(settings.barteringBoost);
   const materialTotals = new Map<string, { required: number; recipeNames: string[] }>();
   const recipeNeeds = new Map<string, ForgeRecipeNeed>();
   const entries: ForgePlanEntry[] = [];
@@ -335,7 +344,7 @@ export function calculateForgePlanner(
     });
 
     const resultMarket = getSafeMarketPrice(marketData?.[recipe.resultName]);
-    const resultVendor = Number(items?.[recipe.resultName]?.vendor_price || marketData?.[recipe.resultName]?.vendor_price || 0) * barteringMultiplier;
+    const resultVendor = resolveItemVendorPrice(marketData?.[recipe.resultName], items?.[recipe.resultName], "item_first") * barteringMultiplier;
     const outputMarketEach = recipe.isTradeable && resultMarket.value > 0 ? resultMarket.value * taxMultiplier : 0;
     const outputVendorEach = resultVendor > 0 ? resultVendor : 0;
     const outputSource = outputMarketEach <= 0 && outputVendorEach <= 0 ? "missing" : outputVendorEach > outputMarketEach ? "vendor" : "market";
@@ -434,12 +443,17 @@ export function getForgeAcquisitionPrice(
   items: ForgeItemLookup | null | undefined,
   customPrices: Record<string, number>,
 ): ForgePrice {
-  const custom = Number(customPrices?.[name] || 0);
-  if (custom > 0) return { value: custom, source: "custom" };
-  const market = getSafeMarketPrice(marketData?.[name]);
-  if (market.value > 0) return { value: market.value, source: "market", adjusted: market.adjusted };
-  const vendor = Number(items?.[name]?.vendor_price || marketData?.[name]?.vendor_price || 0);
-  if (vendor > 0) return { value: vendor, source: "vendor" };
+  const resolved = resolveUnitPrice({
+    itemName: name,
+    order: ["custom", "market", "vendor"],
+    marketData,
+    items,
+    customPrices,
+    vendorOrder: "item_first",
+  });
+  if (resolved.source === "custom") return { value: resolved.value, source: "custom" };
+  if (resolved.source === "market") return { value: resolved.value, source: "market", adjusted: resolved.adjusted };
+  if (resolved.source === "vendor") return { value: resolved.value, source: "vendor" };
   return { value: 0, source: "missing" };
 }
 

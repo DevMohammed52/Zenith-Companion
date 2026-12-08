@@ -18,12 +18,11 @@ import {
 import {
   SKILL_TO_HOUSING_ACTIVITY,
   calculateHousingBuffs,
-  getProfileBaseIdleActionHours,
 } from "@/lib/housing";
 import type { WorldLocation } from "@/lib/locations";
+import { resolveEffectiveLoadout } from "@/lib/loadout";
 import { MYTHIC_ACTIVE_RECIPES_STORAGE_KEY } from "@/lib/mythic-alchemy";
 import { usePreferences } from "@/lib/preferences";
-import { getProfileBarteringBoost, getProfileConquestRank } from "@/lib/profile-calculations";
 import {
   DEFAULT_PROFILE_BACKGROUND_IMAGE_URL,
   DEFAULT_PROFILE_SKIN_IMAGE_URL,
@@ -186,7 +185,11 @@ function normalizePetQuality(raw?: string): QualityName {
 export function useDashboardState(): UseDashboardStateReturn {
   const { preferences } = usePreferences();
   const { activeProfile, loaded: profilesLoaded } = useProfiles();
-  const configuredProfile = activeProfile && !isStarterProfile(activeProfile) ? activeProfile : null;
+  const loadout = useMemo(
+    () => resolveEffectiveLoadout({ activeProfile, preferences, unconfiguredBaseHours: 8 }),
+    [activeProfile, preferences],
+  );
+  const configuredProfile = loadout.configuredProfile;
   const needsProfileSetup = !configuredProfile;
   const { queue } = useCrafting();
   const { marketData, allItemsDb, ensureMarketLoaded, ensureLoaded } =
@@ -387,6 +390,8 @@ export function useDashboardState(): UseDashboardStateReturn {
     return () => window.clearInterval(interval);
   }, [effectiveBosses]);
 
+  const baseIdleActionHours = loadout.baseIdleHours;
+
   const housingIdleHoursBySkill = useMemo(
     () =>
       Object.fromEntries(
@@ -397,10 +402,6 @@ export function useDashboardState(): UseDashboardStateReturn {
       ) as Partial<Record<SkillName, number>>,
     [housingSummary],
   );
-
-  const baseIdleActionHours = configuredProfile
-    ? getProfileBaseIdleActionHours(configuredProfile, preferences.membership)
-    : 8;
 
   const idleActionHoursBySkill = useMemo(
     () =>
@@ -442,12 +443,12 @@ export function useDashboardState(): UseDashboardStateReturn {
     }
 
     return {
-      membership: preferences.membership,
+      membership: loadout.effectiveMembership,
       classBonus: configuredProfile ? false : preferences.skillClassBonus,
       saleMode: persistedSkillProfit.saleMode,
       profileClassName: configuredProfile?.className || undefined,
       energizingPoolExp: persistedSkillProfit.energizingPoolExp,
-      assaultRank: configuredProfile ? getProfileConquestRank(configuredProfile) : preferences.assaultRank,
+      assaultRank: loadout.effectiveConquestRank,
       ascensionBuffIds: persistedSkillProfit.ascensionBuffIds,
       tools: configuredProfile
         ? {
@@ -461,7 +462,7 @@ export function useDashboardState(): UseDashboardStateReturn {
           },
       customPrices: preferences.customPrices,
       barteringBoost: configuredProfile
-        ? getProfileBarteringBoost(configuredProfile)
+        ? loadout.effectiveBarteringBoost
         : Number(preferences.barteringBoost !== "" ? preferences.barteringBoost : persistedSkillProfit.barteringBoost) || 0,
       housingIdleHoursBySkill,
       essenceBySkill: persistedSkillProfit.essenceBySkill,
@@ -516,9 +517,7 @@ export function useDashboardState(): UseDashboardStateReturn {
       }));
   }, [allItemsDb, marketData, persistedSkillProfit.minVolume, skillProfitSettings]);
 
-  const barteringBoost = configuredProfile
-    ? getProfileBarteringBoost(configuredProfile)
-    : Number(preferences.barteringBoost || 0);
+  const barteringBoost = loadout.effectiveBarteringBoost;
 
   const queuePlan = useMemo(
     () =>

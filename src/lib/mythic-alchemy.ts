@@ -1,7 +1,14 @@
 import { getMerchantBuyPrice } from "@/constants";
 import { getRecipeExperienceInfo } from "@/lib/logic-core.mjs";
 import { calculateAlchemyBuffTotals, type AlchemyBuffTotals } from "@/lib/alchemy-profit";
-import { getMarketLiquidity, getSafeMarketPrice, type MarketLiquidityInfo } from "@/lib/market-pricing";
+import {
+  applyBarteringBoost,
+  getDetailedMarketPrice,
+  getMarketLiquidity,
+  resolveItemVendorPrice,
+  resolveUnitPrice,
+  type MarketLiquidityInfo,
+} from "@/lib/market-pricing";
 import type { AlchemyItemCategory } from "@/app/alchemy/types";
 
 export type MythicPriceSource =
@@ -298,16 +305,8 @@ export function getMythicMarketAverage(
   itemName: string,
   marketData: Record<string, MythicMarketItem>,
 ): { price: number; source: MythicPriceSource } {
-  const item = marketData[itemName];
-  if (!item) return { price: 0, source: "none" };
-  const guarded = getSafeMarketPrice(item);
-  if (guarded.value > 0 && guarded.adjusted) return { price: guarded.value, source: "guarded" };
-  if (guarded.value > 0 && isFinitePositive(item.price)) return { price: guarded.value, source: "3d" };
-  if (isFinitePositive(item.avg_3)) return { price: item.avg_3, source: "3d" };
-  if (isFinitePositive(item.avg_7)) return { price: item.avg_7, source: "7d" };
-  if (isFinitePositive(item.avg_14)) return { price: item.avg_14, source: "14d" };
-  if (isFinitePositive(item.avg_30)) return { price: item.avg_30, source: "30d" };
-  return { price: 0, source: "none" };
+  const detailed = getDetailedMarketPrice(marketData[itemName]);
+  return { price: detailed.value, source: detailed.source };
 }
 
 export function getMythicVendorPrice(
@@ -315,10 +314,7 @@ export function getMythicVendorPrice(
   marketData: Record<string, MythicMarketItem>,
   itemsByName: Record<string, MythicDbItem>,
 ) {
-  const marketVendor = marketData[itemName]?.vendor_price;
-  if (isFinitePositive(marketVendor)) return marketVendor;
-  const dbVendor = itemsByName[itemName]?.vendor_price;
-  return isFinitePositive(dbVendor) ? dbVendor : 0;
+  return resolveItemVendorPrice(marketData[itemName], itemsByName[itemName], "market_first");
 }
 
 export function resolveMythicPrice({
@@ -336,22 +332,25 @@ export function resolveMythicPrice({
   marketData: Record<string, MythicMarketItem>;
   itemsByName: Record<string, MythicDbItem>;
 }): MythicResolvedPrice {
-  if (localOverride !== null) return { price: localOverride, source: "custom", settingsPrice: 0 };
+  const resolved = resolveUnitPrice({
+    itemName,
+    order: allowVendorFallback
+      ? ["local", "custom", "market", "merchant", "vendor"]
+      : ["local", "custom", "market"],
+    localOverride,
+    customPrices: settingsPrices,
+    marketData,
+    items: itemsByName,
+    merchantBuyPrice: allowVendorFallback ? getMerchantBuyPrice(itemName) : 0,
+    marketMode: "detailed",
+    vendorOrder: "market_first",
+  });
 
-  const settingsPrice = settingsPrices[itemName];
-  if (isFinitePositive(settingsPrice)) return { price: settingsPrice, source: "settings", settingsPrice };
-
-  const market = getMythicMarketAverage(itemName, marketData);
-  if (market.price > 0) return { ...market, settingsPrice: 0 };
-
-  if (allowVendorFallback) {
-    const merchantBuyPrice = getMerchantBuyPrice(itemName);
-    if (merchantBuyPrice > 0) return { price: merchantBuyPrice, source: "merchant", settingsPrice: 0 };
-
-    const vendorSellPrice = getMythicVendorPrice(itemName, marketData, itemsByName);
-    if (vendorSellPrice > 0) return { price: vendorSellPrice, source: "vendor", settingsPrice: 0 };
-  }
-
+  if (resolved.source === "local") return { price: resolved.value, source: "custom", settingsPrice: 0 };
+  if (resolved.source === "custom") return { price: resolved.value, source: "settings", settingsPrice: resolved.value };
+  if (resolved.source === "market") return { price: resolved.value, source: resolved.marketDetail, settingsPrice: 0 };
+  if (resolved.source === "merchant") return { price: resolved.value, source: "merchant", settingsPrice: 0 };
+  if (resolved.source === "vendor") return { price: resolved.value, source: "vendor", settingsPrice: 0 };
   return { price: 0, source: "none", settingsPrice: 0 };
 }
 
@@ -447,8 +446,10 @@ function evaluateMythicRecipe({
 
   const marketGross = salePrice.price;
   const revenue = marketGross * buffTotals.marketTaxMultiplier;
-  const vendorRevenue =
-    getMythicVendorPrice(recipe.resultName, marketData, itemsByName) * (1 + barteringBoost / 100);
+  const vendorRevenue = applyBarteringBoost(
+    getMythicVendorPrice(recipe.resultName, marketData, itemsByName),
+    barteringBoost,
+  );
   const bestRevenue = Math.max(revenue, vendorRevenue);
   const bestPath: MythicBestPath =
     vendorRevenue > revenue

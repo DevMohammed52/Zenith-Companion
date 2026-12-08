@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import {
+  Badge,
   Button,
   Drawer,
   Icon,
@@ -37,6 +38,7 @@ import {
   DEFAULT_STATE,
   SALE_MODE_OPTIONS,
   type RateMode,
+  type SkillProfitClassOverride,
   type UseSkillProfitCalculationsReturn,
   type UseSkillProfitStateReturn,
   type ViewMode,
@@ -99,6 +101,13 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
     handleCommandPickerOpenChange,
     patchTool,
     patchEssence,
+    setMembershipOverride,
+    setConquestOverride,
+    setClassModeOverride,
+    resetLoadoutToProfile,
+    whatIfOverrides,
+    hasWhatIfOverrides,
+    profileBarteringLevel,
     toggleAscension,
     configuredProfile,
     hasProfileSkills,
@@ -289,20 +298,35 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
         onClose={() => setDrawerOpen(false)}
         side="right"
         title="Loadout & Boosts"
-        description="Configure character buffs, gathering tools, essence crystals, and ascension perks."
+        description="Synced from your character profile. Adjust any field here to test What-If setups without changing your profile."
         className={styles.loadoutDrawer}
       >
         <div className={styles.drawerBody}>
           <div className={styles.drawerSyncRow}>
-            <span>
-              {configuredProfile
-                ? `Synced with ${configuredProfile.name || "active profile"}`
-                : "Using global fallback settings"}
-            </span>
-            <Link href="/profiles" className={styles.profileJumpLink} onClick={() => setDrawerOpen(false)}>
-              <span>{configuredProfile ? "Edit profile" : "Load a profile"}</span>
-              <Icon name="arrowRight" size="xs" aria-hidden="true" />
-            </Link>
+            <div className={styles.drawerSyncActions}>
+              <span>
+                {configuredProfile
+                  ? `Synced with ${configuredProfile.name || "active profile"}`
+                  : "Using global fallback settings"}
+              </span>
+              {hasWhatIfOverrides && (
+                <Badge size="sm" variant="warning">
+                  What-If active
+                </Badge>
+              )}
+            </div>
+            <div className={styles.drawerSyncActions}>
+              {hasWhatIfOverrides && (
+                <Button variant="ghost" size="sm" onClick={resetLoadoutToProfile}>
+                  <Icon name="undo" size="xs" aria-hidden="true" />
+                  <span>Reset</span>
+                </Button>
+              )}
+              <Link href="/profiles" className={styles.profileJumpLink} onClick={() => setDrawerOpen(false)}>
+                <span>{configuredProfile ? "Edit profile" : "Load a profile"}</span>
+                <Icon name="arrowRight" size="xs" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           <section className={styles.drawerSection} aria-label="Character and exchange modifiers">
@@ -313,20 +337,34 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
 
             <Switch
               label="IdleMMO Membership"
-              description="12% market tax (vs 15%), +10% efficiency, +15% EXP"
+              description={
+                whatIfOverrides.membership !== null && whatIfOverrides.membership !== undefined
+                  ? `Testing Member ${effectiveSettings.membership ? "on" : "off"} (Settings stays ${preferences.membership ? "on" : "off"})`
+                  : "12% market tax (vs 15%), +10% efficiency, +15% EXP"
+              }
               checked={Boolean(effectiveSettings.membership)}
-              onChange={(event) => patchSettings({ membership: event.target.checked })}
+              onChange={(event) => setMembershipOverride(event.target.checked)}
             />
 
-            <Switch
-              label={configuredProfile ? `Class: ${configuredProfile.className}` : "Class Bonus (+10% matching skill)"}
-              description={configuredProfile ? "Synced automatically from your active character" : "Fallback class efficiency when no profile is active"}
-              checked={Boolean(configuredProfile ? effectiveSettings.profileClassName : effectiveSettings.classBonus)}
-              disabled={Boolean(configuredProfile)}
-              onChange={(event) => {
-                if (!configuredProfile) patchSettings({ classBonus: event.target.checked });
-              }}
-            />
+            <div className={styles.drawerField}>
+              <span className={styles.drawerFieldLabel}>Class (What-If simulation)</span>
+              <Select
+                ariaLabel="Temporary class simulation"
+                value={whatIfOverrides.classMode || "profile"}
+                onChange={(val) => setClassModeOverride(val as SkillProfitClassOverride)}
+                options={[
+                  {
+                    value: "profile",
+                    label: configuredProfile
+                      ? `Synced: ${configuredProfile.className || "Standard"}`
+                      : `Synced: ${preferences.skillClassBonus ? "Matching Class (+10%)" : "Standard (0%)"}`,
+                  },
+                  { value: "matching", label: "Test Matching Class (+10% Eff, +10% EXP)" },
+                  { value: "none", label: "Test Standard (0% class bonus)" },
+                  { value: "penalty", label: "Test Cursed / Forsaken (-50% EXP)" },
+                ]}
+              />
+            </div>
 
             <div className={styles.drawerField}>
               <span className={styles.drawerFieldLabel}>Guild Conquest Rank</span>
@@ -334,7 +372,7 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
                 ariaLabel="Guild Conquest rank"
                 options={CONQUEST_PICKER_OPTIONS}
                 value={effectiveSettings.assaultRank}
-                onChange={(value) => patchSettings({ assaultRank: value as AssaultRank })}
+                onChange={(value) => setConquestOverride(value as AssaultRank)}
                 onOpenChange={handleCommandPickerOpenChange}
               />
             </div>
@@ -357,7 +395,7 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
                 step={1}
                 value={Number(barteringLevelDraft) || 0}
                 onChange={(val) => commitBarteringLevel(String(Math.min(100, Math.max(0, val))))}
-                helperText={`+${Math.round((Number(barteringLevelDraft) || 0) * 0.2)}% vendor bonus (+0.2%/lv)`}
+                helperText={`+${Math.round((Number(barteringLevelDraft) || 0) * 0.2)}% vendor bonus (sync ${profileBarteringLevel})`}
                 showSteppers
               />
             </div>
@@ -371,6 +409,7 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
             <div className={styles.pickerList}>
               {(["Woodcutting", "Mining", "Fishing"] as ToolSkill[]).map((skill) => {
                 const toolValue = effectiveToolSelections[skill] || "";
+                const isOverridden = whatIfOverrides.tools?.[skill] !== undefined;
                 const selectedTool = SKILL_TOOLS[skill].find(
                   (tool) => tool.name.toLowerCase() === toolValue.trim().toLowerCase(),
                 );
@@ -395,7 +434,11 @@ export function SkillProfitFilterBar({ state, calc }: SkillProfitFilterBarProps)
                       ) : (
                         "No tool bonus"
                       )}
-                      {configuredProfile ? " | synced with profile" : " | global fallback"}
+                      {isOverridden
+                        ? " | testing (What-If)"
+                        : configuredProfile
+                          ? " | synced with profile"
+                          : " | global fallback"}
                     </span>
                   </div>
                 );

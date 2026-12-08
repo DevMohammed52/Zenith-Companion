@@ -1,6 +1,12 @@
 
 import { getMerchantBuyPrice } from "@/constants";
-import { getSafeMarketValue } from "@/lib/market-pricing";
+import {
+    applyBarteringBoost,
+    getPositiveCustomPrice,
+    getSafeMarketValue,
+    resolveItemVendorPrice,
+    resolveUnitPrice,
+} from "@/lib/market-pricing";
 
 export type TrueValueMarketItem = {
     avg_3?: number;
@@ -249,7 +255,7 @@ function getDirectSellBreakdown(
     dbItem: TrueValueDbItem | undefined,
     options: TrueValueOptions,
 ) {
-    const customPrice = getCustomPrice(options.customPrices, itemName);
+    const customPrice = getPositiveCustomPrice(options.customPrices, itemName);
     const marketGross = customPrice || getSafeMarketValue(marketItem);
     const canMarketSell = customPrice > 0 || dbItem?.is_tradeable !== false;
     const marketNet = canMarketSell ? marketGross * (options.marketTaxMultiplier ?? 0.85) : 0;
@@ -267,9 +273,10 @@ function getVendorNet(
     dbItem: TrueValueDbItem | undefined,
     options: TrueValueOptions,
 ) {
-    const base = Number(dbItem?.vendor_price || marketItem?.vendor_price || 0);
-    const boost = (Number(options.barteringBoost) || 0) / 100;
-    return base * (1 + boost);
+    return applyBarteringBoost(
+        resolveItemVendorPrice(marketItem, dbItem, "item_first"),
+        options.barteringBoost,
+    );
 }
 
 function getAcquisitionCost(
@@ -277,12 +284,11 @@ function getAcquisitionCost(
     marketData: TrueValueMarketData | null | undefined,
     customPrices?: Record<string, number>,
 ) {
-    const customPrice = getCustomPrice(customPrices, itemName);
-    if (customPrice > 0) return customPrice;
-    return getMerchantBuyPrice(itemName) || getSafeMarketValue(marketData?.[itemName]);
-}
-
-function getCustomPrice(customPrices: Record<string, number> | undefined, itemName: string) {
-    const custom = Number(customPrices?.[itemName] || 0);
-    return Number.isFinite(custom) && custom > 0 ? custom : 0;
+    return resolveUnitPrice({
+        itemName,
+        order: ["custom", "merchant", "market"],
+        marketData,
+        customPrices,
+        merchantBuyPrice: getMerchantBuyPrice(itemName),
+    }).value;
 }

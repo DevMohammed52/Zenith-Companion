@@ -708,11 +708,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  flex-wrap: wrap;
   padding: 0.55rem 0.75rem;
   background: var(--bg-panel);
   border-radius: 8px;
   font-size: 0.82rem;
   color: var(--text-secondary);
+}
+
+.drawerSyncActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .profileJumpLink {

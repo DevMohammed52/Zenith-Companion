@@ -12,19 +12,11 @@ import {
   summarizeAlchemyRows,
   type AlchemyDbItemEntry,
 } from "@/lib/alchemy-profit";
-import {
-  calculateHousingBuffs,
-  getProfileBaseIdleActionHours,
-} from "@/lib/housing";
+import { resolveActivitySessionHours, resolveEffectiveLoadout } from "@/lib/loadout";
 import { usePreferences } from "@/lib/preferences";
-import {
-  getProfileBarteringBoost,
-  getProfileConquestRank,
-} from "@/lib/profile-calculations";
 import {
   getProfileSkillLevel,
   getProfileStorageKey,
-  isStarterProfile,
   readProfileScopedStorage,
   shouldUseLegacyProfileStorageFallback,
   useProfiles,
@@ -60,14 +52,11 @@ export const DEFAULT_ALCHEMY_PAGE_SIZE = 25;
 export function useAlchemyState() {
   const { marketData: data, allItemsDb, loading: dataLoading } = useCatalogData();
   const scraperStatus = useScraperStatus();
-  const { preferences, setPreferences } = usePreferences();
+  const { preferences } = usePreferences();
   const { activeProfile, loaded: profilesLoaded } = useProfiles();
   const { openItemByName, prefetchItem } = useItemModal();
   const { queue, addToQueue } = useCrafting();
   const searchParams = useSearchParams();
-
-  const configuredProfile = activeProfile && !isStarterProfile(activeProfile) ? activeProfile : null;
-  const activeProfileId = configuredProfile?.id || null;
 
   const [activeCategory, setActiveCategory] = useState<AlchemyCategory>("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -92,6 +81,7 @@ export function useAlchemyState() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Loadout & Boosts modifiers (defaulted from Profile, temporarily editable as What-If simulations)
+  const [membershipOverride, setMembershipOverride] = useState<boolean | null>(null);
   const [ascensionBuffIds, setAscensionBuffIds] = useState<string[]>([]);
   const [energizingPoolExp, setEnergizingPoolExp] = useState(0);
   const [classOverride, setClassOverride] = useState<WhatIfClassOverride>("profile");
@@ -99,6 +89,13 @@ export function useAlchemyState() {
   const [barteringOverride, setBarteringOverride] = useState<number | "">("");
   const [customSessionHours, setCustomSessionHours] = useState<number | "">("");
   const [settingsLoaded, setSettingsLoaded] = useState(false);
+
+  const initialLoadout = useMemo(
+    () => resolveEffectiveLoadout({ activeProfile, preferences }),
+    [activeProfile, preferences],
+  );
+  const configuredProfile = initialLoadout.configuredProfile;
+  const activeProfileId = configuredProfile?.id || null;
 
   const ownedStorageKey = useMemo(
     () => getProfileStorageKey(OWNED_STORAGE_KEY, activeProfileId || undefined),
@@ -136,6 +133,9 @@ export function useAlchemyState() {
     }
     if (typeof saved.energizingPoolExp === "number" && Number.isFinite(saved.energizingPoolExp)) {
       setEnergizingPoolExp(Math.max(0, Math.min(50, saved.energizingPoolExp)));
+    }
+    if (saved.membershipOverride === null || typeof saved.membershipOverride === "boolean") {
+      setMembershipOverride(saved.membershipOverride);
     }
     if (
       saved.classOverride === "profile" ||
@@ -210,6 +210,7 @@ export function useAlchemyState() {
       pageSize,
       ascensionBuffIds,
       energizingPoolExp,
+      membershipOverride,
       classOverride,
       conquestOverride,
       barteringOverride,
@@ -228,6 +229,7 @@ export function useAlchemyState() {
     hideMissing,
     liquidityFilter,
     maxLevel,
+    membershipOverride,
     minLevel,
     minProfit,
     minVolume,
@@ -289,44 +291,43 @@ export function useAlchemyState() {
     : 0;
   const hasProfileAlchemyLevel = Boolean(configuredProfile && profileAlchemyLevel > 0);
 
-  const housingSummary = useMemo(
+  const loadout = useMemo(
     () =>
-      calculateHousingBuffs(configuredProfile?.housing, {
-        profileClassName: configuredProfile?.className,
+      resolveEffectiveLoadout({
+        activeProfile,
+        preferences,
+        overrides: {
+          membership: membershipOverride,
+          barteringBoost: barteringOverride,
+          conquestRank: conquestOverride,
+        },
       }),
-    [configuredProfile?.className, configuredProfile?.housing],
+    [activeProfile, barteringOverride, conquestOverride, membershipOverride, preferences],
   );
-  const baseIdleHours = configuredProfile
-    ? getProfileBaseIdleActionHours(configuredProfile, preferences.membership)
-    : preferences.membership
-      ? 8
-      : 6;
-  const housingAlchemyHours = configuredProfile ? Number(housingSummary.idleHours.alchemy || 0) : 0;
-  const defaultSessionHours = baseIdleHours + housingAlchemyHours;
-  const effectiveSessionHours =
-    customSessionHours !== "" && Number.isFinite(Number(customSessionHours))
-      ? Math.max(0.5, Math.min(24, Number(customSessionHours)))
-      : defaultSessionHours;
-  const sessionHoursSource =
-    customSessionHours !== ""
-      ? "Custom window"
-      : configuredProfile
-        ? housingAlchemyHours > 0
-          ? `${baseIdleHours}h base + ${housingAlchemyHours}h Distillation Rig`
-          : `${activeProfileName} (${baseIdleHours}h cap)`
-        : preferences.membership
-          ? "8h Member default"
-          : "6h Free default";
+  const {
+    profileMembership,
+    effectiveMembership,
+    hasMembershipOverride,
+    profileBarteringBoost: profileBartering,
+    effectiveBarteringBoost: parsedBartering,
+    profileConquestRank,
+    effectiveConquestRank,
+    profileClassName,
+    baseIdleHours,
+  } = loadout;
 
-  const profileBartering = Number(
-    configuredProfile ? getProfileBarteringBoost(configuredProfile) : preferences.barteringBoost || 0,
-  ) || 0;
-  const parsedBartering =
-    barteringOverride !== "" && Number.isFinite(Number(barteringOverride))
-      ? Math.max(0, Math.min(20, Number(barteringOverride)))
-      : profileBartering;
+  const {
+    housingHours: housingAlchemyHours,
+    defaultSessionHours,
+    effectiveSessionHours,
+    sessionHoursSource,
+  } = resolveActivitySessionHours({
+    loadout: { ...loadout, activeProfileName },
+    activity: "alchemy",
+    customSessionHours,
+    rigLabel: "Distillation Rig",
+  });
 
-  const profileClassName = configuredProfile?.className || "";
   const profileClassIsAlchemist = profileClassName === "Alchemist";
   const profileClassIsPenalty = PENALTY_CLASSES.has(profileClassName);
 
@@ -335,13 +336,8 @@ export function useAlchemyState() {
   const isPenaltyClass =
     classOverride === "profile" ? profileClassIsPenalty : classOverride === "penalty";
 
-  const profileConquestRank: AssaultRank = configuredProfile
-    ? getProfileConquestRank(configuredProfile)
-    : preferences.assaultRank || "none";
-  const effectiveConquestRank: AssaultRank =
-    conquestOverride === "profile" ? profileConquestRank : conquestOverride;
-
   const hasWhatIfOverrides =
+    hasMembershipOverride ||
     classOverride !== "profile" ||
     conquestOverride !== "profile" ||
     barteringOverride !== "" ||
@@ -350,6 +346,7 @@ export function useAlchemyState() {
     ascensionBuffIds.length > 0;
 
   const resetLoadoutToProfile = () => {
+    setMembershipOverride(null);
     setClassOverride("profile");
     setConquestOverride("profile");
     setBarteringOverride("");
@@ -361,7 +358,7 @@ export function useAlchemyState() {
   const buffTotals = useMemo(
     () =>
       calculateAlchemyBuffTotals({
-        membership: preferences.membership,
+        membership: effectiveMembership,
         alchemistClass: isAlchemistClass,
         penaltyClass: isPenaltyClass,
         assaultRank: effectiveConquestRank,
@@ -374,7 +371,7 @@ export function useAlchemyState() {
       energizingPoolExp,
       isAlchemistClass,
       isPenaltyClass,
-      preferences.membership,
+      effectiveMembership,
     ],
   );
 
@@ -748,8 +745,10 @@ export function useAlchemyState() {
     profileBartering,
     barteringOverride,
     setBarteringOverride,
-    membership: preferences.membership,
-    setMembership: (membership: boolean) => setPreferences({ membership }),
+    membership: effectiveMembership,
+    preferencesMembership: profileMembership,
+    setMembership: (membership: boolean) =>
+      setMembershipOverride(membership === profileMembership ? null : membership),
     isAlchemistClass,
     isPenaltyClass,
     classOverride,

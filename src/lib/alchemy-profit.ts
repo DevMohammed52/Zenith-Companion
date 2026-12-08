@@ -1,5 +1,13 @@
 import { ALCHEMY_ITEMS, VIAL_COSTS, type Recipe } from "@/constants";
-import { getMarketLiquidity, getSafeMarketValue } from "@/lib/market-pricing";
+import {
+  applyBarteringBoost,
+  getMarketLiquidity,
+  getMarketTaxMultiplier,
+  getMarketTaxRate,
+  getPositiveCustomPrice,
+  getSafeMarketValue,
+  resolveUnitPrice,
+} from "@/lib/market-pricing";
 import { ASCENSION_BUFFS, getAssaultBuff, type AssaultRank } from "@/lib/skill-profit";
 import type {
   ActionPath,
@@ -125,8 +133,8 @@ export const PENALTY_CLASSES = new Set(["Cursed", "Forsaken"]);
 export function calculateAlchemyBuffTotals(config: AlchemyBuffConfig): AlchemyBuffTotals {
   const membershipEff = config.membership ? 10 : 0;
   const membershipExp = config.membership ? 15 : 0;
-  const marketTaxRate = config.membership ? 0.12 : 0.15;
-  const marketTaxMultiplier = config.membership ? 0.88 : 0.85;
+  const marketTaxRate = getMarketTaxRate(config.membership);
+  const marketTaxMultiplier = getMarketTaxMultiplier(config.membership);
 
   let classEff = 0;
   let classExp = 0;
@@ -204,25 +212,25 @@ export const formatMinutes = (seconds: number): string => {
   return minutes >= 10 ? minutes.toFixed(0) : minutes.toFixed(1);
 };
 
-export const getCustomPrice = (customPrices: Record<string, number>, name: string): number => {
-  const price = customPrices?.[name];
-  return typeof price === "number" && price > 0 ? price : 0;
-};
+export const getCustomPrice = (customPrices: Record<string, number>, name: string): number =>
+  getPositiveCustomPrice(customPrices, name);
 
 export const getAlchemyItemPrice = (
   name: string,
   marketData: Record<string, AlchemyMarketItem>,
   customPrices: Record<string, number>,
 ): { price: number; source: IngredientCost["source"] } => {
-  const custom = getCustomPrice(customPrices, name);
-  if (custom > 0) return { price: custom, source: "custom" };
-
-  const market = getSafeMarketValue(marketData?.[name]);
-  if (market > 0) return { price: market, source: "market" };
-
-  const vendor = VIAL_COSTS[name] || 0;
-  if (vendor > 0) return { price: vendor, source: "vendor" };
-
+  const resolved = resolveUnitPrice({
+    itemName: name,
+    order: ["custom", "market", "vial"],
+    marketData,
+    customPrices,
+    vialCosts: VIAL_COSTS,
+  });
+  if (resolved.source === "vial") return { price: resolved.value, source: "vendor" };
+  if (resolved.source === "custom" || resolved.source === "market") {
+    return { price: resolved.value, source: resolved.source };
+  }
   return { price: 0, source: "missing" };
 };
 
@@ -366,7 +374,7 @@ export function calculateAlchemyRow({
   const marketTax = marketGross * buffTotals.marketTaxRate;
   const marketNet = marketGross * buffTotals.marketTaxMultiplier;
   const vendorBase = Number(dbItem?.vendor_price ?? item?.vendor_price ?? 0);
-  const vendorNet = vendorBase * (1 + barteringBoost / 100);
+  const vendorNet = applyBarteringBoost(vendorBase, barteringBoost);
   const liquidationNet = ingredientCosts.reduce((sum, ingredient) => {
     if (ingredient.unitPrice <= 0) return sum;
     return sum + ingredient.unitPrice * buffTotals.marketTaxMultiplier * ingredient.quantity;

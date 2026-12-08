@@ -3,12 +3,10 @@
 import { useDeferredValue, useMemo } from "react";
 import { useCatalogData } from "@/context/DataContext";
 import { getProfileSkillLevel } from "@/lib/profiles";
-import { getProfileBarteringBoost, getProfileConquestRank } from "@/lib/profile-calculations";
+import { resolveEffectiveLoadout } from "@/lib/loadout";
 import {
   SKILL_TO_HOUSING_ACTIVITY,
-  calculateHousingBuffs,
   formatHours,
-  getProfileBaseIdleActionHours,
   getHousingActivityLabel,
 } from "@/lib/housing";
 import {
@@ -43,6 +41,7 @@ export function useSkillProfitCalculations(state: UseSkillProfitStateReturn): Us
 
   const {
     settings,
+    whatIfOverrides,
     activeSkill,
     sortKey,
     sortDesc,
@@ -55,15 +54,30 @@ export function useSkillProfitCalculations(state: UseSkillProfitStateReturn): Us
     visibleRowLimit,
     currentPage,
     pageSize,
+    activeProfile,
     configuredProfile,
     preferences,
     profileLabel,
   } = state;
 
-  const housingSummary = useMemo(
-    () => calculateHousingBuffs(configuredProfile?.housing, { profileClassName: configuredProfile?.className }),
-    [configuredProfile?.className, configuredProfile?.housing],
+  const loadout = useMemo(
+    () =>
+      resolveEffectiveLoadout({
+        activeProfile,
+        preferences,
+        overrides: {
+          membership: whatIfOverrides.membership,
+          conquestRank: whatIfOverrides.conquestRank,
+          barteringBoost:
+            whatIfOverrides.barteringLevel !== undefined && whatIfOverrides.barteringLevel !== ""
+              ? Math.round(Number(whatIfOverrides.barteringLevel) * 0.2)
+              : "",
+        },
+        unconfiguredBaseHours: 8,
+      }),
+    [activeProfile, preferences, whatIfOverrides.barteringLevel, whatIfOverrides.conquestRank, whatIfOverrides.membership],
   );
+  const { housingSummary, baseIdleHours: baseIdleActionHours } = loadout;
 
   const housingIdleHoursBySkill = useMemo(() => {
     const entries = SKILLS.map((skill) => {
@@ -77,8 +91,6 @@ export function useSkillProfitCalculations(state: UseSkillProfitStateReturn): Us
 
   const hasAnyLocationLimitedHousing = housingSummary.locationLimited
     && Object.values(housingIdleHoursBySkill).some((hours) => Number(hours || 0) > 0);
-
-  const baseIdleActionHours = configuredProfile ? getProfileBaseIdleActionHours(configuredProfile, preferences.membership) : 8;
 
   const idleActionHoursBySkill = useMemo(() => {
     const entries = SKILLS.map((skill) => [
@@ -131,8 +143,36 @@ export function useSkillProfitCalculations(state: UseSkillProfitStateReturn): Us
   const activeEssenceCount = SUPPORTED_ESSENCE_SKILLS.filter((skill) => essenceSessionsBySkill[skill]?.active).length;
 
   const effectiveSettings = useMemo<SkillProfitSettings>(() => {
-    const base = {
-      membership: preferences.membership,
+    const baseTools = configuredProfile
+      ? {
+          Woodcutting: configuredProfile.tools?.woodcutting ?? "",
+          Mining: configuredProfile.tools?.mining ?? "",
+          Fishing: configuredProfile.tools?.fishing ?? "",
+        }
+      : { ...DEFAULT_TOOL_SELECTIONS, ...preferences.skillTools };
+    const tools = {
+      ...baseTools,
+      ...(whatIfOverrides.tools || {}),
+    };
+
+    const classMode = whatIfOverrides.classMode || "profile";
+    const resolvedClassBonus =
+      classMode === "matching"
+        ? true
+        : classMode === "none" || classMode === "penalty"
+          ? false
+          : configuredProfile
+            ? false
+            : preferences.skillClassBonus;
+    const resolvedProfileClassName =
+      classMode === "penalty"
+        ? "Cursed"
+        : classMode === "matching" || classMode === "none"
+          ? undefined
+          : configuredProfile?.className;
+
+    return {
+      membership: loadout.effectiveMembership,
       saleMode: settings.saleMode,
       energizingPoolExp: settings.energizingPoolExp,
       ascensionBuffIds: settings.ascensionBuffIds,
@@ -141,44 +181,29 @@ export function useSkillProfitCalculations(state: UseSkillProfitStateReturn): Us
       essenceBuffsBySkill,
       essencePricesBySkill,
       idleActionHoursBySkill,
-    };
-    if (!configuredProfile) {
-      return {
-        ...base,
-        tools: { ...DEFAULT_TOOL_SELECTIONS, ...preferences.skillTools },
-        classBonus: preferences.skillClassBonus,
-        barteringBoost: Number(preferences.barteringBoost || 0),
-        assaultRank: preferences.assaultRank,
-        profileClassName: undefined,
-      };
-    }
-    return {
-      ...base,
-      tools: {
-        Woodcutting: configuredProfile.tools?.woodcutting ?? "",
-        Mining: configuredProfile.tools?.mining ?? "",
-        Fishing: configuredProfile.tools?.fishing ?? "",
-      },
-      classBonus: false,
-      barteringBoost: getProfileBarteringBoost(configuredProfile),
-      assaultRank: getProfileConquestRank(configuredProfile),
-      profileClassName: configuredProfile.className,
+      tools,
+      classBonus: resolvedClassBonus,
+      barteringBoost: loadout.effectiveBarteringBoost,
+      assaultRank: loadout.effectiveConquestRank,
+      profileClassName: resolvedProfileClassName,
     };
   }, [
     configuredProfile,
     essenceBuffsBySkill,
     essencePricesBySkill,
     idleActionHoursBySkill,
-    preferences.assaultRank,
-    preferences.barteringBoost,
+    loadout.effectiveBarteringBoost,
+    loadout.effectiveConquestRank,
+    loadout.effectiveMembership,
     preferences.customPrices,
-    preferences.membership,
     preferences.skillClassBonus,
     preferences.skillTools,
     settings.ascensionBuffIds,
     settings.energizingPoolExp,
     settings.essenceBySkill,
     settings.saleMode,
+    whatIfOverrides.classMode,
+    whatIfOverrides.tools,
   ]);
 
   const effectiveToolSelections = effectiveSettings.tools;

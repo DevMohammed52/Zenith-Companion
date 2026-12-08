@@ -13,11 +13,10 @@ import {
   type QueueItemLookup,
   type QueueMarketData,
 } from "@/lib/crafting-queue";
+import { resolveEffectiveLoadout } from "@/lib/loadout";
 import { usePreferences } from "@/lib/preferences";
-import { getProfileBarteringBoost } from "@/lib/profile-calculations";
 import {
   getProfileStorageKey,
-  isStarterProfile,
   readProfileScopedStorage,
   useProfiles,
   type CharacterProfile,
@@ -54,7 +53,11 @@ export function useCraftingPageState(): UseCraftingPageStateReturn {
   const { openItemByName, prefetchItem } = useItemModal();
   const { toast } = useToast();
 
-  const configuredProfile = activeProfile && !isStarterProfile(activeProfile) ? activeProfile : null;
+  const loadout = useMemo(
+    () => resolveEffectiveLoadout({ activeProfile, preferences }),
+    [activeProfile, preferences],
+  );
+  const configuredProfile = loadout.configuredProfile;
   const activeProfileId = configuredProfile?.id || null;
   const checkedStorageKey = useMemo(
     () => getProfileStorageKey(CHECKED_NEEDS_STORAGE_KEY, activeProfileId ?? undefined),
@@ -94,12 +97,9 @@ export function useCraftingPageState(): UseCraftingPageStateReturn {
     };
   }, []);
 
-  const membershipActive = Boolean(preferences.membership);
-  const taxRatePercent = membershipActive ? 12 : 15;
-  const barteringBoost =
-    Number(
-      configuredProfile ? getProfileBarteringBoost(configuredProfile) : preferences.barteringBoost || 0,
-    ) || 0;
+  const membershipActive = loadout.effectiveMembership;
+  const taxRatePercent = Math.round(loadout.taxRate * 100);
+  const barteringBoost = loadout.effectiveBarteringBoost;
 
   const marketLookup = useMemo(() => (marketData || null) as QueueMarketData | null, [marketData]);
   const itemLookup = useMemo(() => (allItemsDb || null) as QueueItemLookup | null, [allItemsDb]);

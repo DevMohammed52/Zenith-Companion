@@ -125,6 +125,165 @@ export function getSafeMarketValue(item?: MarketPriceDatum | null) {
   return getSafeMarketPrice(item).value;
 }
 
+export const MARKET_TAX_MEMBER_RATE = 0.12;
+export const MARKET_TAX_STANDARD_RATE = 0.15;
+
+export function getMarketTaxRate(membership: boolean) {
+  return membership ? MARKET_TAX_MEMBER_RATE : MARKET_TAX_STANDARD_RATE;
+}
+
+export function getMarketTaxMultiplier(membership: boolean) {
+  return 1 - getMarketTaxRate(membership);
+}
+
+export function getBarteringMultiplier(barteringBoost?: number | "" | null) {
+  const boost = Number(barteringBoost);
+  return 1 + ((Number.isFinite(boost) ? boost : 0) / 100);
+}
+
+export function applyBarteringBoost(baseVendorPrice: unknown, barteringBoost?: number | "" | null) {
+  const base = asPositiveNumber(baseVendorPrice);
+  return base > 0 ? base * getBarteringMultiplier(barteringBoost) : 0;
+}
+
+export function getPositiveCustomPrice(
+  customPrices: Record<string, number> | null | undefined,
+  itemName: string,
+) {
+  const raw = customPrices?.[itemName];
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+export function resolveItemVendorPrice(
+  marketItem?: { vendor_price?: unknown } | null,
+  dbItem?: { vendor_price?: unknown } | null,
+  order: "item_first" | "market_first" = "item_first",
+) {
+  const primary = order === "market_first" ? marketItem?.vendor_price : dbItem?.vendor_price;
+  const secondary = order === "market_first" ? dbItem?.vendor_price : marketItem?.vendor_price;
+  return asPositiveNumber(primary) || asPositiveNumber(secondary);
+}
+
+export type DetailedMarketSource = "guarded" | "3d" | "7d" | "14d" | "30d" | "none";
+
+export function getDetailedMarketPrice(item?: MarketPriceDatum | null): {
+  value: number;
+  source: DetailedMarketSource;
+  adjusted: boolean;
+} {
+  if (!item) return { value: 0, source: "none", adjusted: false };
+  const guarded = getSafeMarketPrice(item);
+  if (guarded.value > 0 && guarded.adjusted) {
+    return { value: guarded.value, source: "guarded", adjusted: true };
+  }
+  if (guarded.value > 0 && asPositiveNumber(item.price) > 0) {
+    return { value: guarded.value, source: "3d", adjusted: false };
+  }
+  const avg3 = asPositiveNumber(item.avg_3);
+  if (avg3 > 0) return { value: avg3, source: "3d", adjusted: false };
+  const avg7 = asPositiveNumber(item.avg_7);
+  if (avg7 > 0) return { value: avg7, source: "7d", adjusted: false };
+  const avg14 = asPositiveNumber(item.avg_14);
+  if (avg14 > 0) return { value: avg14, source: "14d", adjusted: false };
+  const avg30 = asPositiveNumber(item.avg_30);
+  if (avg30 > 0) return { value: avg30, source: "30d", adjusted: false };
+  return { value: 0, source: "none", adjusted: false };
+}
+
+export type PriceSourceStep =
+  | "scenario"
+  | "local"
+  | "custom"
+  | "market"
+  | "merchant"
+  | "vial"
+  | "vendor";
+
+export type ResolvedUnitPrice = {
+  value: number;
+  source: PriceSourceStep | "missing";
+  adjusted: boolean;
+  marketDetail: DetailedMarketSource;
+};
+
+/** Resolves an item's unit gold price along a caller-specified precedence chain. */
+export function resolveUnitPrice({
+  itemName,
+  order,
+  marketData,
+  items,
+  customPrices,
+  scenarioPrices,
+  localOverride = null,
+  merchantBuyPrice = 0,
+  vialCosts,
+  marketMode = "safe",
+  vendorOrder = "item_first",
+}: {
+  itemName: string;
+  order: readonly PriceSourceStep[];
+  marketData?: Record<string, MarketPriceDatum> | null;
+  items?: Record<string, { vendor_price?: unknown } | undefined> | null;
+  customPrices?: Record<string, number> | null;
+  scenarioPrices?: Record<string, number> | null;
+  localOverride?: number | null;
+  merchantBuyPrice?: number;
+  vialCosts?: Record<string, number> | null;
+  marketMode?: "safe" | "detailed";
+  vendorOrder?: "item_first" | "market_first";
+}): ResolvedUnitPrice {
+  const marketItem = marketData?.[itemName];
+  const dbItem = items?.[itemName];
+
+  for (const step of order) {
+    if (step === "scenario") {
+      const value = getPositiveCustomPrice(scenarioPrices, itemName);
+      if (value > 0) return { value, source: "scenario", adjusted: false, marketDetail: "none" };
+    } else if (step === "local") {
+      if (localOverride !== null && localOverride !== undefined) {
+        return { value: localOverride, source: "local", adjusted: false, marketDetail: "none" };
+      }
+    } else if (step === "custom") {
+      const value = getPositiveCustomPrice(customPrices, itemName);
+      if (value > 0) return { value, source: "custom", adjusted: false, marketDetail: "none" };
+    } else if (step === "market") {
+      if (marketMode === "detailed") {
+        const detailed = getDetailedMarketPrice(marketItem);
+        if (detailed.value > 0) {
+          return {
+            value: detailed.value,
+            source: "market",
+            adjusted: detailed.adjusted,
+            marketDetail: detailed.source,
+          };
+        }
+      } else {
+        const safe = getSafeMarketPrice(marketItem);
+        if (safe.value > 0) {
+          return {
+            value: safe.value,
+            source: "market",
+            adjusted: safe.adjusted,
+            marketDetail: safe.adjusted ? "guarded" : "3d",
+          };
+        }
+      }
+    } else if (step === "merchant") {
+      const value = asPositiveNumber(merchantBuyPrice);
+      if (value > 0) return { value, source: "merchant", adjusted: false, marketDetail: "none" };
+    } else if (step === "vial") {
+      const value = asPositiveNumber(vialCosts?.[itemName]);
+      if (value > 0) return { value, source: "vial", adjusted: false, marketDetail: "none" };
+    } else if (step === "vendor") {
+      const value = resolveItemVendorPrice(marketItem, dbItem, vendorOrder);
+      if (value > 0) return { value, source: "vendor", adjusted: false, marketDetail: "none" };
+    }
+  }
+
+  return { value: 0, source: "missing", adjusted: false, marketDetail: "none" };
+}
+
 export type MarketLiquidityTone = "none" | "thin" | "steady" | "active" | "risk";
 
 export type MarketLiquidityInfo = {

@@ -1,5 +1,11 @@
 import { ALCHEMY_ITEMS, getMerchantBuyPrice, type Recipe } from "@/constants";
-import { getMarketLiquidity, getSafeMarketPrice } from "@/lib/market-pricing";
+import {
+  getBarteringMultiplier,
+  getMarketLiquidity,
+  getMarketTaxMultiplier,
+  resolveItemVendorPrice,
+  resolveUnitPrice,
+} from "@/lib/market-pricing";
 import type { Preferences } from "@/lib/preferences";
 
 export type CraftingQueue = Record<string, number>;
@@ -127,8 +133,8 @@ export function calculateCraftingQueuePlan(
 ): CraftingQueuePlan {
   const cleanQueue = sanitizeCraftingQueue(queue);
   const customPrices = preferences.customPrices || {};
-  const taxMultiplier = preferences.membership ? 0.88 : 0.85;
-  const barterMultiplier = 1 + ((Number(preferences.barteringBoost) || 0) / 100);
+  const taxMultiplier = getMarketTaxMultiplier(Boolean(preferences.membership));
+  const barterMultiplier = getBarteringMultiplier(preferences.barteringBoost);
   const recipeByOutput = buildRecipeItemByOutput(items);
 
   const materialTotals = new Map<string, number>();
@@ -260,18 +266,19 @@ export function calculateCraftingQueuePlan(
 function getAcquisitionPrice(
   name: string,
   marketData: QueueMarketData | null,
-  items: QueueItemLookup | null,
+  _items: QueueItemLookup | null,
   customPrices: Record<string, number>,
 ): QueuePrice {
-  const customPrice = Number(customPrices?.[name] || 0);
-  if (customPrice > 0) return { value: customPrice, source: "custom" };
-
-  const merchantBuyPrice = getMerchantBuyPrice(name);
-  if (merchantBuyPrice > 0) return { value: merchantBuyPrice, source: "vendor" };
-
-  const marketPrice = getSafeMarketPrice(marketData?.[name]);
-  if (marketPrice.value > 0) return { value: marketPrice.value, source: "market", adjusted: marketPrice.adjusted };
-
+  const resolved = resolveUnitPrice({
+    itemName: name,
+    order: ["custom", "merchant", "market"],
+    marketData,
+    customPrices,
+    merchantBuyPrice: getMerchantBuyPrice(name),
+  });
+  if (resolved.source === "custom") return { value: resolved.value, source: "custom" };
+  if (resolved.source === "merchant") return { value: resolved.value, source: "vendor" };
+  if (resolved.source === "market") return { value: resolved.value, source: "market", adjusted: resolved.adjusted };
   return { value: 0, source: "missing" };
 }
 
@@ -280,12 +287,14 @@ function getSalePrice(
   marketData: QueueMarketData | null,
   customPrices: Record<string, number>,
 ): QueuePrice {
-  const customPrice = Number(customPrices?.[name] || 0);
-  if (customPrice > 0) return { value: customPrice, source: "custom" };
-
-  const marketPrice = getSafeMarketPrice(marketData?.[name]);
-  if (marketPrice.value > 0) return { value: marketPrice.value, source: "market", adjusted: marketPrice.adjusted };
-
+  const resolved = resolveUnitPrice({
+    itemName: name,
+    order: ["custom", "market"],
+    marketData,
+    customPrices,
+  });
+  if (resolved.source === "custom") return { value: resolved.value, source: "custom" };
+  if (resolved.source === "market") return { value: resolved.value, source: "market", adjusted: resolved.adjusted };
   return { value: 0, source: "missing" };
 }
 
@@ -294,7 +303,7 @@ function getVendorSellPrice(
   marketData: QueueMarketData | null,
   items: QueueItemLookup | null,
 ) {
-  return Number(items?.[name]?.vendor_price || marketData?.[name]?.vendor_price || 0);
+  return resolveItemVendorPrice(marketData?.[name], items?.[name], "item_first");
 }
 
 function buildRecipeItemByOutput(items: QueueItemLookup | null) {

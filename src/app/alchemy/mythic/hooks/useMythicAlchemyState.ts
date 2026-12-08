@@ -6,7 +6,7 @@ import { useCrafting } from "@/context/CraftingContext";
 import { useCatalogData, useScraperStatus } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { PENALTY_CLASSES, calculateAlchemyBuffTotals } from "@/lib/alchemy-profit";
-import { calculateHousingBuffs, getProfileBaseIdleActionHours } from "@/lib/housing";
+import { resolveActivitySessionHours, resolveConfiguredProfile, resolveEffectiveLoadout } from "@/lib/loadout";
 import {
   MYTHIC_CRAFT_TIME_SECONDS,
   MYTHIC_LOADOUT_STORAGE_KEY,
@@ -25,11 +25,9 @@ import {
   type MythicRecipeCostMode,
 } from "@/lib/mythic-alchemy";
 import { getMarketTaxMultiplier, getMarketTaxRate, usePreferences } from "@/lib/preferences";
-import { getProfileBarteringBoost, getProfileConquestRank } from "@/lib/profile-calculations";
 import {
   getProfileSkillLevel,
   getProfileStorageKey,
-  isStarterProfile,
   readProfileScopedStorage,
   shouldUseLegacyProfileStorageFallback,
   useProfiles,
@@ -65,7 +63,7 @@ export function useMythicAlchemyState() {
   const { queue } = useCrafting();
   const searchParams = useSearchParams();
 
-  const configuredProfile = activeProfile && !isStarterProfile(activeProfile) ? activeProfile : null;
+  const configuredProfile = resolveConfiguredProfile(activeProfile);
   const activeProfileId = configuredProfile?.id || null;
 
   const [activeTab, setActiveTab] = useState<MythicWorkspaceTab>("catalog");
@@ -175,51 +173,42 @@ export function useMythicAlchemyState() {
   }, [loaded, mythicRecipes.length, recipeByResult]);
 
   // Profile & What-If loadout resolution
+  const resolvedLoadout = useMemo(
+    () =>
+      resolveEffectiveLoadout({
+        activeProfile,
+        preferences,
+        overrides: {
+          membership: loadout.membershipOverride,
+          barteringBoost: loadout.barteringOverride,
+          conquestRank: loadout.conquestOverride,
+        },
+      }),
+    [activeProfile, loadout.barteringOverride, loadout.conquestOverride, loadout.membershipOverride, preferences],
+  );
   const activeProfileName = configuredProfile?.name?.trim() || "Guest mode";
   const profileAlchemyLevel = configuredProfile
     ? Number(getProfileSkillLevel(configuredProfile, "alchemy") ?? 0)
     : 0;
   const hasProfileAlchemyLevel = Boolean(configuredProfile && profileAlchemyLevel > 0);
-  const effectiveMembership =
-    loadout.membershipOverride !== null ? loadout.membershipOverride : preferences.membership;
+  const effectiveMembership = resolvedLoadout.effectiveMembership;
+  const baseIdleHours = resolvedLoadout.baseIdleHours;
 
-  const housingSummary = useMemo(
-    () =>
-      calculateHousingBuffs(configuredProfile?.housing, {
-        profileClassName: configuredProfile?.className,
-      }),
-    [configuredProfile?.className, configuredProfile?.housing],
-  );
-  const baseIdleHours = configuredProfile
-    ? getProfileBaseIdleActionHours(configuredProfile, effectiveMembership)
-    : effectiveMembership
-      ? 8
-      : 6;
-  const housingAlchemyHours = configuredProfile ? Number(housingSummary.idleHours.alchemy || 0) : 0;
-  const defaultSessionHours = baseIdleHours + housingAlchemyHours;
-  const effectiveSessionHours =
-    loadout.customSessionHours !== "" && Number.isFinite(Number(loadout.customSessionHours))
-      ? Math.max(0.5, Math.min(24, Number(loadout.customSessionHours)))
-      : defaultSessionHours;
-  const sessionHoursSource =
-    loadout.customSessionHours !== ""
-      ? "Custom window"
-      : configuredProfile
-        ? housingAlchemyHours > 0
-          ? `${baseIdleHours}h base + ${housingAlchemyHours}h Distillation Rig`
-          : `${activeProfileName} (${baseIdleHours}h cap)`
-        : effectiveMembership
-          ? "8h Member default"
-          : "6h Free default";
+  const {
+    housingHours: housingAlchemyHours,
+    defaultSessionHours,
+    effectiveSessionHours,
+    sessionHoursSource,
+  } = resolveActivitySessionHours({
+    loadout: { ...resolvedLoadout, activeProfileName },
+    activity: "alchemy",
+    customSessionHours: loadout.customSessionHours,
+    rigLabel: "Distillation Rig",
+  });
 
-  const profileBarteringBoost =
-    Number(configuredProfile ? getProfileBarteringBoost(configuredProfile) : preferences.barteringBoost || 0) || 0;
-  const effectiveBartering =
-    loadout.barteringOverride !== "" && Number.isFinite(Number(loadout.barteringOverride))
-      ? Math.max(0, Math.min(20, Number(loadout.barteringOverride)))
-      : profileBarteringBoost;
-
-  const profileClassName = configuredProfile?.className || "";
+  const profileBarteringBoost = resolvedLoadout.profileBarteringBoost;
+  const effectiveBartering = resolvedLoadout.effectiveBarteringBoost;
+  const profileClassName = resolvedLoadout.profileClassName;
   const isAlchemistClass =
     loadout.classOverride === "profile"
       ? profileClassName === "Alchemist"
@@ -229,11 +218,8 @@ export function useMythicAlchemyState() {
       ? PENALTY_CLASSES.has(profileClassName)
       : loadout.classOverride === "penalty";
 
-  const profileConquestRank: AssaultRank = configuredProfile
-    ? getProfileConquestRank(configuredProfile)
-    : preferences.assaultRank || "none";
-  const effectiveConquestRank: AssaultRank =
-    loadout.conquestOverride === "profile" ? profileConquestRank : loadout.conquestOverride;
+  const profileConquestRank = resolvedLoadout.profileConquestRank;
+  const effectiveConquestRank = resolvedLoadout.effectiveConquestRank;
 
   const buffTotals = useMemo(
     () =>

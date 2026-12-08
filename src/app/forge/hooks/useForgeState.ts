@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useCatalogData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
 import { getMarketTaxMultiplier, usePreferences } from "@/lib/preferences";
+import { resolveEffectiveLoadout } from "@/lib/loadout";
 import { getProfileStorageKey, readProfileScopedStorage, useProfiles } from "@/lib/profiles";
-import { getProfileBarteringBoost } from "@/lib/profile-calculations";
 import {
   buildForgeRecipeOptions,
   calculateForgePlanner,
@@ -98,7 +98,11 @@ export function useForgeState(): ForgeState {
   }, [qualityFilter, recipeSearch, recipes, sortBy]);
 
   const selectedRecipe = selectedRecipeName ? recipesByName.get(selectedRecipeName) || null : null;
-  const profileBarteringBoost = activeProfile ? getProfileBarteringBoost(activeProfile) : Number(preferences.barteringBoost || 0);
+  const loadout = useMemo(
+    () => resolveEffectiveLoadout({ activeProfile, preferences }),
+    [activeProfile, preferences],
+  );
+  const profileBarteringBoost = loadout.effectiveBarteringBoost;
 
   const plan = useMemo(
     () => calculateForgePlanner(

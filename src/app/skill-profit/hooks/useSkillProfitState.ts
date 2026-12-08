@@ -2,15 +2,14 @@
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { PREFERENCE_STORAGE_KEY, usePreferences } from "@/lib/preferences";
+import { resolveEffectiveLoadout } from "@/lib/loadout";
 import {
   getProfileSkillLevel,
   getProfileStorageKey,
-  isStarterProfile,
   readProfileScopedStorage,
   shouldUseLegacyProfileStorageFallback,
   useProfiles,
 } from "@/lib/profiles";
-import { getProfileBarteringBoost } from "@/lib/profile-calculations";
 import {
   DEFAULT_PAGE_SIZE,
   DEFAULT_SETTINGS,
@@ -22,11 +21,14 @@ import {
   type DropdownLayer,
   type PersistedState,
   type RateMode,
+  type SkillProfitClassOverride,
+  type SkillProfitWhatIfOverrides,
   type UseSkillProfitStateReturn,
   type ViewMode,
 } from "../types";
 import {
   SKILLS,
+  type AssaultRank,
   type SaleMode,
   type SkillName,
   type SkillProfitRow,
@@ -37,11 +39,16 @@ import {
 import type { EssenceSkillName } from "@/lib/essences";
 
 export function useSkillProfitState(): UseSkillProfitStateReturn {
-  const { preferences, setPreferences } = usePreferences();
-  const { activeProfile, updateProfile, loaded: profilesLoaded } = useProfiles();
-  const configuredProfile = activeProfile && !isStarterProfile(activeProfile) ? activeProfile : null;
+  const { preferences } = usePreferences();
+  const { activeProfile, loaded: profilesLoaded } = useProfiles();
+  const baseLoadout = useMemo(
+    () => resolveEffectiveLoadout({ activeProfile, preferences, unconfiguredBaseHours: 8 }),
+    [activeProfile, preferences],
+  );
+  const configuredProfile = baseLoadout.configuredProfile;
 
   const [settings, setSettings] = useState<SkillProfitSettings>(DEFAULT_STATE.settings);
+  const [whatIfOverrides, setWhatIfOverrides] = useState<SkillProfitWhatIfOverrides>({});
   const [activeSkill, setActiveSkill] = useState<SkillName | "All">(DEFAULT_STATE.activeSkill);
   const [sortKey, setSortKey] = useState<SkillProfitSortKey>(DEFAULT_STATE.sortKey);
   const [sortDesc, setSortDesc] = useState(DEFAULT_STATE.sortDesc);
@@ -80,9 +87,13 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     [deferredSearchTerm],
   );
 
-  const targetBarteringLevel = configuredProfile
-    ? (configuredProfile.boosts?.barteringLevel === "" ? 0 : (configuredProfile.boosts?.barteringLevel ?? 0))
+  const profileBarteringLevel = configuredProfile
+    ? Number(configuredProfile.boosts?.barteringLevel === "" ? 0 : (configuredProfile.boosts?.barteringLevel ?? 0))
     : Math.min(100, Math.max(0, Math.round(Number(preferences.barteringBoost || 0) / 0.2)));
+  const targetBarteringLevel =
+    whatIfOverrides.barteringLevel !== undefined && whatIfOverrides.barteringLevel !== ""
+      ? Number(whatIfOverrides.barteringLevel)
+      : profileBarteringLevel;
   const profileIdForBarterRef = useRef<string | null>(null);
   const [barteringLevelDraft, setBarteringLevelDraft] = useState(() => String(targetBarteringLevel));
 
@@ -156,6 +167,7 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     setLoadedStoredState(false);
 
     let nextSettings = DEFAULT_STATE.settings;
+    let nextWhatIfOverrides: SkillProfitWhatIfOverrides = {};
     let nextActiveSkill = DEFAULT_STATE.activeSkill;
     let nextSortKey = DEFAULT_STATE.sortKey;
     let nextSortDesc = DEFAULT_STATE.sortDesc;
@@ -183,6 +195,9 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
               essenceBySkill: { ...DEFAULT_SETTINGS.essenceBySkill, ...parsed.settings.essenceBySkill },
               customPrices: DEFAULT_SETTINGS.customPrices,
             };
+          }
+          if (parsed.whatIfOverrides && typeof parsed.whatIfOverrides === "object" && !Array.isArray(parsed.whatIfOverrides)) {
+            nextWhatIfOverrides = parsed.whatIfOverrides;
           }
           if (parsed.activeSkill) nextActiveSkill = parsed.activeSkill;
           if (parsed.sortKey) nextSortKey = parsed.sortKey === "roi" ? "profitEach" : parsed.sortKey;
@@ -226,6 +241,7 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     }
 
     setSettings(nextSettings);
+    setWhatIfOverrides(nextWhatIfOverrides);
     setActiveSkill(nextActiveSkill);
     setSortKey(nextSortKey);
     setSortDesc(nextSortDesc);
@@ -255,6 +271,7 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     if (loadedStorageKeyRef.current !== storageKey) return;
     const payload: PersistedState = {
       settings,
+      whatIfOverrides,
       activeSkill,
       sortKey,
       sortDesc,
@@ -277,7 +294,7 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
       }
     }, 200);
     return () => window.clearTimeout(timeout);
-  }, [activeSkill, ascensionOpen, essenceOpen, hideAboveLevel, liquidOnly, loadedStoredState, minVolume, pageSize, profitableOnly, profilesLoaded, rateMode, searchTerm, settings, sortDesc, sortKey, storageKey, viewMode]);
+  }, [activeSkill, ascensionOpen, essenceOpen, hideAboveLevel, liquidOnly, loadedStoredState, minVolume, pageSize, profitableOnly, profilesLoaded, rateMode, searchTerm, settings, sortDesc, sortKey, storageKey, viewMode, whatIfOverrides]);
 
   // Shareable URL filter sync via replaceState (no browser history spam)
   useEffect(() => {
@@ -320,7 +337,7 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [selectedRow]);
 
-  // Mutator Handlers
+  // Mutator Handlers (temporary What-If loadout edits never mutate saved profiles or global settings)
   const patchSettings = useCallback((patch: Partial<SkillProfitSettings>) => {
     setSettings((current) => ({
       ...current,
@@ -328,94 +345,104 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
       tools: { ...current.tools, ...patch.tools },
       essenceBySkill: { ...current.essenceBySkill, ...patch.essenceBySkill },
     }));
-    if (configuredProfile && (patch.assaultRank || patch.barteringBoost !== undefined)) {
-      updateProfile(configuredProfile.id, {
-        boosts: {
-          ...configuredProfile.boosts,
-          ...(patch.assaultRank ? { conquestRank: patch.assaultRank } : {}),
-          ...(patch.barteringBoost !== undefined ? { barteringLevel: Math.min(100, Math.max(0, Math.round((Number(patch.barteringBoost) || 0) / 0.2))) } : {}),
-        },
-      });
-    }
-    if (
-      "membership" in patch ||
-      "classBonus" in patch ||
-      "assaultRank" in patch ||
-      "barteringBoost" in patch ||
-      (!configuredProfile && "tools" in patch) ||
-      "customPrices" in patch
-    ) {
-      setPreferences({
-        ...(typeof patch.membership === "boolean" ? { membership: patch.membership } : {}),
-        ...(!configuredProfile && typeof patch.classBonus === "boolean" ? { skillClassBonus: patch.classBonus } : {}),
-        ...(!configuredProfile && patch.assaultRank ? { assaultRank: patch.assaultRank } : {}),
-        ...(!configuredProfile && patch.barteringBoost !== undefined ? { barteringBoost: Number(patch.barteringBoost) || 0 } : {}),
-        ...(!configuredProfile && patch.tools ? { skillTools: { ...preferences.skillTools, ...patch.tools } } : {}),
-        ...(patch.customPrices ? { customPrices: patch.customPrices } : {}),
-      });
-    }
-  }, [configuredProfile, preferences.customPrices, preferences.skillTools, setPreferences, updateProfile]);
+  }, []);
 
-  const commitBarteringLevel = useCallback((raw: string) => {
-    const parsed = raw === "" ? 0 : Number(raw);
-    const level = Number.isFinite(parsed) ? Math.min(100, Math.max(0, Math.round(parsed))) : 0;
-    setBarteringLevelDraft(String(level));
-    const boost = Math.round(level * 0.2);
-    setSettings((current) => ({ ...current, barteringBoost: boost }));
-    if (configuredProfile) {
-      updateProfile(configuredProfile.id, {
-        boosts: {
-          ...configuredProfile.boosts,
-          barteringLevel: level,
-        },
-      });
-    } else {
-      setPreferences({ barteringBoost: boost });
-    }
-  }, [configuredProfile, setPreferences, updateProfile]);
+  const setMembershipOverride = useCallback(
+    (membership: boolean) => {
+      setWhatIfOverrides((current) => ({
+        ...current,
+        membership: membership === preferences.membership ? null : membership,
+      }));
+    },
+    [preferences.membership],
+  );
 
-  // Debounced bartering level commit (400ms) for typed input
+  const setConquestOverride = useCallback(
+    (rank: AssaultRank) => {
+      setWhatIfOverrides((current) => ({
+        ...current,
+        conquestRank: rank === baseLoadout.profileConquestRank ? "profile" : rank,
+      }));
+    },
+    [baseLoadout.profileConquestRank],
+  );
+
+  const setClassModeOverride = useCallback((mode: SkillProfitClassOverride) => {
+    setWhatIfOverrides((current) => ({
+      ...current,
+      classMode: mode,
+    }));
+  }, []);
+
+  const commitBarteringLevel = useCallback(
+    (raw: string) => {
+      const parsed = raw === "" ? 0 : Number(raw);
+      const level = Number.isFinite(parsed) ? Math.min(100, Math.max(0, Math.round(parsed))) : 0;
+      setBarteringLevelDraft(String(level));
+      setWhatIfOverrides((current) => ({
+        ...current,
+        barteringLevel: level === profileBarteringLevel ? "" : level,
+      }));
+    },
+    [profileBarteringLevel],
+  );
+
+  // Debounced bartering level commit (400ms) for typed input without mutating saved profile
   useEffect(() => {
     const timer = setTimeout(() => {
       const parsed = barteringLevelDraft === "" ? 0 : Number(barteringLevelDraft);
       if (!Number.isFinite(parsed)) return;
       const level = Math.min(100, Math.max(0, Math.round(parsed)));
-      const boost = Math.round(level * 0.2);
-      if (configuredProfile) {
-        const currentProfileLevel =
-          configuredProfile.boosts?.barteringLevel === ""
-            ? 0
-            : Number(configuredProfile.boosts?.barteringLevel ?? 0);
-        if (level !== currentProfileLevel) {
-          updateProfile(configuredProfile.id, {
-            boosts: {
-              ...configuredProfile.boosts,
-              barteringLevel: level,
-            },
-          });
-        }
-      } else if (boost !== Number(preferences.barteringBoost || 0)) {
-        setSettings((current) => ({ ...current, barteringBoost: boost }));
-        setPreferences({ barteringBoost: boost });
+      if (level !== targetBarteringLevel) {
+        setWhatIfOverrides((current) => ({
+          ...current,
+          barteringLevel: level === profileBarteringLevel ? "" : level,
+        }));
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [barteringLevelDraft, configuredProfile, preferences.barteringBoost, setPreferences, updateProfile]);
+  }, [barteringLevelDraft, profileBarteringLevel, targetBarteringLevel]);
 
-  const patchTool = useCallback((skill: ToolSkill, toolName: string) => {
-    if (configuredProfile) {
-      const profileToolKey = skill === "Woodcutting" ? "woodcutting" : skill === "Mining" ? "mining" : "fishing";
-      updateProfile(configuredProfile.id, { tools: { ...configuredProfile.tools, [profileToolKey]: toolName } });
-    } else {
-      setPreferences({
-        skillTools: {
-          ...preferences.skillTools,
-          [skill]: toolName,
-        },
+  const patchTool = useCallback(
+    (skill: ToolSkill, toolName: string) => {
+      const baseTool = configuredProfile
+        ? configuredProfile.tools?.[
+            skill === "Woodcutting" ? "woodcutting" : skill === "Mining" ? "mining" : "fishing"
+          ] ?? ""
+        : preferences.skillTools?.[skill] ?? DEFAULT_TOOL_SELECTIONS[skill];
+      setWhatIfOverrides((current) => {
+        const nextTools = { ...(current.tools || {}) };
+        if (toolName === baseTool) {
+          delete nextTools[skill];
+        } else {
+          nextTools[skill] = toolName;
+        }
+        return { ...current, tools: nextTools };
       });
-    }
-    patchSettings({ tools: { ...settings.tools, [skill]: toolName } });
-  }, [configuredProfile, patchSettings, preferences.skillTools, setPreferences, settings.tools, updateProfile]);
+    },
+    [configuredProfile, preferences.skillTools],
+  );
+
+  const hasWhatIfOverrides = Boolean(
+    (whatIfOverrides.membership !== null && whatIfOverrides.membership !== undefined) ||
+      (whatIfOverrides.conquestRank && whatIfOverrides.conquestRank !== "profile") ||
+      (whatIfOverrides.barteringLevel !== undefined && whatIfOverrides.barteringLevel !== "") ||
+      (whatIfOverrides.classMode && whatIfOverrides.classMode !== "profile") ||
+      Object.keys(whatIfOverrides.tools || {}).length > 0 ||
+      settings.energizingPoolExp > 0 ||
+      settings.ascensionBuffIds.length > 0,
+  );
+
+  const resetLoadoutToProfile = useCallback(() => {
+    setWhatIfOverrides({});
+    setBarteringLevelDraft(String(profileBarteringLevel));
+    setPoolExpDraft("0");
+    setSettings((current) => ({
+      ...current,
+      energizingPoolExp: 0,
+      ascensionBuffIds: [],
+    }));
+  }, [profileBarteringLevel]);
 
   const patchEssence = useCallback((skill: EssenceSkillName, essenceName: string) => {
     patchSettings({ essenceBySkill: { [skill]: essenceName } });
@@ -497,6 +524,9 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     activeSkillLevel,
     profileLabel,
     targetBarteringLevel,
+    profileBarteringLevel,
+    whatIfOverrides,
+    hasWhatIfOverrides,
     preferences,
     setSettings,
     setActiveSkill,
@@ -523,6 +553,10 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
     patchSettings,
     patchTool,
     patchEssence,
+    setMembershipOverride,
+    setConquestOverride,
+    setClassModeOverride,
+    resetLoadoutToProfile,
     toggleAscension,
     handleSort,
     resetRouteFilters,

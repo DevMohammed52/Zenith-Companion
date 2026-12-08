@@ -48,7 +48,7 @@ describe('ItemModal architecture contracts (cycle-free & slim)', () => {
     expect(modalSrc).not.toContain('isCraftingQueueRecipe');
     expect(modalSrc).not.toContain('Queue Craft');
     expect(modalSrc).not.toContain('getItemTrueValue');
-    expect(modalSrc).toContain('isStarterProfile');
+    expect(modalSrc).toContain('resolveEffectiveLoadout');
 
     // Keep all split ItemModal files comfortably under 1,000 lines and avoid raw border-left > 1px
     for (const src of [modalSrc, marketTabSrc, overviewTabSrc, sourcesTabSrc, contextSrc]) {

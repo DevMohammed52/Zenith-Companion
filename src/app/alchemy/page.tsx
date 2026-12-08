@@ -178,6 +178,7 @@ function AlchemyContent() {
         barteringOverride={state.barteringOverride}
         onBarteringOverrideChange={state.setBarteringOverride}
         membership={state.membership}
+        preferencesMembership={state.preferencesMembership}
         onMembershipChange={state.setMembership}
         classOverride={state.classOverride}
         onClassOverrideChange={state.setClassOverride}

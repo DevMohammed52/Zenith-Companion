@@ -239,6 +239,7 @@ export type PersistedAlchemySettings = {
   pageSize?: number;
   ascensionBuffIds?: string[];
   energizingPoolExp?: number;
+  membershipOverride?: boolean | null;
   classOverride?: WhatIfClassOverride;
   conquestOverride?: AssaultRank | "profile";
   barteringOverride?: number | "";

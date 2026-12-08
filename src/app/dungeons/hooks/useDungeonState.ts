@@ -11,9 +11,9 @@ import {
   readProfileScopedStorage,
   useProfiles,
 } from "@/lib/profiles";
+import { resolveEffectiveLoadout } from "@/lib/loadout";
 import {
   getItemEffectBonus,
-  getProfileBarteringBoost,
   getProfileEquippedSpecialItem,
   type ProfileItemRecord,
 } from "@/lib/profile-calculations";
@@ -277,13 +277,18 @@ export function useDungeonState() {
     });
   }, [allItemsDb, dungeonEfficiencyItemOptions, dungeonMagicFindItemOptions]);
 
+  const loadout = useMemo(
+    () => resolveEffectiveLoadout({ activeProfile, preferences }),
+    [activeProfile, preferences],
+  );
+
   const rows = useMemo(() => {
     if (!staticData?.dungeons || !marketData || !allItemsDb) return [];
     const calculated: ValuedDungeonRow[] = [];
     const evOptions = {
       customPrices: preferences.customPrices,
-      marketTaxMultiplier: preferences.membership ? 0.88 : 0.85,
-      barteringBoost: activeProfile ? getProfileBarteringBoost(activeProfile) : 0,
+      marketTaxMultiplier: loadout.taxMultiplier,
+      barteringBoost: loadout.effectiveBarteringBoost,
     };
     const profileDungeonStats = getProfileDungeonStatTotal(activeProfile);
     const profileDungeoneering = Number(activeProfile?.levels.dungeoneering || 0);

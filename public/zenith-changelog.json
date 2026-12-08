@@ -9,6 +9,27 @@
       "isUnreleased": false,
       "sections": [
         {
+          "category": "Changed",
+          "items": [
+            {
+              "id": "2026-12-08-Changed-0",
+              "title": "Non-Destructive What-If Loadouts Across Calculators",
+              "timestamp": "2026-12-08 10:20",
+              "description": "Testing Membership in Alchemy Profit (`/alchemy`) or Forge Lessons (`/forge/lessons`), and adjusting Membership, Class, Conquest Rank, Bartering Level, or Gathering Tools in Skill Profit Planner (`/skill-profit`), now runs as temporary What-If simulations with one-click Reset instead of overwriting your saved character profile or global Settings.",
+              "subItems": [],
+              "raw": "- **[2026-12-08 10:20] Non-Destructive What-If Loadouts Across Calculators**: Testing Membership in Alchemy Profit (`/alchemy`) or Forge Lessons (`/forge/lessons`), and adjusting Membership, Class, Conquest Rank, Bartering Level, or Gathering Tools in Skill Profit Planner (`/skill-profit`), now runs as temporary What-If simulations with one-click Reset instead of overwriting your saved character profile or global Settings."
+            },
+            {
+              "id": "2026-12-08-Changed-1",
+              "title": "Guest Bartering Fallback in Dungeons & World Bosses",
+              "timestamp": "2026-12-08 10:20",
+              "description": "Dungeon Planner (`/dungeons`) and World Bosses (`/bosses`) now apply your global Settings Bartering % automatically when no configured character profile is active.",
+              "subItems": [],
+              "raw": "- **[2026-12-08 10:20] Guest Bartering Fallback in Dungeons & World Bosses**: Dungeon Planner (`/dungeons`) and World Bosses (`/bosses`) now apply your global Settings Bartering % automatically when no configured character profile is active."
+            }
+          ]
+        },
+        {
           "category": "Fixed",
           "items": [
             {
@@ -30,7 +51,7 @@
           ]
         }
       ],
-      "totalChanges": 2
+      "totalChanges": 4
     },
     {
       "version": "2026-12-07",
@@ -915,10 +936,10 @@
     "latestVersion": "2026-12-08",
     "latestDate": "2026-12-08",
     "categories": [
-      "Fixed",
       "Changed",
+      "Fixed",
       "Added"
     ],
-    "generatedAt": "2026-12-07T19:12:02.753Z"
+    "generatedAt": "2026-12-08T04:50:13.056Z"
   }
 }

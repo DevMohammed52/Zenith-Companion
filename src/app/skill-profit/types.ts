@@ -36,8 +36,19 @@ export const DEFAULT_SETTINGS: SkillProfitSettings = {
   essenceBySkill: {},
 };
 
+export type SkillProfitClassOverride = "profile" | "matching" | "none" | "penalty";
+
+export interface SkillProfitWhatIfOverrides {
+  membership?: boolean | null;
+  conquestRank?: AssaultRank | "profile";
+  barteringLevel?: number | "";
+  classMode?: SkillProfitClassOverride;
+  tools?: Partial<ToolSelections>;
+}
+
 export type PersistedState = {
   settings: SkillProfitSettings;
+  whatIfOverrides?: SkillProfitWhatIfOverrides;
   activeSkill: SkillName | "All";
   sortKey: SkillProfitSortKey;
   sortDesc: boolean;
@@ -167,6 +178,9 @@ export interface UseSkillProfitStateReturn {
   activeSkillLevel: number | null;
   profileLabel: string;
   targetBarteringLevel: number;
+  profileBarteringLevel: number;
+  whatIfOverrides: SkillProfitWhatIfOverrides;
+  hasWhatIfOverrides: boolean;
   preferences: Preferences;
 
   // Setters & State Updaters
@@ -197,6 +211,10 @@ export interface UseSkillProfitStateReturn {
   patchSettings: (patch: Partial<SkillProfitSettings>) => void;
   patchTool: (skill: ToolSkill, toolName: string) => void;
   patchEssence: (skill: EssenceSkillName, essenceName: string) => void;
+  setMembershipOverride: (membership: boolean) => void;
+  setConquestOverride: (rank: AssaultRank) => void;
+  setClassModeOverride: (mode: SkillProfitClassOverride) => void;
+  resetLoadoutToProfile: () => void;
   toggleAscension: (id: string) => void;
   handleSort: (key: SkillProfitSortKey) => void;
   resetRouteFilters: () => void;

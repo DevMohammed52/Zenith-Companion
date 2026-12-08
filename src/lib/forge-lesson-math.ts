@@ -1,3 +1,15 @@
+import rawXpLevels from "@/data/skill-xp-levels.json";
+import { getSafeMarketPrice } from "@/lib/market-pricing";
+import { getProfileSkillLevel } from "@/lib/profile-starter";
+import type {
+  CalculatedLessonMaterial,
+  ForgeLessonMaterial,
+  GoalEstimateResult,
+  GoalProgressionStep,
+  LessonSessionSummary,
+  QueuedLessonItem,
+} from "@/app/forge/types";
+
 /**
  * IdleMMO Forge Lessons Reverse-Engineered Math Engine
  *
@@ -11,6 +23,9 @@
  * 4. Intrinsic item burn durations T_item calibrated against empirical live data.
  * 5. Exact dynamic EXP per item calculation matching live game modals within 0.05 EXP.
  */
+
+export const MAX_OFFLINE_SECONDS = 12 * 3600;
+export const xpTable = rawXpLevels as Record<string, { level: number; expForNextLevel: number; totalExpToReach: number }>;
 
 export interface RateAnchor {
   lvl: number;
@@ -390,4 +405,462 @@ export function getTemperShardBonus(playerLevel: number): {
     }
   }
   return { shards: 12, halfShards: 6, isExactMilestone: false };
+}
+
+export function calculateLessonMaterialEfficiency(
+  mat: ForgeLessonMaterial,
+  playerLevel: number,
+  buffMultiplier: number = 1.0,
+  livePriceOverride?: number
+): CalculatedLessonMaterial {
+  const resolvedPrice = livePriceOverride !== undefined && livePriceOverride > 0
+    ? livePriceOverride
+    : mat.marketPrice;
+
+  const dynamicYield = calculateDynamicMaterialYield(
+    mat.name,
+    mat.category,
+    mat.quality,
+    mat.reqLvl,
+    playerLevel,
+    buffMultiplier,
+    resolvedPrice,
+    mat.timeSeconds
+  );
+
+  return {
+    ...mat,
+    timeSeconds: dynamicYield.timeSeconds,
+    baseExp: dynamicYield.baseExp,
+    displayedExp: dynamicYield.displayedExp,
+    effectiveExp: dynamicYield.effectiveExp,
+    goldPerExp: dynamicYield.goldPerExp,
+    expPerSecond: dynamicYield.expPerSecond,
+    penaltyEff: dynamicYield.penaltyEff,
+    displayedEff: dynamicYield.displayedEff,
+    warningType: dynamicYield.warningType,
+    warningText: dynamicYield.warningText,
+    hasPenalty: dynamicYield.hasPenalty,
+    liveMarketPrice: resolvedPrice,
+    priceSource: livePriceOverride !== undefined && livePriceOverride > 0 ? "live" : "baseline",
+  };
+}
+
+export function calculateProjectedLevel(
+  currentLevel: number,
+  currentLevelXp: number,
+  expGained: number
+): { projectedLevel: number; progressPercent: number } {
+  const currentLvlEntry = xpTable[String(currentLevel)] || { totalExpToReach: 0, expForNextLevel: 139 };
+  const startingTotalXp = currentLvlEntry.totalExpToReach + Math.max(0, currentLevelXp);
+  const newTotalXp = startingTotalXp + expGained;
+
+  let reachedLevel = currentLevel;
+  for (let lvl = currentLevel; lvl <= 100; lvl++) {
+    const row = xpTable[String(lvl)];
+    if (row && newTotalXp >= row.totalExpToReach) {
+      reachedLevel = lvl;
+    } else {
+      break;
+    }
+  }
+
+  const reachedEntry = xpTable[String(reachedLevel)] || { totalExpToReach: 0, expForNextLevel: 1 };
+  const xpIntoCurrentLvl = newTotalXp - reachedEntry.totalExpToReach;
+  const progressPercent = reachedLevel >= 100
+    ? 100
+    : Math.min(100, Math.max(0, Math.round((xpIntoCurrentLvl / reachedEntry.expForNextLevel) * 100)));
+
+  return {
+    projectedLevel: reachedLevel,
+    progressPercent,
+  };
+}
+
+export function calculateSessionSummary(
+  queuedItems: QueuedLessonItem[],
+  playerLevel: number = 1,
+  currentLevelXp: number = 0,
+  effMultiplier: number = 1.0
+): LessonSessionSummary {
+  let totalForgeExp = 0;
+  let totalDurationSeconds = 0;
+  let totalCost = 0;
+  let weightedTemperHours = 0;
+
+  for (const item of queuedItems) {
+    totalForgeExp += item.totalExp;
+    totalDurationSeconds += item.totalDurationSeconds;
+    totalCost += item.totalCost;
+    // Temper fills at ~100 per 24h at 100% penaltyEff (scales with efficiency multiplier & material fit)
+    weightedTemperHours += (item.totalDurationSeconds / 3600) * Math.max(0.1, effMultiplier) * item.material.penaltyEff;
+  }
+
+  totalForgeExp = Math.floor(totalForgeExp);
+  const totalStrengthExp = Math.floor(totalForgeExp * 0.05);
+  const temperBonus = getTemperShardBonus(playerLevel);
+  const estimatedTemperBarPercent = Math.min(100, Math.round((weightedTemperHours / 24) * 100));
+  const estimatedTemperShards = Math.floor(temperBonus.shards * (estimatedTemperBarPercent / 100));
+
+  const { projectedLevel, progressPercent } = calculateProjectedLevel(playerLevel, currentLevelXp, totalForgeExp);
+
+  const hasOverlevelWarning = queuedItems.some((i) => i.material.hasPenalty);
+  const hasRareDropWarning = queuedItems.some(
+    (i) => i.material.category === "MOB_DROPS" || ["EPIC", "LEGENDARY", "MYTHIC"].includes(i.material.quality)
+  );
+  const exceedsCap = totalDurationSeconds > MAX_OFFLINE_SECONDS;
+
+  return {
+    queuedItems,
+    totalForgeExp,
+    totalStrengthExp,
+    temperBarFullShards: temperBonus.shards,
+    temperBarFullHalfShards: temperBonus.halfShards,
+    temperBarExact: temperBonus.isExactMilestone,
+    estimatedTemperBarPercent,
+    estimatedTemperShards,
+    totalDurationSeconds,
+    totalCost,
+    projectedLevel,
+    projectedLevelProgress: progressPercent,
+    hasOverlevelWarning,
+    hasRareDropWarning,
+    exceedsCap,
+  };
+}
+
+export function clearGoalEstimateCache(): void {
+  // No-op kept for API compatibility; calculateGoalEstimate now uses scoped per-call memoization.
+}
+
+export function calculateGoalEstimate(
+  currentLevel: number,
+  targetLevel: number,
+  allMaterials: ForgeLessonMaterial[],
+  buffMultiplier: number = 1.0,
+  currentLevelXp: number = 0,
+  marketData?: Record<string, any> | null,
+  effMultiplier: number = 1.0
+): GoalEstimateResult {
+  const currentEntry = xpTable[String(currentLevel)] || { totalExpToReach: 0, expForNextLevel: 139 };
+  const targetEntry = xpTable[String(targetLevel)] || { totalExpToReach: 0, expForNextLevel: 139 };
+
+  const currentTotal = currentEntry.totalExpToReach + currentLevelXp;
+  const expNeeded = Math.max(0, targetEntry.totalExpToReach - currentTotal);
+
+  if (expNeeded <= 0) {
+    return {
+      currentLevel,
+      targetLevel,
+      expNeeded: 0,
+      cheapestOption: null,
+      bestOption: null,
+      fastestOption: null,
+      cheapestSteps: [],
+      bestSteps: [],
+      fastestSteps: [],
+      totalCheapestCost: 0,
+      totalBestCost: 0,
+      totalFastestCost: 0,
+      totalCheapestDurationSeconds: 0,
+      totalBestDurationSeconds: 0,
+      totalFastestDurationSeconds: 0,
+    };
+  }
+
+  const safeEffMult = Math.max(0.1, effMultiplier);
+
+  // Progressive level consideration for multi-level fallback references
+  const effectiveClimbLevel = targetLevel > currentLevel
+    ? Math.min(targetLevel, Math.max(currentLevel, Math.floor((currentLevel + targetLevel) / 2)))
+    : currentLevel;
+
+  const priceMap = new Map<string, number>();
+  for (const m of allMaterials) {
+    const safePrice = marketData ? getSafeMarketPrice(marketData[m.name]).value : 0;
+    priceMap.set(m.name, safePrice > 0 ? safePrice : m.marketPrice);
+  }
+
+  const calculated = allMaterials.map((m) => {
+    const livePrice = priceMap.get(m.name) || m.marketPrice;
+    return calculateLessonMaterialEfficiency(m, effectiveClimbLevel, buffMultiplier, livePrice);
+  });
+
+  const scopedCache = new Map<string, CalculatedLessonMaterial>();
+
+  const getBestAtLevel = (lvl: number, mode: "cheapest" | "fastest" | "best"): CalculatedLessonMaterial => {
+    const cacheKey = `${lvl}_${mode}`;
+    const cached = scopedCache.get(cacheKey);
+    if (cached) return cached;
+
+    const evaluated = allMaterials.map((m) => {
+      const livePrice = priceMap.get(m.name) || m.marketPrice;
+      const calc = calculateLessonMaterialEfficiency(m, lvl, buffMultiplier, livePrice);
+      const effectiveBurnTime = Math.max(0.1, calc.timeSeconds / safeEffMult);
+      // Unrounded EXP/sec removes 0.01-EXP rounding jitter within identical speed tiers
+      const rawExpPerSec = effectiveBurnTime > 0 ? calc.effectiveExp / effectiveBurnTime : 0;
+      return { calc, livePrice, rawExpPerSec };
+    });
+
+    const pricedPool = evaluated.filter((item) => item.livePrice > 0);
+    const pool = pricedPool.length > 0 ? pricedPool : evaluated;
+
+    let selected = pool[0]?.calc || calculated[0];
+
+    if (mode === "cheapest") {
+      let bestCost = Infinity;
+      let bestSpeed = -1;
+      for (const { calc, rawExpPerSec } of pool) {
+        if (
+          calc.goldPerExp < bestCost - 0.005 ||
+          (Math.abs(calc.goldPerExp - bestCost) <= 0.005 && rawExpPerSec > bestSpeed)
+        ) {
+          bestCost = calc.goldPerExp;
+          bestSpeed = rawExpPerSec;
+          selected = calc;
+        }
+      }
+    } else if (mode === "fastest") {
+      const maxSpeed = pool.reduce((max, item) => Math.max(max, item.rawExpPerSec), 0);
+      // Items within 0.35% of peak speed belong to the exact same theoretical speed tier; break ties by lowest gold/EXP
+      const speedTierThreshold = maxSpeed * 0.9965;
+      let bestTierCost = Infinity;
+      let bestTierSpeed = -1;
+      for (const { calc, rawExpPerSec } of pool) {
+        if (rawExpPerSec >= speedTierThreshold) {
+          if (
+            calc.goldPerExp < bestTierCost - 0.005 ||
+            (Math.abs(calc.goldPerExp - bestTierCost) <= 0.005 && rawExpPerSec > bestTierSpeed)
+          ) {
+            bestTierCost = calc.goldPerExp;
+            bestTierSpeed = rawExpPerSec;
+            selected = calc;
+          }
+        }
+      }
+    } else {
+      // "best" (Balanced): Pareto tradeoff weighting speed vs gold/EXP with smooth penalty curve
+      let bestScore = -Infinity;
+      for (const { calc, rawExpPerSec } of pool) {
+        const penaltyWeight =
+          calc.warningType === "TOO_ADVANCED" ? 0.5 : Math.pow(Math.max(0.1, calc.penaltyEff), 1.5);
+        const score = (rawExpPerSec / Math.sqrt(Math.max(0.2, calc.goldPerExp))) * penaltyWeight;
+        if (score > bestScore) {
+          bestScore = score;
+          selected = calc;
+        }
+      }
+    }
+
+    scopedCache.set(cacheKey, selected);
+    return selected;
+  };
+
+  const solveBracketPath = (mode: "cheapest" | "fastest" | "best"): GoalProgressionStep[] => {
+    const steps: GoalProgressionStep[] = [];
+    let currBracketStart = currentLevel;
+    let currMat = getBestAtLevel(currentLevel, mode);
+    let bracketQtyAcc = 0;
+    let prevEffExp = currMat.effectiveExp;
+    let carryExp = 0;
+
+    for (let lvl = currentLevel; lvl < targetLevel; lvl++) {
+      const lvlEntry = xpTable[String(lvl)] || { expForNextLevel: 139 };
+      const rawXpForLvl =
+        lvl === currentLevel ? Math.max(0, lvlEntry.expForNextLevel - currentLevelXp) : lvlEntry.expForNextLevel;
+      const xpForThisLvl = Math.max(0, rawXpForLvl - carryExp);
+      carryExp = Math.max(0, carryExp - rawXpForLvl);
+
+      const bestMatAtThisLvl = getBestAtLevel(lvl, mode);
+
+      if (bestMatAtThisLvl.name !== currMat.name && lvl > currBracketStart) {
+        const qty = Math.ceil(bracketQtyAcc);
+        if (qty > 0) {
+          const itemDuration = Math.max(0.1, currMat.timeSeconds / safeEffMult);
+          steps.push({
+            fromLevel: currBracketStart,
+            toLevel: lvl,
+            material: currMat,
+            quantityNeeded: qty,
+            cost: qty * currMat.liveMarketPrice,
+            durationSeconds: Math.round(qty * itemDuration),
+          });
+          carryExp += Math.max(0, qty - bracketQtyAcc) * Math.max(0.1, prevEffExp);
+        }
+        currBracketStart = lvl;
+        currMat = bestMatAtThisLvl;
+        bracketQtyAcc = 0;
+      }
+
+      if (xpForThisLvl > 0) {
+        const livePrice = priceMap.get(currMat.name) || currMat.marketPrice;
+        const matAtLvl = calculateLessonMaterialEfficiency(currMat, lvl, buffMultiplier, livePrice);
+        prevEffExp = matAtLvl.effectiveExp;
+        const qtyAtLvl = xpForThisLvl / Math.max(0.1, matAtLvl.effectiveExp);
+        bracketQtyAcc += qtyAtLvl;
+      }
+    }
+
+    if (bracketQtyAcc > 0 && currBracketStart < targetLevel) {
+      const qty = Math.ceil(bracketQtyAcc);
+      const itemDuration = Math.max(0.1, currMat.timeSeconds / safeEffMult);
+      steps.push({
+        fromLevel: currBracketStart,
+        toLevel: targetLevel,
+        material: currMat,
+        quantityNeeded: qty,
+        cost: qty * currMat.liveMarketPrice,
+        durationSeconds: Math.round(qty * itemDuration),
+      });
+    }
+
+    return steps;
+  };
+
+  const cheapestSteps = solveBracketPath("cheapest");
+  const fastestSteps = solveBracketPath("fastest");
+  const bestSteps = solveBracketPath("best");
+
+  const totalCheapestCost = cheapestSteps.reduce((sum, s) => sum + s.cost, 0);
+  const totalFastestCost = fastestSteps.reduce((sum, s) => sum + s.cost, 0);
+  const totalBestCost = bestSteps.reduce((sum, s) => sum + s.cost, 0);
+
+  const totalCheapestDurationSeconds = cheapestSteps.reduce((sum, s) => sum + s.durationSeconds, 0);
+  const totalFastestDurationSeconds = fastestSteps.reduce((sum, s) => sum + s.durationSeconds, 0);
+  const totalBestDurationSeconds = bestSteps.reduce((sum, s) => sum + s.durationSeconds, 0);
+
+  // Single-item fallback references for backwards compatibility
+  const sortedByCost = [...calculated].sort((a, b) => a.goldPerExp - b.goldPerExp);
+  const bestCheap = sortedByCost[0];
+  const cheapQty = Math.ceil(expNeeded / Math.max(0.1, bestCheap.effectiveExp));
+
+  const sortedBySpeed = [...calculated].sort((a, b) => b.expPerSecond - a.expPerSecond);
+  const bestFast = sortedBySpeed[0];
+  const fastQty = Math.ceil(expNeeded / Math.max(0.1, bestFast.effectiveExp));
+
+  const sortedByBest = [...calculated].sort((a, b) => {
+    const scoreA = (a.expPerSecond / Math.sqrt(Math.max(0.2, a.goldPerExp))) * (a.hasPenalty ? 0.5 : 1);
+    const scoreB = (b.expPerSecond / Math.sqrt(Math.max(0.2, b.goldPerExp))) * (b.hasPenalty ? 0.5 : 1);
+    return scoreB - scoreA;
+  });
+  const bestBalanced = sortedByBest[0];
+  const bestBalancedQty = Math.ceil(expNeeded / Math.max(0.1, bestBalanced.effectiveExp));
+
+  return {
+    currentLevel,
+    targetLevel,
+    expNeeded,
+    cheapestOption: {
+      material: bestCheap,
+      quantityNeeded: cheapQty,
+      totalCost: cheapQty * bestCheap.liveMarketPrice,
+      totalDurationSeconds: Math.round(cheapQty * Math.max(0.1, bestCheap.timeSeconds / effMultiplier)),
+    },
+    bestOption: {
+      material: bestBalanced,
+      quantityNeeded: bestBalancedQty,
+      totalCost: bestBalancedQty * bestBalanced.liveMarketPrice,
+      totalDurationSeconds: Math.round(bestBalancedQty * Math.max(0.1, bestBalanced.timeSeconds / effMultiplier)),
+    },
+    fastestOption: {
+      material: bestFast,
+      quantityNeeded: fastQty,
+      totalCost: fastQty * bestFast.liveMarketPrice,
+      totalDurationSeconds: Math.round(fastQty * Math.max(0.1, bestFast.timeSeconds / effMultiplier)),
+    },
+    cheapestSteps,
+    bestSteps,
+    fastestSteps,
+    totalCheapestCost,
+    totalBestCost,
+    totalFastestCost,
+    totalCheapestDurationSeconds,
+    totalBestDurationSeconds,
+    totalFastestDurationSeconds,
+  };
+}
+
+export function calculateSessionBatchCapacity(
+  targetDurationSeconds: number,
+  itemTimeSeconds: number
+): number {
+  if (itemTimeSeconds <= 0) return 0;
+  const cappedDuration = Math.min(MAX_OFFLINE_SECONDS, Math.max(0, targetDurationSeconds));
+  return Math.floor(cappedDuration / itemTimeSeconds);
+}
+
+export function getDefaultForgeSessionDuration(
+  profile: any,
+  hasMembership: boolean
+): { hours: number; minutes: number } {
+  if (!profile) {
+    return hasMembership ? { hours: 8, minutes: 0 } : { hours: 6, minutes: 0 };
+  }
+
+  const kind = String(profile.kind || "").toLowerCase();
+  const className = String(profile.className || (profile as any)?.class || "").toLowerCase();
+  const isCursedOrBanished = className.includes("cursed") || className.includes("banished");
+
+  if (kind === "alt" && !isCursedOrBanished) {
+    return hasMembership ? { hours: 6, minutes: 0 } : { hours: 4, minutes: 0 };
+  }
+
+  return hasMembership ? { hours: 8, minutes: 0 } : { hours: 6, minutes: 0 };
+}
+
+export function detectProfileForgeLevel(profile: any): number {
+  if (!profile) return 1;
+
+  const lvl = getProfileSkillLevel(profile, "forge");
+  if (lvl && lvl > 0) {
+    return Math.max(1, Math.min(100, Math.floor(lvl)));
+  }
+
+  if (Array.isArray(profile.skills)) {
+    const found = profile.skills.find(
+      (s: any) => (s?.name || s?.skill || "").toLowerCase() === "forge"
+    );
+    if (found && Number(found.level) > 0) {
+      return Math.max(1, Math.min(100, Math.floor(Number(found.level))));
+    }
+  }
+
+  return 1;
+}
+
+export function detectProfileForgeAscension(profile: any): number {
+  if (!profile?.skills) return 0;
+  const entry = profile.skills.forge || profile.skills["forge"] || null;
+  if (!entry) {
+    if (Array.isArray(profile.skills)) {
+      const found = profile.skills.find(
+        (s: any) => (s?.name || s?.skill || "").toLowerCase() === "forge"
+      );
+      const asc = Number(found?.ascension || found?.ascension_level || found?.ascensionLevel || 0);
+      if (asc > 0) return asc;
+      const lvl = Number(found?.level || 0);
+      return lvl > 100 ? lvl - 100 : 0;
+    }
+    return 0;
+  }
+  const asc = Number(entry.ascension || entry.ascension_level || entry.ascensionLevel || 0);
+  if (asc > 0) return asc;
+  const lvl = Number(entry.level || 0);
+  return lvl > 100 ? lvl - 100 : 0;
+}
+
+export function detectProfileForgeXp(profile: any): number {
+  if (!profile?.skills) return 0;
+  const entry = profile.skills.forge || profile.skills["forge"] || null;
+  if (!entry) {
+    if (Array.isArray(profile.skills)) {
+      const found = profile.skills.find(
+        (s: any) => (s?.name || s?.skill || "").toLowerCase() === "forge"
+      );
+      return Number(found?.experience || found?.exp || 0) || 0;
+    }
+    return 0;
+  }
+  const exp = Number(entry.experience || entry.exp || 0);
+  return Number.isFinite(exp) && exp > 0 ? exp : 0;
 }

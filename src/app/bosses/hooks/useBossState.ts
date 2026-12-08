@@ -5,11 +5,11 @@ import type { AriaAttributes, KeyboardEvent as ReactKeyboardEvent } from "react"
 import { useRouter, useSearchParams } from "next/navigation";
 import { useItemModal } from "@/context/ItemModalContext";
 import { formatCountdown } from "@/lib/format";
-import { getMarketTaxMultiplier, usePreferences } from "@/lib/preferences";
+import { usePreferences } from "@/lib/preferences";
+import { resolveEffectiveLoadout } from "@/lib/loadout";
 import { getProfileStorageKey, readProfileScopedStorage, useProfiles } from "@/lib/profiles";
 import {
     getItemEffectBonus,
-    getProfileBarteringBoost,
     getProfileEquippedSpecialItem,
     type ProfileItemRecord,
 } from "@/lib/profile-calculations";
@@ -307,13 +307,18 @@ export function useBossState() {
         setWorldBossItemModifierName("");
     }, [selectedWorldBossItemModifier, worldBossItemModifierName, worldBossItemOptions]);
 
+    const loadout = useMemo(
+        () => resolveEffectiveLoadout({ activeProfile, preferences }),
+        [activeProfile, preferences],
+    );
+
     const valuedBossRows = useMemo(() => {
         if (!staticData?.world_bosses || !marketData || !allItemsDb) return [];
         const valuedRows = [];
         const evOptions = {
             customPrices: preferences.customPrices,
-            marketTaxMultiplier: getMarketTaxMultiplier(preferences.membership),
-            barteringBoost: activeProfile ? getProfileBarteringBoost(activeProfile) : 0,
+            marketTaxMultiplier: loadout.taxMultiplier,
+            barteringBoost: loadout.effectiveBarteringBoost,
         };
 
         for (const boss of staticData.world_bosses) {

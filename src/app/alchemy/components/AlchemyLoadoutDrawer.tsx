@@ -28,6 +28,7 @@ interface AlchemyLoadoutDrawerProps {
   barteringOverride: number | "";
   onBarteringOverrideChange: (next: number | "") => void;
   membership: boolean;
+  preferencesMembership?: boolean;
   onMembershipChange: (next: boolean) => void;
   classOverride: WhatIfClassOverride;
   onClassOverrideChange: (next: WhatIfClassOverride) => void;
@@ -65,6 +66,7 @@ export function AlchemyLoadoutDrawer({
   barteringOverride,
   onBarteringOverrideChange,
   membership,
+  preferencesMembership = membership,
   onMembershipChange,
   classOverride,
   onClassOverrideChange,
@@ -196,8 +198,12 @@ export function AlchemyLoadoutDrawer({
         <section className={styles.drawerSection}>
           <h3 className={styles.drawerSectionTitle}>Membership &amp; Temporary Class</h3>
           <Switch
-            label="Membership"
-            description="+10% Eff, +15% EXP, 12% market tax"
+            label="Membership (What-If)"
+            description={
+              membership !== preferencesMembership
+                ? `Testing Member ${membership ? "on" : "off"} (Settings stays ${preferencesMembership ? "on" : "off"})`
+                : "+10% Eff, +15% EXP, 12% market tax"
+            }
             checked={membership}
             onChange={(e) => onMembershipChange(e.target.checked)}
           />

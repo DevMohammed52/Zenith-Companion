@@ -1,7 +1,13 @@
 import { ALCHEMY_ITEMS, VENDOR_ITEMS, getMerchantBuyPrice, parseVendorGoldPrice } from "@/constants";
 import type { EssenceBuff, EssencePriceInfo } from "@/lib/essences";
 import { getRecipeExperienceInfo } from "@/lib/logic-core.mjs";
-import { getMarketLiquidity, getSafeMarketPrice } from "@/lib/market-pricing";
+import {
+  getBarteringMultiplier,
+  getMarketLiquidity,
+  getMarketTaxMultiplier,
+  resolveItemVendorPrice,
+  resolveUnitPrice,
+} from "@/lib/market-pricing";
 
 export type SkillName =
   | "Woodcutting"
@@ -626,8 +632,8 @@ export function calculateSkillProfitRows(
   dynamicRecipes: SkillRecipe[] = [],
   minVolume = 0,
 ) {
-  const taxMultiplier = settings.membership ? 0.88 : 0.85;
-  const barterMultiplier = 1 + ((Number(settings.barteringBoost) || 0) / 100);
+  const taxMultiplier = getMarketTaxMultiplier(Boolean(settings.membership));
+  const barterMultiplier = getBarteringMultiplier(settings.barteringBoost);
 
   return [...SKILL_RECIPES, ...dynamicRecipes].map((recipe) => calculateSkillProfitRow(
     recipe,
@@ -645,8 +651,8 @@ export function calculateSkillProfitRow(
   marketData: MarketData | null,
   items: ItemLookup | null,
   settings: SkillProfitSettings,
-  taxMultiplier = settings.membership ? 0.88 : 0.85,
-  barterMultiplier = 1 + ((Number(settings.barteringBoost) || 0) / 100),
+  taxMultiplier = getMarketTaxMultiplier(Boolean(settings.membership)),
+  barterMultiplier = getBarteringMultiplier(settings.barteringBoost),
   minVolume = 0,
 ): SkillProfitRow {
   const essenceName = settings.essenceBySkill?.[recipe.skill] || "";
@@ -793,21 +799,23 @@ export function getPrice(
   customPrices?: Record<string, number>,
   scenarioPrices?: Record<string, number>,
 ): { value: number; source: PriceSource; adjusted: boolean } {
-  const scenarioPrice = scenarioPrices?.[name];
-  if (Number(scenarioPrice) > 0) return { value: Number(scenarioPrice), source: "scenario", adjusted: false };
+  const resolved = resolveUnitPrice({
+    itemName: name,
+    order: ["scenario", "custom", "market", "merchant", "vendor"],
+    marketData,
+    items,
+    customPrices,
+    scenarioPrices,
+    merchantBuyPrice: getMerchantBuyPrice(name),
+    vendorOrder: "item_first",
+  });
 
-  const customPrice = customPrices?.[name];
-  if (Number(customPrice) > 0) return { value: Number(customPrice), source: "custom", adjusted: false };
-
-  const marketPrice = getSafeMarketPrice(marketData?.[name]);
-  if (marketPrice.value > 0) return { value: marketPrice.value, source: "market", adjusted: marketPrice.adjusted };
-
-  const merchantBuyPrice = getMerchantBuyPrice(name);
-  if (merchantBuyPrice > 0) return { value: merchantBuyPrice, source: "vendor", adjusted: false };
-
-  const vendorPrice = items?.[name]?.vendor_price || marketData?.[name]?.vendor_price || 0;
-  if (vendorPrice > 0) return { value: vendorPrice, source: "vendor", adjusted: false };
-
+  if (resolved.source === "scenario") return { value: resolved.value, source: "scenario", adjusted: false };
+  if (resolved.source === "custom") return { value: resolved.value, source: "custom", adjusted: false };
+  if (resolved.source === "market") return { value: resolved.value, source: "market", adjusted: resolved.adjusted };
+  if (resolved.source === "merchant" || resolved.source === "vendor") {
+    return { value: resolved.value, source: "vendor", adjusted: false };
+  }
   return { value: 0, source: "missing", adjusted: false };
 }
 
@@ -816,7 +824,7 @@ function getVendorPrice(
   marketData: MarketData | null,
   items: ItemLookup | null,
 ) {
-  const directVendor = marketData?.[name]?.vendor_price || items?.[name]?.vendor_price || 0;
+  const directVendor = resolveItemVendorPrice(marketData?.[name], items?.[name], "market_first");
   if (directVendor > 0) return directVendor;
   const vendorItem = VENDOR_ITEMS[name];
   if (vendorItem?.currency === "Gold") {

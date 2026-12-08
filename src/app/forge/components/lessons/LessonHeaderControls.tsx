@@ -81,6 +81,9 @@ export function LessonHeaderControls({
     isBlacksmith,
     profileClassName,
     activeProfile,
+    preferencesMembership = false,
+    hasWhatIfOverrides = false,
+    resetLoadoutToProfile,
     allCalculatedMaterials,
     fillSessionWithMaterial,
     clearQueue,
@@ -131,10 +134,18 @@ export function LessonHeaderControls({
           {forgeAscensionLevel > 0 ? ` | Asc. ${forgeAscensionLevel}` : ""}
           {profileClassName ? ` | ${profileClassName}` : ""}
         </div>
-        <Link href="/profiles" className={styles.profileJumpLink}>
-          <span>Profiles</span>
-          <Icon name="arrowRight" size="xs" aria-hidden="true" />
-        </Link>
+        <div className={styles.drawerSyncActions}>
+          {hasWhatIfOverrides && resetLoadoutToProfile && (
+            <Button variant="ghost" size="sm" onClick={resetLoadoutToProfile}>
+              <Icon name="undo" size="xs" aria-hidden="true" />
+              <span>Reset</span>
+            </Button>
+          )}
+          <Link href="/profiles" className={styles.profileJumpLink}>
+            <span>Profiles</span>
+            <Icon name="arrowRight" size="xs" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {isCursedOrForsaken && (
@@ -151,7 +162,11 @@ export function LessonHeaderControls({
 
         <Switch
           label="Membership (+15% EXP, +10% Eff)"
-          description="Also updates market sale fee estimate to 12% (vs. 15% non-member)"
+          description={
+            hasMembershipBuff !== preferencesMembership
+              ? `Testing Member ${hasMembershipBuff ? "on" : "off"} (Settings stays ${preferencesMembership ? "on" : "off"})`
+              : "Updates market sale fee estimate to 12% (vs. 15% non-member)"
+          }
           checked={hasMembershipBuff}
           onChange={(e) => setHasMembershipBuff(e.target.checked)}
         />

@@ -91,7 +91,8 @@ describe("dashboard command center contracts", () => {
 
   it("syncs Best Skill Routes with configuredProfile, persisted skill-profit settings, essence sessions, and vendor-safe liquidity filtering", () => {
     const pageContent = getDashboardFilesContent();
-    expect(pageContent).toContain("const configuredProfile = activeProfile && !isStarterProfile(activeProfile) ? activeProfile : null;");
+    expect(pageContent).toContain("resolveEffectiveLoadout");
+    expect(pageContent).toContain("const configuredProfile = loadout.configuredProfile;");
     expect(pageContent).toContain("zenith_skill_profit_finder");
     expect(pageContent).toContain("calculateEssenceSession");
     expect(pageContent).toContain("getRankedProfitPerHour");
