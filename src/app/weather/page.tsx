@@ -39,14 +39,14 @@ export default function WeatherPage() {
             <ForecastTimelineStrip
               activeWeather={state.activeWeather}
               currentLocations={state.currentWeatherLocations}
-              nextLocations={state.nextWeatherLocations}
+              upcomingMatches={state.upcomingWeatherWindows}
             />
 
             <div className={styles.liveGrid}>
               <ForecastContext
                 activeWeather={state.activeWeather}
                 currentLocations={state.currentWeatherLocations}
-                nextLocations={state.nextWeatherLocations}
+                upcomingMatches={state.upcomingWeatherWindows}
                 locationWeatherCounts={state.locationWeatherCounts}
               />
               <CurrentEnemyContext

@@ -3,8 +3,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildWeatherPreferenceIndex,
+  findUpcomingWeatherMatches,
   formatForecastTime,
   formatPercent,
+  formatRelativeCountdown,
   modifierTone,
   preferenceIncludes,
   weatherMatches,
@@ -106,5 +108,44 @@ describe("weather architecture and modularization contracts", () => {
     expect(formatForecastTime(null)).toBe("No window");
     expect(formatForecastTime({} as any)).toBe("Window pending");
     expect(formatForecastTime({ window: "8:00 AM - 12:00 PM" } as any)).toBe("8:00 AM - 12:00 PM");
+  });
+
+  it("finds upcoming matching weather across full location timelines even when delayed past the immediate next window", () => {
+    const magicStormWeather = WEATHER_DATA.find((w) => w.id === "magic-storm")!;
+    const now = Date.parse("2026-12-09T06:00:00Z");
+
+    const isleOfWhispers = {
+      key: "isle-of-whispers",
+      name: "Isle of Whispers",
+      currentWeather: { name: "Fog", starts_at: "2026-12-09T03:00:00Z", ends_at: "2026-12-09T09:00:00Z" },
+      nextWeather: { name: "Rain", starts_at: "2026-12-09T09:00:00Z", ends_at: "2026-12-09T15:00:00Z" },
+      weatherTimeline: [
+        { name: "Fog", starts_at: "2026-12-09T03:00:00Z", ends_at: "2026-12-09T09:00:00Z" },
+        { name: "Rain", starts_at: "2026-12-09T09:00:00Z", ends_at: "2026-12-09T15:00:00Z" },
+        { key: "MAGIC_STORM", icon: "magic_storm", name: "Magic Storm", starts_at: "2026-12-10T18:43:28Z", ends_at: "2026-12-11T06:43:28Z" },
+      ],
+    } as any;
+
+    const whisperingWoods = {
+      key: "whispering-woods",
+      name: "Whispering Woods",
+      currentWeather: { name: "Clear", starts_at: "2026-12-09T03:00:00Z", ends_at: "2026-12-09T09:00:00Z" },
+      nextWeather: { name: "Overcast", starts_at: "2026-12-09T09:00:00Z", ends_at: "2026-12-09T15:00:00Z" },
+      weatherTimeline: [
+        // Past Magic Storm should be ignored, future one later than Isle of Whispers sorts second
+        { key: "MAGIC_STORM", name: "Magic Storm", starts_at: "2026-12-08T12:00:00Z", ends_at: "2026-12-08T18:00:00Z" },
+        { key: "MAGIC_STORM", name: "Magic Storm", starts_at: "2026-12-11T08:00:00Z", ends_at: "2026-12-11T14:00:00Z" },
+      ],
+    } as any;
+
+    const matches = findUpcomingWeatherMatches([whisperingWoods, isleOfWhispers], magicStormWeather, now);
+    expect(matches).toHaveLength(2);
+    expect(matches[0].location.key).toBe("isle-of-whispers");
+    expect(matches[0].weather.starts_at).toBe("2026-12-10T18:43:28Z");
+    expect(matches[1].location.key).toBe("whispering-woods");
+
+    const multiDayCountdown = formatRelativeCountdown(matches[0].weather, now);
+    expect(multiDayCountdown.mode).toBe("upcoming");
+    expect(multiDayCountdown.label).toBe("Starts in 1d 12h");
   });
 });

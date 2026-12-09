@@ -11,26 +11,29 @@ import {
   formatForecastTime,
   formatRelativeCountdown,
   type LocationWeatherCounts,
+  type UpcomingWeatherMatch,
 } from "../types";
+import type { ForecastWeather } from "@/lib/world-intelligence";
 import styles from "../Weather.module.css";
 
 function ForecastLocationCard({
   location,
+  weather,
   mode,
   counts,
 }: {
   location: EnrichedLocation;
-  mode: "current" | "next";
+  weather: ForecastWeather | null | undefined;
+  mode: "current" | "upcoming";
   counts: LocationWeatherCounts;
 }) {
-  const weather = mode === "current" ? location.currentWeather : location.nextWeather;
   const countdown = formatRelativeCountdown(weather);
 
   return (
     <Link
       href={`/map?location=${encodeURIComponent(location.key)}`}
       className={styles.forecastLocationCard}
-      aria-label={formatForecastAriaLabel(weather?.name || "Weather", mode === "current" ? "now" : "next", location, weather)}
+      aria-label={formatForecastAriaLabel(weather?.name || "Weather", mode === "current" ? "now" : "upcoming", location, weather)}
     >
       <div className={styles.forecastLocationTop}>
         <strong>{location.name}</strong>
@@ -58,15 +61,23 @@ function ForecastLocationCard({
 export function ForecastContext({
   activeWeather,
   currentLocations,
-  nextLocations,
+  upcomingMatches = [],
+  nextLocations = [],
   locationWeatherCounts,
 }: {
   activeWeather: WeatherData;
   currentLocations: EnrichedLocation[];
-  nextLocations: EnrichedLocation[];
+  upcomingMatches?: UpcomingWeatherMatch[];
+  nextLocations?: EnrichedLocation[];
   locationWeatherCounts: Map<string, LocationWeatherCounts>;
 }) {
   const getCounts = (location: EnrichedLocation) => locationWeatherCounts.get(location.key) || { favored: 0, penalized: 0 };
+  const resolvedUpcoming =
+    upcomingMatches.length > 0
+      ? upcomingMatches
+      : nextLocations.flatMap((location) =>
+          location.nextWeather ? [{ location, weather: location.nextWeather }] : [],
+        );
 
   return (
     <Card variant="default" className={styles.liveCard}>
@@ -84,7 +95,13 @@ export function ForecastContext({
           </div>
           <div className={styles.laneList}>
             {currentLocations.slice(0, 4).map((location) => (
-              <ForecastLocationCard key={`current-${location.key}`} location={location} mode="current" counts={getCounts(location)} />
+              <ForecastLocationCard
+                key={`current-${location.key}`}
+                location={location}
+                weather={location.currentWeather}
+                mode="current"
+                counts={getCounts(location)}
+              />
             ))}
             {currentLocations.length === 0 && (
               <EmptyState
@@ -99,20 +116,26 @@ export function ForecastContext({
 
         <section>
           <div className={styles.laneTitle}>
-            <span>Coming next</span>
+            <span>Upcoming in rotation</span>
             <Badge variant="neutral" size="sm">
-              {nextLocations.length}
+              {resolvedUpcoming.length}
             </Badge>
           </div>
           <div className={styles.laneList}>
-            {nextLocations.slice(0, 4).map((location) => (
-              <ForecastLocationCard key={`next-${location.key}`} location={location} mode="next" counts={getCounts(location)} />
+            {resolvedUpcoming.slice(0, 4).map(({ location, weather }) => (
+              <ForecastLocationCard
+                key={`upcoming-${location.key}`}
+                location={location}
+                weather={weather}
+                mode="upcoming"
+                counts={getCounts(location)}
+              />
             ))}
-            {nextLocations.length === 0 && (
+            {resolvedUpcoming.length === 0 && (
               <EmptyState
                 variant="no-data"
                 title={`No upcoming ${activeWeather.name} regions`}
-                description="Forecast cycle does not project this weather in the next window."
+                description="Forecast cycle does not project this weather in upcoming windows."
                 size="sm"
               />
             )}

@@ -3,6 +3,28 @@
   "description": "All notable changes to Zenith Companion will be documented in this file. Updates are organized chronologically by release date.",
   "releases": [
     {
+      "version": "2026-12-09",
+      "date": "2026-12-09",
+      "rawHeading": "## [2026-12-09]",
+      "isUnreleased": false,
+      "sections": [
+        {
+          "category": "Fixed",
+          "items": [
+            {
+              "id": "2026-12-09-Fixed-0",
+              "title": "Upcoming Magic Storm & Weather Rotation Display (`/weather`)",
+              "timestamp": "2026-12-09 11:52",
+              "description": "Fixed the Weather Guide showing empty upcoming regions when a Magic Storm or other condition is scheduled later in the rotation, matching the Dashboard forecast with accurate countdowns and window times across the banner, timeline strip, and location list.",
+              "subItems": [],
+              "raw": "- **[2026-12-09 11:52] Upcoming Magic Storm & Weather Rotation Display (`/weather`)**: Fixed the Weather Guide showing empty upcoming regions when a Magic Storm or other condition is scheduled later in the rotation, matching the Dashboard forecast with accurate countdowns and window times across the banner, timeline strip, and location list."
+            }
+          ]
+        }
+      ],
+      "totalChanges": 1
+    },
+    {
       "version": "2026-12-08",
       "date": "2026-12-08",
       "rawHeading": "## [2026-12-08]",
@@ -948,14 +970,14 @@
     }
   ],
   "meta": {
-    "totalReleases": 11,
-    "latestVersion": "2026-12-08",
-    "latestDate": "2026-12-08",
+    "totalReleases": 12,
+    "latestVersion": "2026-12-09",
+    "latestDate": "2026-12-09",
     "categories": [
-      "Changed",
       "Fixed",
+      "Changed",
       "Added"
     ],
-    "generatedAt": "2026-12-08T05:50:07.166Z"
+    "generatedAt": "2026-12-09T06:22:53.268Z"
   }
 }

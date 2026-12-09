@@ -3,6 +3,11 @@
 All notable changes to Zenith Companion will be documented in this file.
 Updates are organized chronologically by release date.
 
+## [2026-12-09]
+
+### Fixed
+- **[2026-12-09 11:52] Upcoming Magic Storm & Weather Rotation Display (`/weather`)**: Fixed the Weather Guide showing empty upcoming regions when a Magic Storm or other condition is scheduled later in the rotation, matching the Dashboard forecast with accurate countdowns and window times across the banner, timeline strip, and location list.
+
 ## [2026-12-08]
 
 ### Changed

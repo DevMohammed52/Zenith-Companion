@@ -5,7 +5,7 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Badge } from "@/components/ui/Badge";
 import { Banner } from "@/components/ui/Banner";
 import { Icon } from "@/components/ui/Icon";
-import { getWeatherConcept } from "../types";
+import { formatForecastTime, formatRelativeCountdown, getWeatherConcept } from "../types";
 import type { EnrichedLocation, ForecastWeather } from "@/lib/world-intelligence";
 import styles from "../Weather.module.css";
 
@@ -81,7 +81,7 @@ export function WeatherHeader({
           <div className={styles.snapshotCell}>
             <span className={styles.snapshotLabelRow}>
               <Icon name="map" size="xs" />
-              <span>Next</span>
+              <span>Upcoming</span>
             </span>
             <strong className={styles.snapshotVal}>{nextWeatherLocationsCount}</strong>
           </div>
@@ -132,7 +132,9 @@ export function WeatherHeader({
           >
             {magicStormAlert.type === "active"
               ? "+25% Battle MF, +20% Dungeon MF, and +20% World Boss MF currently active."
-              : `Magic Storm upcoming in ${magicStormAlert.location.name}.`}
+              : magicStormAlert.weather
+                ? `Magic Storm upcoming in ${magicStormAlert.location.name} (${formatRelativeCountdown(magicStormAlert.weather).label} | ${formatForecastTime(magicStormAlert.weather)}).`
+                : `Magic Storm upcoming in ${magicStormAlert.location.name}.`}
           </Banner>
         </div>
       )}

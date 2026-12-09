@@ -13,6 +13,7 @@ import {
   buildCurrentWeatherEnemyIndex,
   buildWeatherPreferenceIndex,
   EMPTY_WEATHER_BUCKETS,
+  findUpcomingWeatherMatches,
   getLocationWeatherCounts,
   weatherMatches,
   type LocationWeatherCounts,
@@ -78,9 +79,17 @@ export function useWeatherState() {
     [activeWeather, locations],
   );
 
+  const upcomingWeatherWindows = useMemo(
+    () => {
+      void weatherRefreshTick;
+      return findUpcomingWeatherMatches(locations, activeWeather);
+    },
+    [activeWeather, locations, weatherRefreshTick],
+  );
+
   const nextWeatherLocations = useMemo(
-    () => locations.filter((location) => weatherMatches(location.nextWeather, activeWeather)),
-    [activeWeather, locations],
+    () => upcomingWeatherWindows.map((match) => match.location),
+    [upcomingWeatherWindows],
   );
 
   const locationWeatherCounts = useMemo(() => {
@@ -106,12 +115,12 @@ export function useWeatherState() {
         weather: activeLoc.currentWeather,
       };
     }
-    const upcomingLoc = locations.find((l) => weatherMatches(l.nextWeather, magicStormWeather));
-    if (upcomingLoc) {
+    const [upcomingMatch] = findUpcomingWeatherMatches(locations, magicStormWeather);
+    if (upcomingMatch) {
       return {
         type: "upcoming" as const,
-        location: upcomingLoc,
-        weather: upcomingLoc.nextWeather,
+        location: upcomingMatch.location,
+        weather: upcomingMatch.weather,
       };
     }
     return null;
@@ -165,6 +174,7 @@ export function useWeatherState() {
     displayedActiveWeatherEnemies,
     currentWeatherLocations,
     nextWeatherLocations,
+    upcomingWeatherWindows,
     locationWeatherCounts,
     currentWeatherEnemyContext,
     displayedCurrentEnemyContext,

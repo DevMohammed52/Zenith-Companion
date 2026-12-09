@@ -92,10 +92,60 @@ export function getLocationWeatherCounts(location: EnrichedLocation, weatherName
   return { favored, penalized };
 }
 
+export type UpcomingWeatherMatch = {
+  location: EnrichedLocation;
+  weather: ForecastWeather;
+};
+
 export function weatherMatches(weather: ForecastWeather | null | undefined, activeWeather: WeatherData) {
   if (!weather) return false;
   const activeKey = normalizeWeatherKey(activeWeather.name);
   return normalizeWeatherKey(weather.name || weather.key || weather.icon) === activeKey;
+}
+
+/**
+ * Finds the earliest upcoming forecast window matching `activeWeather` per location,
+ * ordered chronologically so multi-day rotations (e.g. Magic Storm) stay consistent
+ * with the Dashboard weather pulse.
+ */
+export function findUpcomingWeatherMatches(
+  locations: EnrichedLocation[],
+  activeWeather: WeatherData,
+  now = Date.now(),
+): UpcomingWeatherMatch[] {
+  const matches: Array<UpcomingWeatherMatch & { startMs: number }> = [];
+
+  for (const location of locations) {
+    const timeline = Array.isArray(location.weatherTimeline) ? location.weatherTimeline : [];
+    let matchedWindow: ForecastWeather | null = null;
+    let startMs = Number.POSITIVE_INFINITY;
+
+    if (timeline.length > 0) {
+      for (const entry of timeline) {
+        const entryStartMs = entry.starts_at ? new Date(entry.starts_at).getTime() : Number.NaN;
+        if (!Number.isFinite(entryStartMs) || entryStartMs <= now) continue;
+        if (!weatherMatches(entry, activeWeather)) continue;
+        if (entryStartMs < startMs) {
+          matchedWindow = entry;
+          startMs = entryStartMs;
+        }
+      }
+    } else if (location.nextWeather && weatherMatches(location.nextWeather, activeWeather)) {
+      matchedWindow = location.nextWeather;
+      const nextStartMs = location.nextWeather.starts_at
+        ? new Date(location.nextWeather.starts_at).getTime()
+        : Number.NaN;
+      startMs = Number.isFinite(nextStartMs) ? nextStartMs : Number.POSITIVE_INFINITY;
+    }
+
+    if (matchedWindow) {
+      matches.push({ location, weather: matchedWindow, startMs });
+    }
+  }
+
+  return matches
+    .sort((a, b) => a.startMs - b.startMs || a.location.name.localeCompare(b.location.name))
+    .map(({ location, weather }) => ({ location, weather }));
 }
 
 export function formatForecastTime(weather: ForecastWeather | null | undefined) {
@@ -139,7 +189,16 @@ export function formatRelativeCountdown(weather: ForecastWeather | null | undefi
     const mins = Math.max(1, Math.round((start - now) / 60_000));
     const h = Math.floor(mins / 60);
     const m = mins % 60;
-    const label = h > 0 ? `Starts in ${h}h ${m}m` : `Starts in ${m}m`;
+    const days = Math.floor(h / 24);
+    const remHours = h % 24;
+    const label =
+      days > 0
+        ? remHours > 0
+          ? `Starts in ${days}d ${remHours}h`
+          : `Starts in ${days}d`
+        : h > 0
+          ? `Starts in ${h}h ${m}m`
+          : `Starts in ${m}m`;
     return { label, isLive: false, mode: "upcoming" as const };
   }
   return { label: "Window ended", isLive: false, mode: "ended" as const };

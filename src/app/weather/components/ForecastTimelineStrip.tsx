@@ -4,21 +4,35 @@ import type { WeatherData } from "@/constants/weatherData";
 import type { EnrichedLocation } from "@/lib/world-intelligence";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
-import { formatForecastAriaLabel, formatForecastTime, formatRelativeCountdown } from "../types";
+import {
+  formatForecastAriaLabel,
+  formatForecastTime,
+  formatRelativeCountdown,
+  type UpcomingWeatherMatch,
+} from "../types";
 import styles from "../Weather.module.css";
 
 export function ForecastTimelineStrip({
   activeWeather,
   currentLocations,
-  nextLocations,
+  upcomingMatches = [],
+  nextLocations = [],
 }: {
   activeWeather: WeatherData;
   currentLocations: EnrichedLocation[];
-  nextLocations: EnrichedLocation[];
+  upcomingMatches?: UpcomingWeatherMatch[];
+  nextLocations?: EnrichedLocation[];
 }) {
+  const resolvedUpcoming =
+    upcomingMatches.length > 0
+      ? upcomingMatches
+      : nextLocations.flatMap((location) =>
+          location.nextWeather ? [{ location, weather: location.nextWeather }] : [],
+        );
+
   const windows = [
     ...currentLocations.slice(0, 4).map((location) => ({ location, mode: "Now" as const, weather: location.currentWeather })),
-    ...nextLocations.slice(0, 4).map((location) => ({ location, mode: "Next" as const, weather: location.nextWeather })),
+    ...resolvedUpcoming.slice(0, 4).map(({ location, weather }) => ({ location, mode: "Upcoming" as const, weather })),
   ].slice(0, 7);
 
   return (
