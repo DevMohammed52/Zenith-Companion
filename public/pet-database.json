@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generatedAt": "2026-12-10T19:26:03.854Z",
+    "generatedAt": "2026-12-10T20:41:51.819Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
       "petsWithExchangeListings": 35,
-      "exchangeListings": 541,
+      "exchangeListings": 540,
       "exchangeSpecies": 40
     },
     "sources": [
@@ -87100,30 +87100,25 @@
       },
       "exchange": {
         "petId": 21,
-        "listingCount": 2,
+        "listingCount": 1,
         "minPrice": 69816,
-        "maxPrice": 70000,
+        "maxPrice": 69816,
         "byQuality": {
           "PREMIUM": {
-            "count": 2,
+            "count": 1,
             "min_price": 69816,
-            "max_price": 70000,
-            "total_price": 139816,
-            "average_price": 69908
+            "max_price": 69816,
+            "total_price": 69816,
+            "average_price": 69816
           }
         },
-        "averagePrice": 69908,
-        "medianPrice": 69908,
+        "averagePrice": 69816,
+        "medianPrice": 69816,
         "sampleListings": [
           {
             "level": 50,
             "quality": "PREMIUM",
             "price": 69816
-          },
-          {
-            "level": 62,
-            "quality": "PREMIUM",
-            "price": 70000
           }
         ]
       },
@@ -99979,8 +99974,8 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-10T19:26:03.837Z",
-    "listingCount": 541,
+    "fetchedAt": "2026-12-10T20:41:51.795Z",
+    "listingCount": 540,
     "speciesCount": 40,
     "pageCount": 22
   }
