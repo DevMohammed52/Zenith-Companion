@@ -1,19 +1,19 @@
 {
   "meta": {
-    "generated_at": "2026-12-13T09:02:01.072Z",
-    "fetched_at": "2026-12-13T09:01:49.889Z",
+    "generated_at": "2026-12-13T09:18:28.019Z",
+    "fetched_at": "2026-12-13T09:18:17.844Z",
     "season_number": null,
-    "endpoint_updates_at": "2026-12-13T09:06:50+00:00",
+    "endpoint_updates_at": "2026-12-13T09:23:18+00:00",
     "rate_profile": "scraper",
     "delay_ms": 1000,
     "stats": {
       "completed": 11,
       "estimated_total": 11,
-      "elapsed_ms": 11183
+      "elapsed_ms": 10175
     },
     "totals": {
       "zones": 10,
-      "active_assaults": 2,
+      "active_assaults": 3,
       "leaderboard_rows": 56,
       "contribution_rows": 387,
       "guilds_observed": 31
@@ -3140,7 +3140,7 @@
           "character": {
             "hashed_id": "WGwnXPlY1aG0zYJqekZ2",
             "name": "SpxteR",
-            "total_level": 1075,
+            "total_level": 1078,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HP221ZTCDN3HBQVR766G9XTX.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/csQH8mJuAzgliVVx6Ynk3HpUNClNFT9hW8QvDTli.png"
           }
@@ -3400,7 +3400,7 @@
           "character": {
             "hashed_id": "Zdg5V3PQoy0WKYEyWq0z",
             "name": "ALWAYSDEAD",
-            "total_level": 1515,
+            "total_level": 1516,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG4GA1QKNW4AV1E8EAN1AF.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG90BR3FWZWW9VFQ29NH0X.jpg"
           }
@@ -3851,7 +3851,7 @@
           "character": {
             "hashed_id": "aJydnOmQW6DbvLbgRe5M",
             "name": "LeeLongQua",
-            "total_level": 2192,
+            "total_level": 2193,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072SMTQJM4XSXJFX6WM87XY.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JRG82NN4F4Z3KM2W73MRCAQQ.jpg"
           }
@@ -4848,10 +4848,24 @@
       "kills": 3883595,
       "experience": 20715459,
       "guilds_count": 8,
-      "active_assaults_count": 0,
+      "active_assaults_count": 1,
       "leaderboard_count": 8,
       "contribution_count": 50,
-      "active_assaults": [],
+      "active_assaults": [
+        {
+          "kills": 0,
+          "experience": 0,
+          "starts_at": "2026-12-13T09:18:00+00:00",
+          "ends_at": "2026-12-13T10:18:00+00:00",
+          "guild": {
+            "id": 922,
+            "name": "Australia",
+            "tag": "AUS",
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
+            "background_url": null
+          }
+        }
+      ],
       "guild_leaderboard": [
         {
           "id": 171927,
@@ -6085,7 +6099,7 @@
           "character": {
             "hashed_id": "aJydnOmQW6DbvLbgRe5M",
             "name": "LeeLongQua",
-            "total_level": 2192,
+            "total_level": 2193,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072SMTQJM4XSXJFX6WM87XY.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JRG82NN4F4Z3KM2W73MRCAQQ.jpg"
           }
@@ -7694,16 +7708,16 @@
       "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=400,format=auto/uploaded/skins/6XeJDSdtW0RI2bKGwSYULkBLwJUEEz-metaY2l0YWRlbC5wbmc=-.png",
       "status": "CONTESTED",
       "colour": null,
-      "kills": 1250380,
-      "experience": 8237932,
+      "kills": 1250468,
+      "experience": 8238683,
       "guilds_count": 3,
       "active_assaults_count": 1,
       "leaderboard_count": 3,
       "contribution_count": 50,
       "active_assaults": [
         {
-          "kills": 2,
-          "experience": 20,
+          "kills": 90,
+          "experience": 771,
           "starts_at": "2026-12-13T09:00:00+00:00",
           "ends_at": "2026-12-13T19:00:00+00:00",
           "guild": {
@@ -7733,8 +7747,8 @@
         {
           "id": 179570,
           "position": 2,
-          "kills": 391438,
-          "experience": 3015305,
+          "kills": 391526,
+          "experience": 3016056,
           "contributions": null,
           "guild": {
             "id": 4,
@@ -8023,8 +8037,8 @@
         {
           "id": 179809,
           "guild_conquest_progress_id": 179570,
-          "kills": 20764,
-          "experience": 198775,
+          "kills": 20788,
+          "experience": 199016,
           "guild": {
             "id": 4,
             "name": "You",
@@ -8163,8 +8177,8 @@
         {
           "id": 179989,
           "guild_conquest_progress_id": 179570,
-          "kills": 20319,
-          "experience": 159869,
+          "kills": 20320,
+          "experience": 159879,
           "guild": {
             "id": 4,
             "name": "You",
@@ -8503,8 +8517,8 @@
         {
           "id": 179801,
           "guild_conquest_progress_id": 179570,
-          "kills": 10188,
-          "experience": 94378,
+          "kills": 10189,
+          "experience": 94388,
           "guild": {
             "id": 4,
             "name": "You",
@@ -8723,8 +8737,8 @@
         {
           "id": 180437,
           "guild_conquest_progress_id": 179570,
-          "kills": 13173,
-          "experience": 63299,
+          "kills": 13226,
+          "experience": 63723,
           "guild": {
             "id": 4,
             "name": "You",
@@ -9354,7 +9368,7 @@
       "character": {
         "hashed_id": "aJydnOmQW6DbvLbgRe5M",
         "name": "LeeLongQua",
-        "total_level": 2192,
+        "total_level": 2193,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072SMTQJM4XSXJFX6WM87XY.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JRG82NN4F4Z3KM2W73MRCAQQ.jpg"
       },
@@ -9429,7 +9443,7 @@
       "character": {
         "hashed_id": "aJydnOmQW6DbvLbgRe5M",
         "name": "LeeLongQua",
-        "total_level": 2192,
+        "total_level": 2193,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072SMTQJM4XSXJFX6WM87XY.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JRG82NN4F4Z3KM2W73MRCAQQ.jpg"
       },
