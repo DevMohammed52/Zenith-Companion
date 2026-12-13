@@ -6,7 +6,7 @@ import { GoldIcon } from "@/components/GoldIcon";
 import { Skeleton } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { formatCompactNumber } from "@/lib/format";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { useActiveSeasonalEvent } from "@/components/seasonal";
 import { YuleCardSnowCap } from "@/components/seasonal/yule";
 import type { LatestReleaseHighlight, MarketMoverItem, ToolDirectoryItem } from "../types";
 import styles from "../page.module.css";
@@ -32,10 +32,11 @@ export function DashboardModuleGrid({
   recentTools,
   latestRelease,
 }: DashboardModuleGridProps) {
+  const isYuleActive = useActiveSeasonalEvent() === "yule";
   return (
     <section className={styles.intelGrid} aria-label="Market movers and tools">
       <article className={styles.bentoPanel}>
-        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="compact" />}
+        {isYuleActive && <YuleCardSnowCap variant="compact" />}
         <header className={styles.panelHeader}>
           <div className={styles.panelTitleGroup}>
             <Icon name="market" size="md" className={styles.panelIcon} aria-hidden="true" />
@@ -81,7 +82,7 @@ export function DashboardModuleGrid({
       </article>
 
       <article className={styles.bentoPanel}>
-        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="compact" />}
+        {isYuleActive && <YuleCardSnowCap variant="compact" />}
         <header className={styles.panelHeader}>
           <div className={styles.panelTitleGroup}>
             <Icon name="bis" size="md" className={styles.panelIcon} aria-hidden="true" />
@@ -141,7 +142,7 @@ export function DashboardModuleGrid({
       </article>
 
       <article className={styles.bentoPanel}>
-        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="compact" />}
+        {isYuleActive && <YuleCardSnowCap variant="compact" />}
         <header className={styles.panelHeader}>
           <div className={styles.panelTitleGroup}>
             <Icon name="history" size="md" className={styles.panelIcon} aria-hidden="true" />

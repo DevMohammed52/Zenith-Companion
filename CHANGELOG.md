@@ -3,6 +3,11 @@
 All notable changes to Zenith Companion will be documented in this file.
 Updates are organized chronologically by release date.
 
+## [2026-12-14]
+
+### Added
+- **[2026-12-14 00:50] Happy Yule**: Seven frost-bound seals are hidden across Zenith Companion this season. Keep your eyes open while exploring the tools to uncover every piece of the tale.
+
 ## [2026-12-09]
 
 ### Fixed

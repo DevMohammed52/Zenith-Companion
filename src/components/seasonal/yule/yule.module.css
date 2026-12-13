@@ -122,6 +122,11 @@
   filter: drop-shadow(0 2px 6px rgba(186, 230, 253, 0.2));
 }
 
+:global(html:not([data-season="yule"])) .yuleCardSnowWide,
+:global(html:not([data-season="yule"])) .yuleCardSnowCompact {
+  display: none;
+}
+
 /* Sidebar Atmospheric Header & Bottom Treeline */
 .yuleSidebarBrandCrystal {
   position: absolute;

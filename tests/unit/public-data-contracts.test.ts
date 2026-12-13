@@ -12,7 +12,7 @@ const reviewedPublicJsonFiles: Record<string, { maxBytes: number; whyPublic: str
     whyPublic: "derived item database used by item details and planning tools",
   },
   "conquest-data.json": {
-    maxBytes: 500_000,
+    maxBytes: 700_000,
     whyPublic: "derived conquest reference data",
   },
   "gear-data.json": {

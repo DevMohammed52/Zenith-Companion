@@ -6,7 +6,7 @@ import { GameImage } from "@/components/GameImage";
 import { Skeleton } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { WeatherMiniCanvas } from "./WeatherMiniCanvas";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { useActiveSeasonalEvent } from "@/components/seasonal";
 import { YuleCardSnowCap } from "@/components/seasonal/yule";
 import type { LiveBossPulse, LiveWeatherPulse } from "../types";
 import styles from "../page.module.css";
@@ -21,6 +21,7 @@ export function DashboardQuickLinks({
   worldWeatherPulse,
 }: DashboardQuickLinksProps) {
   const slides = worldWeatherPulse?.slides || [];
+  const isYuleActive = useActiveSeasonalEvent() === "yule";
   const [zoneIndex, setZoneIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -43,7 +44,7 @@ export function DashboardQuickLinks({
     <div className={styles.bentoSideStack}>
       {/* World Boss Card */}
       <Link href="/bosses" className={styles.bossSceneCard} aria-label="World boss">
-        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="compact" />}
+        {isYuleActive && <YuleCardSnowCap variant="compact" />}
         {liveBossPulse?.locationImageUrl && (
           <GameImage
             src={liveBossPulse.locationImageUrl}
@@ -107,7 +108,7 @@ export function DashboardQuickLinks({
         onFocus={() => setIsPaused(true)}
         onBlur={() => setIsPaused(false)}
       >
-        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="compact" />}
+        {isYuleActive && <YuleCardSnowCap variant="compact" />}
         {currentSlide?.zoneImageUrl && (
           <GameImage
             src={currentSlide.zoneImageUrl}

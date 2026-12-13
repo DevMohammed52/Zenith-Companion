@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { ACTIVE_SEASONAL_EVENT, getActiveSeasonalEvent, type SeasonalEventId } from "@/lib/seasonal-theme";
 import {
   createEmptyHuntProgress,
   getChroniclesForActiveHunt,
@@ -17,7 +17,7 @@ import {
   type SeasonalSpotPosture,
   type SeasonalSpotSlot,
 } from "@/lib/seasonal-hunt";
-import { playZenithSound } from "@/lib/audio";
+import { emitFeedback } from "@/lib/feedback";
 import { useProfiles } from "@/lib/profiles";
 import { SeasonalArchiveModal } from "./SeasonalArchiveModal";
 
@@ -48,6 +48,7 @@ function readOrCreateVisitorSeed(): string {
 }
 
 interface SeasonalHuntContextValue {
+  activeEvent: SeasonalEventId | null;
   enabled: boolean;
   mounted: boolean;
   progress: SeasonalHuntProgress;
@@ -71,7 +72,8 @@ const DEFAULT_POSTURE: SeasonalSpotPosture = {
 };
 
 const SeasonalHuntContext = createContext<SeasonalHuntContextValue>({
-  enabled: false,
+  activeEvent: ACTIVE_SEASONAL_EVENT,
+  enabled: Boolean(ACTIVE_SEASONAL_EVENT),
   mounted: false,
   progress: createEmptyHuntProgress("yule"),
   totalTargets: 7,
@@ -87,12 +89,12 @@ const SeasonalHuntContext = createContext<SeasonalHuntContextValue>({
 });
 
 export function SeasonalHuntProvider({ children }: { children: React.ReactNode }) {
-  const activeEvent = ACTIVE_SEASONAL_EVENT;
+  const [activeEvent, setActiveEvent] = useState<SeasonalEventId | null>(() => ACTIVE_SEASONAL_EVENT);
   const { activeProfile } = useProfiles();
   const [mounted, setMounted] = useState(false);
   const [visitorSeed, setVisitorSeed] = useState("guest-wanderer");
   const [progress, setProgress] = useState<SeasonalHuntProgress>(() =>
-    createEmptyHuntProgress(activeEvent ?? "yule"),
+    createEmptyHuntProgress(ACTIVE_SEASONAL_EVENT ?? "yule"),
   );
   const [communityStats, setCommunityStats] = useState<SeasonalCommunityStats | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -102,7 +104,14 @@ export function SeasonalHuntProvider({ children }: { children: React.ReactNode }
   const chronicles = useMemo(() => getChroniclesForActiveHunt(activeEvent), [activeEvent]);
 
   useEffect(() => {
-    if (!activeEvent) {
+    const resolvedEvent = getActiveSeasonalEvent();
+    setActiveEvent(resolvedEvent);
+    if (resolvedEvent) {
+      document.documentElement.dataset.season = resolvedEvent;
+    } else {
+      delete document.documentElement.dataset.season;
+    }
+    if (!resolvedEvent) {
       setMounted(true);
       return;
     }
@@ -111,14 +120,14 @@ export function SeasonalHuntProvider({ children }: { children: React.ReactNode }
     setVisitorSeed(seed);
 
     try {
-      const stored = window.localStorage.getItem(getSeasonalHuntStorageKey(activeEvent));
-      setProgress(parseStoredHuntProgress(stored, activeEvent));
+      const stored = window.localStorage.getItem(getSeasonalHuntStorageKey(resolvedEvent));
+      setProgress(parseStoredHuntProgress(stored, resolvedEvent));
     } catch {
-      setProgress(createEmptyHuntProgress(activeEvent));
+      setProgress(createEmptyHuntProgress(resolvedEvent));
     }
 
     setMounted(true);
-  }, [activeEvent]);
+  }, []);
 
   const fetchStats = async (eventId: string) => {
     try {
@@ -213,7 +222,7 @@ export function SeasonalHuntProvider({ children }: { children: React.ReactNode }
     const chapterIndex = Math.min(nextPages.length - 1, Math.max(0, chronicles.length - 1));
     setLatestChapter(chronicles[chapterIndex] ?? null);
     setModalOpen(true);
-    playZenithSound("success");
+    emitFeedback("complete");
 
     const charLabel =
       activeProfile?.name && activeProfile.name !== "Main Character"
@@ -241,6 +250,7 @@ export function SeasonalHuntProvider({ children }: { children: React.ReactNode }
   );
 
   const value: SeasonalHuntContextValue = {
+    activeEvent,
     enabled: Boolean(activeEvent),
     mounted,
     progress,
@@ -277,4 +287,8 @@ export function SeasonalHuntProvider({ children }: { children: React.ReactNode }
 
 export function useSeasonalHunt() {
   return useContext(SeasonalHuntContext);
+}
+
+export function useActiveSeasonalEvent(): SeasonalEventId | null {
+  return useContext(SeasonalHuntContext).activeEvent;
 }

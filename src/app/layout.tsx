@@ -5,7 +5,6 @@ import "@/styles/seasons/yule.css";
 import Sidebar from "@/components/Sidebar";
 import ShellHeader from "@/components/ShellHeader";
 import SiteFooter from "@/components/SiteFooter";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
 import { SeasonalGlobalBackdrop, SeasonalHuntProvider } from "@/components/seasonal";
 import shellStyles from "./Shell.module.css";
 import ZenithFeedbackController from "@/components/ZenithFeedbackController";
@@ -149,7 +148,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-season={ACTIVE_SEASONAL_EVENT ?? undefined} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head />
       <body>
         <Script

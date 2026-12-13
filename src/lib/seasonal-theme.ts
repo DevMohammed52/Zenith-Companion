@@ -1,13 +1,38 @@
 export type SeasonalEventId = "yule" | "springtide" | "lunar" | "shadow";
 
-/**
- * Master seasonal theme switch. Set to `null` after the event window ends to revert all routes
- * to the default Astral Slate appearance in a single line while preserving every seasonal module.
- */
-export const ACTIVE_SEASONAL_EVENT: SeasonalEventId | null = "yule";
+/** Exclusive UTC end timestamp after which Yule Fest 2026 automatically reverts to Astral Slate. */
+export const YULE_2026_END_MS = Date.UTC(2027, 0, 5, 0, 0, 0);
 
-export function isSeasonalEventActive(eventId: SeasonalEventId): boolean {
-  return ACTIVE_SEASONAL_EVENT === eventId;
+/**
+ * Resolves the active seasonal event at runtime so static CDN builds automatically
+ * revert once the event window ends without needing a redeploy.
+ */
+export function getActiveSeasonalEvent(
+  nowMs = Date.now(),
+  search = typeof window !== "undefined" ? window.location.search : "",
+): SeasonalEventId | null {
+  if (search) {
+    try {
+      const override = new URLSearchParams(search).get("season")?.trim().toLowerCase();
+      if (override === "off" || override === "none") return null;
+      if (override === "yule") return "yule";
+    } catch {}
+  }
+  return nowMs < YULE_2026_END_MS ? "yule" : null;
+}
+
+/**
+ * Build/module-level fallback flag; client views read `useActiveSeasonalEvent()` so
+ * cached pages automatically turn off on 2027-01-05 UTC.
+ */
+export const ACTIVE_SEASONAL_EVENT: SeasonalEventId | null = getActiveSeasonalEvent();
+
+export function isSeasonalEventActive(
+  eventId: SeasonalEventId,
+  nowMs = Date.now(),
+  search = typeof window !== "undefined" ? window.location.search : "",
+): boolean {
+  return getActiveSeasonalEvent(nowMs, search) === eventId;
 }
 
 export const SEASONAL_EVENT_LABELS: Record<SeasonalEventId, string> = {

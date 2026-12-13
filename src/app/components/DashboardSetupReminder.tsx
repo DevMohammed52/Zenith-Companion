@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { useActiveSeasonalEvent } from "@/components/seasonal";
 import { YuleCardSnowCap } from "@/components/seasonal/yule";
 import styles from "../page.module.css";
 
 export function DashboardSetupReminder() {
+  const isYuleActive = useActiveSeasonalEvent() === "yule";
   return (
     <section
       className={`dashboard-setup-state ${styles.setupBanner}`}
       aria-label="Profile setup reminder"
     >
-      {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="wide" />}
+      {isYuleActive && <YuleCardSnowCap variant="wide" />}
       <div>
         <span className={styles.setupEyebrow}>Profile setup</span>
         <h2 className={styles.setupHeading}>Set character stats that change route math.</h2>

@@ -1,4 +1,6 @@
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+"use client";
+
+import { useActiveSeasonalEvent } from "./SeasonalHuntContext";
 import { YulePageBackdrop } from "./yule";
 
 /**
@@ -6,7 +8,7 @@ import { YulePageBackdrop } from "./yule";
  * Returns null cleanly when no seasonal event is active.
  */
 export function SeasonalGlobalBackdrop() {
-  if (ACTIVE_SEASONAL_EVENT === "yule") {
+  if (useActiveSeasonalEvent() === "yule") {
     return <YulePageBackdrop />;
   }
   return null;

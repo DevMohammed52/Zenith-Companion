@@ -5,8 +5,7 @@ import Link from "next/link";
 import { GameImage } from "@/components/GameImage";
 import { Icon } from "@/components/ui/Icon";
 import { QUALITY_PALETTE } from "@/lib/quality";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
-import { SeasonalHeroCrest } from "@/components/seasonal";
+import { SeasonalHeroCrest, useActiveSeasonalEvent } from "@/components/seasonal";
 import { YuleHeroAtmosphere, YuleHeroFiligree } from "@/components/seasonal/yule";
 import { MEMBERSHIP_BADGE_URL, type ActivePetHighlight } from "../types";
 import styles from "../page.module.css";
@@ -48,7 +47,7 @@ export function DashboardHero({
   const showMembershipStyle = hasConfiguredProfile && hasMembership;
   const heroRef = useRef<HTMLElement | null>(null);
   const windBiasRef = useRef(0);
-  const isYuleActive = ACTIVE_SEASONAL_EVENT === "yule";
+  const isYuleActive = useActiveSeasonalEvent() === "yule";
   const hasCustomBackground = Boolean(hasConfiguredProfile && activeProfileBackgroundUrl);
   const backdropSrc = hasCustomBackground
     ? activeProfileBackgroundUrl

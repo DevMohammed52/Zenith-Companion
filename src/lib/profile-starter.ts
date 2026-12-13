@@ -2,6 +2,7 @@ export const PROFILE_STORAGE_KEY = "zenith_character_profiles_v1";
 export const NO_PROFILE_STORAGE_SCOPE = "no-profile";
 
 import type { CharacterProfile, MuseumIsolationSubject, ProfileSkillSnapshot } from "@/lib/profile-types";
+import { YULE_2026_END_MS } from "@/lib/seasonal-theme";
 
 export const STARTER_PROFILE_DEFAULTS = {
   name: "Main Character",
@@ -84,7 +85,10 @@ export function buildPrePaintInitScript(): string {
   return (
     `(function(){var d=document.documentElement;` +
     `d.dataset.theme="ember";d.dataset.desktopNavigation="sidebar";d.dataset.mobileNavigation="standard";d.dataset.profileSetup="needed";` +
-    `try{var rawPref=localStorage.getItem("zenith_preferences");var pref=rawPref?JSON.parse(rawPref):null;` +
+    `try{var sp=new URLSearchParams(window.location.search).get("season");var so=sp?sp.trim().toLowerCase():"";` +
+    `var sn=so==="off"||so==="none"?"":(so==="yule"||Date.now()<${YULE_2026_END_MS}?"yule":"");` +
+    `if(sn)d.dataset.season=sn;else delete d.dataset.season;` +
+    `var rawPref=localStorage.getItem("zenith_preferences");var pref=rawPref?JSON.parse(rawPref):null;` +
     `if(pref&&typeof pref.theme==="string")d.dataset.theme=pref.theme;` +
     `if(pref&&pref.desktopNavigationStyle==="dock")d.dataset.desktopNavigation="dock";` +
     `if(pref&&pref.mobileNavigationStyle==="command")d.dataset.mobileNavigation="command";` +

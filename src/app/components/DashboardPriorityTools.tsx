@@ -6,7 +6,7 @@ import { GoldIcon } from "@/components/GoldIcon";
 import { Skeleton, SkeletonContainer } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { formatCompactNumber } from "@/lib/format";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { useActiveSeasonalEvent } from "@/components/seasonal";
 import { YuleCardSnowCap } from "@/components/seasonal/yule";
 import type { RankedRouteDisplay } from "../types";
 import styles from "../page.module.css";
@@ -30,6 +30,7 @@ export function DashboardPriorityTools({
   housingStatusLabel,
   housingConduitNote,
 }: DashboardPriorityToolsProps) {
+  const isYuleActive = useActiveSeasonalEvent() === "yule";
   const getRouteHref = (route: RankedRouteDisplay) =>
     route.skill === "Alchemy"
       ? `/alchemy?search=${encodeURIComponent(route.name)}`
@@ -37,7 +38,7 @@ export function DashboardPriorityTools({
 
   return (
     <article className={styles.bentoPanel} aria-label="Top gold routes">
-      {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="wide" />}
+      {isYuleActive && <YuleCardSnowCap variant="wide" />}
       <header className={styles.panelHeader}>
         <div className={styles.panelTitleGroup}>
           <Icon name="skillProfit" size="md" className={styles.panelIcon} aria-hidden="true" />

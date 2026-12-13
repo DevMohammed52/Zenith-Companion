@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
 import { useSeasonalHunt } from "@/components/seasonal";
 import { YuleCrystalBadgeIcon, YuleFooterArt } from "@/components/seasonal/yule";
 import huntStyles from "@/components/seasonal/SeasonalHunt.module.css";
@@ -17,7 +16,14 @@ const DISCORD_HANDLE = "d3v_gh0st";
 export default function SiteFooter() {
   const { toast } = useToast();
   const [copiedDiscord, setCopiedDiscord] = useState(false);
-  const { enabled: huntEnabled, mounted: huntMounted, foundCount, totalTargets, openArchiveModal } = useSeasonalHunt();
+  const {
+    activeEvent,
+    enabled: huntEnabled,
+    mounted: huntMounted,
+    foundCount,
+    totalTargets,
+    openArchiveModal,
+  } = useSeasonalHunt();
 
   const handleCopyDiscord = async () => {
     try {
@@ -32,12 +38,12 @@ export default function SiteFooter() {
 
   return (
     <footer className={styles.footer} aria-label="Project information and external links">
-      {ACTIVE_SEASONAL_EVENT === "yule" && <YuleFooterArt />}
+      {activeEvent === "yule" && <YuleFooterArt />}
       <div className={styles.container}>
         <div className={styles.mainSection}>
           <div className={styles.brandBlock}>
             <div className={styles.brandHeader}>
-              {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCrystalBadgeIcon />}
+              {activeEvent === "yule" && <YuleCrystalBadgeIcon />}
               <span className={styles.brandName}>Zenith Companion</span>
               <span className={styles.privacyPill}>Local-first</span>
               {huntEnabled && huntMounted && foundCount > 0 && (

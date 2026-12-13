@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ZenithMark } from "@/components/brand/ZenithBrand";
 import { Icon } from "@/components/ui/Icon";
 import { clearTransientUiCache } from "@/lib/route-recovery";
-import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { useActiveSeasonalEvent } from "@/components/seasonal";
 import { YuleCardSnowCap } from "@/components/seasonal/yule";
 import styles from "./AppErrorFallback.module.css";
 
@@ -28,6 +28,7 @@ export default function AppErrorFallback({
   reset,
   fullScreen = false,
 }: AppErrorFallbackProps) {
+  const isYuleActive = useActiveSeasonalEvent() === "yule";
   const [copiedDigest, setCopiedDigest] = useState(false);
   const [showRecovery, setShowRecovery] = useState(false);
   const [clearingCache, setClearingCache] = useState(false);
@@ -65,7 +66,7 @@ export default function AppErrorFallback({
   return (
     <main className={`${styles.page} ${fullScreen ? styles.fullScreen : ""}`}>
       <section className={styles.panel} aria-labelledby="error-title">
-        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="wide" />}
+        {isYuleActive && <YuleCardSnowCap variant="wide" />}
         <div className={styles.topRow}>
           <div className={styles.identity}>
             <span className={styles.markWrap}>

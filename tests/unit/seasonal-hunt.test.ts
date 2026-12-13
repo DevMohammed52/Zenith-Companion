@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getActiveSeasonalEvent, YULE_2026_END_MS } from "@/lib/seasonal-theme";
 import {
   buildDiscordShareText,
   createEmptyHuntProgress,
@@ -82,5 +83,16 @@ describe("Seasonal Hunt & Anti-Spoiler Cohort Contracts", () => {
       claimedAt: null,
     });
     expect(offline).toBe("Solstice Seeker unsealed all 7 Yulewood Glades Relics on Zenith Companion.");
+  });
+
+  it("enables Yule through 2027-01-04 UTC and automatically reverts at 2027-01-05T00:00:00Z", () => {
+    expect(getActiveSeasonalEvent(Date.UTC(2026, 11, 14, 0, 0, 0), "")).toBe("yule");
+    expect(getActiveSeasonalEvent(YULE_2026_END_MS - 1, "")).toBe("yule");
+    expect(getActiveSeasonalEvent(YULE_2026_END_MS, "")).toBeNull();
+    expect(getActiveSeasonalEvent(Date.UTC(2027, 0, 10, 0, 0, 0), "")).toBeNull();
+
+    // Query overrides allow verifying both modes at any date
+    expect(getActiveSeasonalEvent(Date.UTC(2026, 11, 14, 0, 0, 0), "?season=off")).toBeNull();
+    expect(getActiveSeasonalEvent(YULE_2026_END_MS + 60_000, "?season=yule")).toBe("yule");
   });
 });
