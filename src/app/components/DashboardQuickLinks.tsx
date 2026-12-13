@@ -6,6 +6,8 @@ import { GameImage } from "@/components/GameImage";
 import { Skeleton } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
 import { WeatherMiniCanvas } from "./WeatherMiniCanvas";
+import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { YuleCardSnowCap } from "@/components/seasonal/yule";
 import type { LiveBossPulse, LiveWeatherPulse } from "../types";
 import styles from "../page.module.css";
 
@@ -31,7 +33,7 @@ export function DashboardQuickLinks({
       if (document.visibilityState === "visible") {
         setZoneIndex((prev) => (prev + 1) % slides.length);
       }
-    }, 4500);
+    }, 8000);
     return () => window.clearInterval(timer);
   }, [isPaused, slides.length]);
 
@@ -41,6 +43,7 @@ export function DashboardQuickLinks({
     <div className={styles.bentoSideStack}>
       {/* World Boss Card */}
       <Link href="/bosses" className={styles.bossSceneCard} aria-label="World boss">
+        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="compact" />}
         {liveBossPulse?.locationImageUrl && (
           <GameImage
             src={liveBossPulse.locationImageUrl}
@@ -104,6 +107,7 @@ export function DashboardQuickLinks({
         onFocus={() => setIsPaused(true)}
         onBlur={() => setIsPaused(false)}
       >
+        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="compact" />}
         {currentSlide?.zoneImageUrl && (
           <GameImage
             src={currentSlide.zoneImageUrl}

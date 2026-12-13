@@ -10,6 +10,8 @@ import {
   ROUTE_RECOVERY_ENTRIES,
   suggestRoutesForPath,
 } from "@/lib/route-recovery";
+import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { YuleCardSnowCap } from "@/components/seasonal/yule";
 import styles from "../not-found.module.css";
 
 const BROWSE_GROUPS = ["Planning Tools", "Databases", "World & Encounters", "General"] as const;
@@ -59,6 +61,7 @@ export default function NotFoundClient() {
   return (
     <main className={styles.page}>
       <section className={styles.heroPanel} aria-labelledby="not-found-title">
+        {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="wide" />}
         <div className={styles.heroTopRow}>
           <div className={styles.brandRow}>
             <span className={styles.markWrap}>

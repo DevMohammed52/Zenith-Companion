@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "./globals.css";
+import "@/styles/seasons/yule.css";
 import Sidebar from "@/components/Sidebar";
 import ShellHeader from "@/components/ShellHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { SeasonalGlobalBackdrop, SeasonalHuntProvider } from "@/components/seasonal";
 import shellStyles from "./Shell.module.css";
 import ZenithFeedbackController from "@/components/ZenithFeedbackController";
 import LocalBackupReminder from "@/components/LocalBackupReminder";
@@ -146,7 +149,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-season={ACTIVE_SEASONAL_EVENT ?? undefined} suppressHydrationWarning>
       <head />
       <body>
         <Script
@@ -161,31 +164,34 @@ export default function RootLayout({
         <DataProvider>
           <ProfileProvider>
             <ToastProvider>
-              <CraftingProvider>
-                <ItemModalProvider>
-                  <ItemModalHost />
-                  <SidebarProvider>
-                    <div className={`${shellStyles.layoutRoot} layout-root`}>
-                      <Sidebar />
-                      <MobileBottomDock />
-                      <ZenithFeedbackController />
-                      <LocalBackupReminder />
-                      <UsageTracker />
-                      <WebVitalsReporter />
-                      <PwaInstallPromptCapture />
-                      <OfflineSupport />
-                      <div className={`${shellStyles.mainContent} main-content`}>
-                        <ShellHeader />
-                        <div className={`${shellStyles.contentWrapper} content-wrapper`}>
-                          {children}
-                          <SiteFooter />
-                          <div id="zenith-live-region" className="sr-only" aria-live="polite" aria-atomic="true" />
+              <SeasonalHuntProvider>
+                <CraftingProvider>
+                  <ItemModalProvider>
+                    <ItemModalHost />
+                    <SidebarProvider>
+                      <div className={`${shellStyles.layoutRoot} layout-root`}>
+                        <SeasonalGlobalBackdrop />
+                        <Sidebar />
+                        <MobileBottomDock />
+                        <ZenithFeedbackController />
+                        <LocalBackupReminder />
+                        <UsageTracker />
+                        <WebVitalsReporter />
+                        <PwaInstallPromptCapture />
+                        <OfflineSupport />
+                        <div className={`${shellStyles.mainContent} main-content`}>
+                          <ShellHeader />
+                          <div className={`${shellStyles.contentWrapper} content-wrapper`}>
+                            {children}
+                            <SiteFooter />
+                            <div id="zenith-live-region" className="sr-only" aria-live="polite" aria-atomic="true" />
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </SidebarProvider>
-                </ItemModalProvider>
-              </CraftingProvider>
+                    </SidebarProvider>
+                  </ItemModalProvider>
+                </CraftingProvider>
+              </SeasonalHuntProvider>
             </ToastProvider>
           </ProfileProvider>
         </DataProvider>

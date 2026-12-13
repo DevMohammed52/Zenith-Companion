@@ -2,6 +2,7 @@
 
 import React from "react";
 import { BackToTop } from "@/components/ui/BackToTop";
+import { SeasonalGiftSpot } from "@/components/seasonal";
 import { useWeatherState } from "./hooks/useWeatherState";
 import { WeatherCanvas } from "./components/WeatherCanvas";
 import { WeatherHeader } from "./components/WeatherHeader";
@@ -31,6 +32,7 @@ export default function WeatherPage() {
           magicStormAlert={state.magicStormAlert}
           currentSeason={state.currentSeason}
         />
+        <SeasonalGiftSpot page="/weather" slot="header" />
 
         <div className={styles.mainGrid}>
           <section className={styles.activeInfoPanel}>
@@ -41,6 +43,7 @@ export default function WeatherPage() {
               currentLocations={state.currentWeatherLocations}
               upcomingMatches={state.upcomingWeatherWindows}
             />
+            <SeasonalGiftSpot page="/weather" slot="middle" />
 
             <div className={styles.liveGrid}>
               <ForecastContext
@@ -70,6 +73,7 @@ export default function WeatherPage() {
         </div>
       </div>
 
+      <SeasonalGiftSpot page="/weather" slot="footer" />
       <BackToTop label="Scroll back to top of weather guide" />
     </main>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BackToTop } from "@/components/ui/BackToTop";
+import { SeasonalGiftSpot } from "@/components/seasonal";
 import { useMuseumState } from "./hooks/useMuseumState";
 import { MuseumHero } from "./components/MuseumHero";
 import { MuseumControls } from "./components/MuseumControls";
@@ -35,6 +36,8 @@ export default function MuseumPage() {
         summaries={state.summaries}
         onOpenSnapshotInfo={() => setSnapshotInfoOpen(true)}
       />
+
+      <SeasonalGiftSpot page="/museum" slot="header" />
 
       {!state.loaded ? (
         <MuseumLoading />
@@ -93,6 +96,9 @@ export default function MuseumPage() {
         </>
       )}
 
+      <SeasonalGiftSpot page="/museum" slot="middle" />
+
+      <SeasonalGiftSpot page="/museum" slot="footer" />
       <BackToTop />
     </main>
   );

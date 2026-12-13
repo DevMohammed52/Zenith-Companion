@@ -10,6 +10,8 @@ import { usePreferences } from "@/lib/preferences";
 import { useSidebar } from "@/context/SidebarContext";
 import { Icon } from "@/components/ui/Icon";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { YuleSidebarBottomVista, YuleSidebarBrandFrost } from "@/components/seasonal/yule";
 import styles from "./Sidebar.module.css";
 
 const DEFAULT_EXPANDED_GROUPS: Record<string, boolean> = {
@@ -218,6 +220,7 @@ export default function Sidebar() {
       >
         {/* Pinned Brand Header (56px) */}
         <div className={styles.brand}>
+          {ACTIVE_SEASONAL_EVENT === "yule" && !isRail && <YuleSidebarBrandFrost />}
           {!isRail ? (
             <>
               <Link href="/" className={styles.brandLink} onClick={closeMobileMenu}>
@@ -318,6 +321,8 @@ export default function Sidebar() {
             );
           })}
         </nav>
+
+        {ACTIVE_SEASONAL_EVENT === "yule" && !isRail && <YuleSidebarBottomVista />}
       </aside>
     </>
   );

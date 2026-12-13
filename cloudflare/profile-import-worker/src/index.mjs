@@ -123,6 +123,7 @@ const USER_AGENT = "Zenith-Companion/1.0 profile-import";
 
 function errorMessageForPath(pathname) {
   if (pathname.startsWith("/usage/")) return "Telemetry service is temporarily unavailable.";
+  if (pathname.startsWith("/event/")) return "Seasonal event tracker is temporarily unavailable.";
   if (pathname === "/error/report") return "Error reporting is temporarily unavailable.";
   if (pathname.startsWith("/admin/")) return "Admin telemetry is temporarily unavailable.";
   if (pathname.startsWith("/internal/")) return "Internal worker endpoint is temporarily unavailable.";
@@ -177,6 +178,16 @@ export async function handleRequest(request, env, ctx = {}) {
 
     if (url.pathname === "/usage/vitals" && request.method === "POST") {
       return await handleUsageVitals(request, env, cors);
+    }
+
+    const seasonalMatch = url.pathname.match(/^\/event\/([a-z0-9_-]{2,24})\/(stats|claim)$/);
+    if (seasonalMatch) {
+      if (seasonalMatch[2] === "stats" && request.method === "GET") {
+        return await handleSeasonalStats(seasonalMatch[1], request, env, cors);
+      }
+      if (seasonalMatch[2] === "claim" && request.method === "POST") {
+        return await handleSeasonalClaim(seasonalMatch[1], request, env, cors);
+      }
     }
 
     if (url.pathname === "/error/report" && request.method === "POST") {
@@ -693,6 +704,167 @@ async function handleUsagePing(request, env, cors) {
   await Promise.all([insertEvent, upsertVisitor]);
 
   return json({ ok: true }, 202, cors);
+}
+
+async function handleSeasonalStats(eventId, request, env, cors) {
+  if (!(await hasBearerSecret(request, env.USAGE_PING_SECRET))) {
+    return json({ error: { code: "unauthorized", message: "Unauthorized." } }, 401, cors);
+  }
+  if (!isAllowedOrigin(request, env)) {
+    return json({ error: { code: "origin_not_allowed", message: "Seasonal stats are not available from this origin." } }, 403, cors);
+  }
+  assertUsageBindings(env);
+
+  const rateLimit = await checkUsagePingRateLimit(request, env, true);
+  if (!rateLimit.ok) {
+    return json(
+      { error: { code: "rate_limited", message: "Rate limit reached." } },
+      429,
+      { ...cors, "retry-after": String(rateLimit.retryAfterSeconds) },
+    );
+  }
+
+  const row = await env.DB.prepare(
+    `SELECT total_unwraps, total_finishers FROM seasonal_event_stats WHERE event_id = ? LIMIT 1`,
+  ).bind(eventId).first().catch(() => null);
+
+  return json(
+    {
+      ok: true,
+      eventId,
+      totalUnwraps: Number(row?.total_unwraps ?? 0),
+      totalFinishers: Number(row?.total_finishers ?? 0),
+    },
+    200,
+    {
+      ...cors,
+      "cache-control": "public, max-age=30, s-maxage=60, stale-while-revalidate=60",
+    },
+  );
+}
+
+async function handleSeasonalClaim(eventId, request, env, cors) {
+  if (!(await hasBearerSecret(request, env.USAGE_PING_SECRET))) {
+    return json({ error: { code: "unauthorized", message: "Unauthorized." } }, 401, cors);
+  }
+  if (!isAllowedOrigin(request, env)) {
+    return json({ error: { code: "origin_not_allowed", message: "Seasonal claims are not available from this origin." } }, 403, cors);
+  }
+  assertUsageBindings(env);
+
+  const rateLimit = await checkUsagePingRateLimit(request, env, true);
+  if (!rateLimit.ok) {
+    return json(
+      { error: { code: "rate_limited", message: "Rate limit reached." } },
+      429,
+      { ...cors, "retry-after": String(rateLimit.retryAfterSeconds) },
+    );
+  }
+
+  const parsedBody = await readJsonBody(request);
+  if (!parsedBody.ok) {
+    return json({ error: { code: "bad_request", message: "Invalid seasonal payload." } }, 400, cors);
+  }
+
+  const payload = parsedBody.value;
+  const visitorId = cleanString(payload.visitorId, 128);
+  const action = payload.action === "finish" ? "finish" : "unwrap";
+  const characterLabel = cleanString(payload.characterLabel, 40) || null;
+  if (!visitorId) {
+    return json({ error: { code: "bad_request", message: "Missing visitor identity." } }, 400, cors);
+  }
+
+  const now = new Date().toISOString();
+  const visitorFingerprint = await fingerprint(visitorId, env.IMPORT_SIGNING_SECRET);
+
+  if (action === "unwrap") {
+    await env.DB.prepare(`
+      INSERT INTO seasonal_event_stats (event_id, total_unwraps, total_finishers, updated_at)
+      VALUES (?, 1, 0, ?)
+      ON CONFLICT(event_id) DO UPDATE SET
+        total_unwraps = seasonal_event_stats.total_unwraps + 1,
+        updated_at = excluded.updated_at
+    `).bind(eventId, now).run();
+
+    const statsRow = await env.DB.prepare(
+      `SELECT total_unwraps, total_finishers FROM seasonal_event_stats WHERE event_id = ? LIMIT 1`,
+    ).bind(eventId).first().catch(() => null);
+
+    return json(
+      {
+        ok: true,
+        eventId,
+        collectorNumber: null,
+        totalUnwraps: Number(statsRow?.total_unwraps ?? 1),
+        totalFinishers: Number(statsRow?.total_finishers ?? 0),
+      },
+      200,
+      cors,
+    );
+  }
+
+  // Idempotent sequential collector_number assignment per visitor fingerprint
+  let existing = await env.DB.prepare(
+    `SELECT collector_number FROM seasonal_event_claims WHERE event_id = ? AND visitor_fingerprint = ? LIMIT 1`,
+  ).bind(eventId, visitorFingerprint).first().catch(() => null);
+
+  let collectorNumber = existing?.collector_number ? Number(existing.collector_number) : null;
+
+  if (!collectorNumber) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await env.DB.prepare(`
+          INSERT INTO seasonal_event_claims (
+            event_id, visitor_fingerprint, collector_number, character_label, created_at
+          )
+          SELECT ?, ?, COALESCE(MAX(collector_number), 0) + 1, ?, ?
+          FROM seasonal_event_claims
+          WHERE event_id = ?
+        `).bind(eventId, visitorFingerprint, characterLabel, now, eventId).run();
+        break;
+      } catch {
+        // Retry if concurrent finisher raced for MAX(collector_number) + 1 or unique visitor
+        existing = await env.DB.prepare(
+          `SELECT collector_number FROM seasonal_event_claims WHERE event_id = ? AND visitor_fingerprint = ? LIMIT 1`,
+        ).bind(eventId, visitorFingerprint).first().catch(() => null);
+        if (existing?.collector_number) {
+          collectorNumber = Number(existing.collector_number);
+          break;
+        }
+      }
+    }
+
+    if (!collectorNumber) {
+      const inserted = await env.DB.prepare(
+        `SELECT collector_number FROM seasonal_event_claims WHERE event_id = ? AND visitor_fingerprint = ? LIMIT 1`,
+      ).bind(eventId, visitorFingerprint).first().catch(() => null);
+      collectorNumber = inserted?.collector_number ? Number(inserted.collector_number) : null;
+    }
+
+    await env.DB.prepare(`
+      INSERT INTO seasonal_event_stats (event_id, total_unwraps, total_finishers, updated_at)
+      VALUES (?, 1, COALESCE((SELECT COUNT(*) FROM seasonal_event_claims WHERE event_id = ?), 1), ?)
+      ON CONFLICT(event_id) DO UPDATE SET
+        total_finishers = COALESCE((SELECT COUNT(*) FROM seasonal_event_claims WHERE event_id = ?), seasonal_event_stats.total_finishers),
+        updated_at = excluded.updated_at
+    `).bind(eventId, eventId, now, eventId).run().catch(() => null);
+  }
+
+  const statsRow = await env.DB.prepare(
+    `SELECT total_unwraps, total_finishers FROM seasonal_event_stats WHERE event_id = ? LIMIT 1`,
+  ).bind(eventId).first().catch(() => null);
+
+  return json(
+    {
+      ok: true,
+      eventId,
+      collectorNumber,
+      totalUnwraps: Number(statsRow?.total_unwraps ?? 0),
+      totalFinishers: Number(statsRow?.total_finishers ?? 0),
+    },
+    200,
+    cors,
+  );
 }
 
 async function handleUsageVitals(request, env, cors) {

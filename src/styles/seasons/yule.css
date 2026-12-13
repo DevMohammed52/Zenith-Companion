@@ -1,0 +1,23 @@
+/* ==========================================================================
+   Yule Fest 2026 Global Palette Tokens & Cross-Route Elevation
+   Scoped strictly to html[data-season="yule"] so disabling ACTIVE_SEASONAL_EVENT
+   reverts 100% of surfaces cleanly to Astral Slate.
+   ========================================================================== */
+
+html[data-season="yule"] {
+  --bg-base: #070f1c;
+  --bg-panel: #0c1729;
+  --bg-card: #102035;
+  --bg-card-hover: #162b46;
+  --bg-input: #091322;
+  --border-subtle: rgba(186, 230, 253, 0.16);
+  --border-strong: rgba(186, 230, 253, 0.28);
+  --control-active-bg: #1b2f4b;
+  --control-active-border: rgba(186, 230, 253, 0.34);
+}
+
+html[data-season="yule"] main,
+html[data-season="yule"] .container {
+  position: relative;
+  z-index: 1;
+}

@@ -13,6 +13,7 @@ import { LoreMysteryBoardView } from "./components/LoreMysteryBoardView";
 import { LoreTheoriesView } from "./components/LoreTheoriesView";
 import { LoreEntryModal } from "./components/LoreEntryModal";
 import { BackToTop } from "@/components/ui/BackToTop";
+import { SeasonalGiftSpot } from "@/components/seasonal";
 import styles from "./Lore.module.css";
 
 export * from "./types";
@@ -30,6 +31,7 @@ function LoreContent() {
         relationsCount={state.relations.length}
         theoriesCount={state.theories.length}
       />
+      <SeasonalGiftSpot page="/lore" slot="header" />
 
       <LoreToolbar
         search={state.search}
@@ -48,6 +50,7 @@ function LoreContent() {
         hasActiveControls={state.hasActiveControls}
         resetLoreControls={state.resetLoreControls}
       />
+      <SeasonalGiftSpot page="/lore" slot="middle" />
 
       <div className={styles.viewViewport}>
         {state.activeView === "atlas" && (
@@ -132,6 +135,7 @@ function LoreContent() {
         />
       )}
 
+      <SeasonalGiftSpot page="/lore" slot="footer" />
       <BackToTop label="Scroll back to top of lore archive" />
     </main>
   );

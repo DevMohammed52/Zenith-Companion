@@ -1,4 +1,6 @@
 import { Skeleton, SkeletonContainer } from "@/components/ui/Skeleton";
+import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { YuleCardSnowCap } from "@/components/seasonal/yule";
 import styles from "./loading.module.css";
 
 export default function Loading() {
@@ -11,6 +13,7 @@ export default function Loading() {
       >
         {/* Top Hero / Header Placeholder */}
         <section className={styles.heroCard} aria-hidden="true">
+          {ACTIVE_SEASONAL_EVENT === "yule" && <YuleCardSnowCap variant="wide" />}
           <div className={styles.heroIdentity}>
             <Skeleton width={116} height={116} />
             <div className={styles.heroLines}>

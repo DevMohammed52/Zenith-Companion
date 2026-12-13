@@ -112,3 +112,15 @@
     display: none;
   }
 }
+
+:global(html[data-season="yule"]) .search :global(.global-search-trigger) {
+  border-color: rgba(186, 230, 253, 0.22);
+  box-shadow: inset 0 1px 0 rgba(248, 250, 252, 0.14);
+}
+
+@media (max-width: 1180px) {
+  :global(html[data-season="yule"]) .header {
+    background: rgba(9, 18, 32, 0.86);
+    border-bottom-color: rgba(186, 230, 253, 0.22);
+  }
+}

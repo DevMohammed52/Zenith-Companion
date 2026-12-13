@@ -622,3 +622,32 @@
   }
 }
 
+:global(html[data-season="yule"]) .sidebar {
+  background: linear-gradient(180deg, rgba(10, 22, 38, 0.98) 0%, rgba(7, 15, 28, 0.99) 100%);
+  border-right-color: rgba(186, 230, 253, 0.22);
+  contain: layout style paint;
+}
+
+:global(html[data-season="yule"]) .brand {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(16, 48, 56, 0.65) 0%, rgba(11, 22, 40, 0.96) 72%);
+  border-bottom-color: rgba(186, 230, 253, 0.28);
+}
+
+:global(html[data-season="yule"]) .brandIconShell {
+  background: rgba(186, 230, 253, 0.08);
+  border-color: rgba(186, 230, 253, 0.24);
+}
+
+:global(html[data-season="yule"]) .linkActive {
+  background-color: rgba(24, 44, 70, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.2),
+    inset 0 0 0 1px rgba(186, 230, 253, 0.14);
+}
+
+:global(html[data-season="yule"]) .linkActive::before {
+  background: linear-gradient(180deg, #e0f2fe 0%, #fde68a 100%);
+}
+

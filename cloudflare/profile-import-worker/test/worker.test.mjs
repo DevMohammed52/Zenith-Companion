@@ -91,6 +91,8 @@ class MemoryD1 {
     this.webVitalEvents = new Map();
     this.minuteBudgets = new Map();
     this.importEvents = new Map();
+    this.seasonalStats = new Map();
+    this.seasonalClaims = new Map();
   }
   prepare(sql) {
     return new Statement(this, sql);
@@ -410,6 +412,41 @@ class MemoryD1 {
       this.cooldowns.delete(`${scope}:${keyFingerprint}`);
       return { success: true, changes: 1, meta: { changes: 1 } };
     }
+    if (sql.includes("INSERT INTO seasonal_event_stats")) {
+      if (sql.includes("VALUES (?, 1, 0, ?)")) {
+        const [eventId, updatedAt] = args;
+        const current = this.seasonalStats.get(eventId) || { event_id: eventId, total_unwraps: 0, total_finishers: 0, updated_at: updatedAt };
+        current.total_unwraps += 1;
+        current.updated_at = updatedAt;
+        this.seasonalStats.set(eventId, current);
+      } else {
+        const [eventId, , updatedAt] = args;
+        const finisherCount = Array.from(this.seasonalClaims.values()).filter((c) => c.event_id === eventId).length;
+        const current = this.seasonalStats.get(eventId) || { event_id: eventId, total_unwraps: 1, total_finishers: 0, updated_at: updatedAt };
+        current.total_finishers = finisherCount;
+        current.updated_at = updatedAt;
+        this.seasonalStats.set(eventId, current);
+      }
+      return { success: true, changes: 1, meta: { changes: 1 } };
+    }
+    if (sql.includes("INSERT INTO seasonal_event_claims")) {
+      const [eventId, visitorFingerprint, characterLabel, createdAt] = args;
+      const key = `${eventId}:${visitorFingerprint}`;
+      if (this.seasonalClaims.has(key)) {
+        throw new Error("UNIQUE constraint failed: seasonal_event_claims");
+      }
+      const maxNum = Array.from(this.seasonalClaims.values())
+        .filter((c) => c.event_id === eventId)
+        .reduce((max, c) => Math.max(max, Number(c.collector_number || 0)), 0);
+      this.seasonalClaims.set(key, {
+        event_id: eventId,
+        visitor_fingerprint: visitorFingerprint,
+        collector_number: maxNum + 1,
+        character_label: characterLabel,
+        created_at: createdAt,
+      });
+      return { success: true, changes: 1, meta: { changes: 1 } };
+    }
     return { success: true, changes: 1, meta: { changes: 1 } };
   }
   async first(sql, args) {
@@ -656,6 +693,13 @@ class MemoryD1 {
     }
     if (sql.includes("FROM import_jobs") && sql.includes("WHERE id = ?")) {
       return this.jobs.get(args[0]) || null;
+    }
+    if (sql.includes("FROM seasonal_event_stats")) {
+      return this.seasonalStats.get(args[0]) || null;
+    }
+    if (sql.includes("FROM seasonal_event_claims")) {
+      const [eventId, visitorFingerprint] = args;
+      return this.seasonalClaims.get(`${eventId}:${visitorFingerprint}`) || null;
     }
     return null;
   }
@@ -4028,6 +4072,78 @@ async function json(response) {
     importedAt: "2026-12-06T12:00:00.000Z",
   });
   assert.equal(cappedDraft.boosts?.barteringLevel, 100, "Worker draft must clamp barteringLevel at 100");
+}
+
+{
+  // 7. Seasonal Event Stats & Claims (/event/:eventId/stats & /event/:eventId/claim)
+  const e = env();
+
+  // Unauthorized stats & claim must return 401
+  const unauthStats = await handleRequest(new Request("https://worker.test/event/yule/stats"), e);
+  assert.equal(unauthStats.status, 401);
+  const unauthClaim = await handleRequest(new Request("https://worker.test/event/yule/claim", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "https://zenith.example" },
+    body: JSON.stringify({ visitorId: "vis-1", action: "unwrap" }),
+  }), e);
+  assert.equal(unauthClaim.status, 401);
+
+  // Initial stats return 0/0
+  const emptyStatsRes = await handleRequest(new Request("https://worker.test/event/yule/stats", {
+    headers: { authorization: "Bearer usage-secret", origin: "https://zenith.example" },
+  }), e);
+  assert.equal(emptyStatsRes.status, 200);
+  const emptyStats = await json(emptyStatsRes);
+  assert.equal(emptyStats.ok, true);
+  assert.equal(emptyStats.totalUnwraps, 0);
+  assert.equal(emptyStats.totalFinishers, 0);
+
+  // Unwrap increments totalUnwraps cleanly without issuing a collector number
+  const unwrap1 = await handleRequest(new Request("https://worker.test/event/yule/claim", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer usage-secret", origin: "https://zenith.example" },
+    body: JSON.stringify({ visitorId: "vis-alice", action: "unwrap" }),
+  }), e);
+  assert.equal(unwrap1.status, 200);
+  const unwrap1Body = await json(unwrap1);
+  assert.equal(unwrap1Body.collectorNumber, null);
+  assert.equal(unwrap1Body.totalUnwraps, 1);
+  assert.equal(unwrap1Body.totalFinishers, 0);
+
+  // Finish assigns sequential #1 for vis-alice, idempotent on retry, #2 for vis-bob
+  const finishAlice1 = await handleRequest(new Request("https://worker.test/event/yule/claim", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer usage-secret", origin: "https://zenith.example" },
+    body: JSON.stringify({ visitorId: "vis-alice", action: "finish", characterLabel: "Saqr" }),
+  }), e);
+  const finishAliceBody1 = await json(finishAlice1);
+  assert.equal(finishAliceBody1.collectorNumber, 1);
+  assert.equal(finishAliceBody1.totalFinishers, 1);
+
+  const finishAlice2 = await handleRequest(new Request("https://worker.test/event/yule/claim", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer usage-secret", origin: "https://zenith.example" },
+    body: JSON.stringify({ visitorId: "vis-alice", action: "finish", characterLabel: "Saqr" }),
+  }), e);
+  const finishAliceBody2 = await json(finishAlice2);
+  assert.equal(finishAliceBody2.collectorNumber, 1, "Repeated claim must return the existing collector number");
+  assert.equal(finishAliceBody2.totalFinishers, 1);
+
+  const finishBob = await handleRequest(new Request("https://worker.test/event/yule/claim", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer usage-secret", origin: "https://zenith.example" },
+    body: JSON.stringify({ visitorId: "vis-bob", action: "finish" }),
+  }), e);
+  const finishBobBody = await json(finishBob);
+  assert.equal(finishBobBody.collectorNumber, 2);
+  assert.equal(finishBobBody.totalFinishers, 2);
+
+  // Stats reflects cumulative tallies
+  const finalStats = await json(await handleRequest(new Request("https://worker.test/event/yule/stats", {
+    headers: { authorization: "Bearer usage-secret", origin: "https://zenith.example" },
+  }), e));
+  assert.equal(finalStats.totalUnwraps, 1);
+  assert.equal(finalStats.totalFinishers, 2);
 }
 
 await import("./adversarial-state-machine.test.mjs");

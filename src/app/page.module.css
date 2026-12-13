@@ -9,51 +9,80 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Zone 1: Scenic Character Showcase Banner (No boxed sprite!) */
+/* Zone 1: Scenic Character Showcase Banner */
 .spotlight {
   position: relative;
   overflow: hidden;
   border-radius: 16px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-panel);
-  padding: 1.05rem 1.45rem;
+  border: 1px solid rgba(186, 230, 253, 0.34);
+  background: linear-gradient(155deg, #091527 0%, #0d1d33 58%, #081220 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 38px rgba(186, 230, 253, 0.14),
+    0 24px 48px -20px rgba(2, 6, 18, 0.84);
+  padding: 1.3rem 1.45rem 1.05rem;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) auto;
   align-items: center;
   gap: 1.25rem;
-  min-height: 10.75rem;
+  min-height: 11.5rem;
   contain: layout;
 }
 
 .spotlightBg {
   position: absolute;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0.56;
+  pointer-events: none;
+  z-index: 0;
+  filter: saturate(1.06) contrast(1.06);
+  transform: translate3d(var(--yule-px, 0px), var(--yule-py, 0px), 0) scale(1.03);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.spotlightBgWinterized {
+  opacity: 0.62;
+  filter: saturate(0.74) hue-rotate(10deg) contrast(1.08) brightness(0.78);
+}
+
+.spotlightBgYule {
+  opacity: 0.86;
+  filter: saturate(1.08) contrast(1.05) brightness(0.95);
+}
+
+.yuleHeroCanvas {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  opacity: 0.56;
   pointer-events: none;
-  filter: saturate(1.06) contrast(1.06);
-  transform: scale(1.03);
+  z-index: 1;
 }
 
 .spotlightScrim {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background:
-    radial-gradient(circle at 8% 55%, rgba(16, 21, 34, 0.14) 0%, transparent 45%),
+    radial-gradient(ellipse 46% 78% at 14% 55%, rgba(6, 14, 28, 0.64) 0%, transparent 66%),
+    radial-gradient(ellipse 40% 60% at 50% 96%, rgba(186, 230, 253, 0.11) 0%, transparent 72%),
     linear-gradient(
       95deg,
-      rgba(10, 13, 20, 0.84) 0%,
-      rgba(16, 21, 34, 0.48) 50%,
-      rgba(10, 13, 20, 0.86) 100%
+      rgba(6, 12, 24, 0.88) 0%,
+      rgba(9, 20, 36, 0.44) 48%,
+      rgba(6, 12, 24, 0.88) 100%
     );
+  box-shadow: inset 0 0 42px rgba(186, 230, 253, 0.12);
   pointer-events: none;
 }
 
 .spotlightIdentity {
   position: relative;
-  z-index: 1;
+  z-index: 4;
   display: flex;
   align-items: center;
   gap: 1.15rem;
@@ -94,10 +123,10 @@
   bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 102px;
+  width: 112px;
   height: 18px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(203, 213, 225, 0.28) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(165, 243, 252, 0.34) 0%, rgba(125, 211, 252, 0.10) 52%, transparent 74%);
   pointer-events: none;
 }
 
@@ -107,7 +136,7 @@
   width: 138px;
   height: 146px;
   object-fit: contain;
-  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.82));
+  filter: drop-shadow(0 12px 22px rgba(4, 9, 22, 0.88)) drop-shadow(0 0 12px rgba(125, 211, 252, 0.14));
 }
 
 /* Proportionally scaled companion pet overlapping behind or hugging beside hero */
@@ -145,10 +174,10 @@
   bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 78%;
+  width: 82%;
   height: 14px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(203, 213, 225, 0.24) 0%, transparent 74%);
+  background: radial-gradient(ellipse at center, rgba(165, 243, 252, 0.30) 0%, rgba(125, 211, 252, 0.08) 54%, transparent 76%);
   pointer-events: none;
 }
 
@@ -229,8 +258,8 @@
   font-weight: 750;
   padding: 0.16rem 0.48rem;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--border-subtle);
+  background: rgba(186, 230, 253, 0.10);
+  border: 1px solid rgba(147, 197, 253, 0.24);
   color: var(--text-primary);
   backdrop-filter: blur(6px);
 }
@@ -240,7 +269,8 @@
   font-weight: 650;
   padding: 0.16rem 0.52rem;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(186, 230, 253, 0.06);
+  border: 1px solid rgba(147, 197, 253, 0.14);
   color: var(--text-secondary);
 }
 
@@ -285,7 +315,7 @@
 
 .spotlightMetrics {
   position: relative;
-  z-index: 1;
+  z-index: 4;
   display: flex;
   align-items: stretch;
   gap: 0.55rem;
@@ -300,9 +330,10 @@
   min-height: 4.35rem;
   padding: 0.65rem 0.85rem;
   border-radius: 10px;
-  background: rgba(13, 18, 29, 0.68);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  backdrop-filter: blur(8px);
+  background: rgba(8, 14, 28, 0.74);
+  border: 1px solid rgba(147, 197, 253, 0.20);
+  box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.14);
+  backdrop-filter: blur(10px);
   color: inherit;
   text-decoration: none;
   transition: border-color 150ms ease, background 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -310,8 +341,8 @@
 
 .spotlightTile:hover,
 .spotlightTile:focus-visible {
-  background: rgba(28, 36, 56, 0.82);
-  border-color: var(--border-focus);
+  background: rgba(16, 28, 52, 0.86);
+  border-color: rgba(125, 211, 252, 0.54);
   transform: translateY(-2px);
   outline: none;
 }
@@ -332,11 +363,15 @@
 
 /* Profile Setup Reminder (zero-CLS via html[data-profile-setup="ready"] .dashboard-setup-state) */
 .setupBanner {
-  background: var(--bg-card);
-  border: 1px solid color-mix(in srgb, var(--text-accent), transparent 72%);
-  border-left: 3px solid var(--text-accent);
+  position: relative;
+  background: linear-gradient(168deg, rgba(16, 31, 49, 0.88) 0%, rgba(10, 18, 32, 0.94) 100%);
+  border: 1px solid rgba(186, 230, 253, 0.26);
+  border-left: 3px solid #bae6fd;
+  box-shadow:
+    inset 0 1px 0 rgba(248, 250, 252, 0.36),
+    inset 0 12px 24px -14px rgba(186, 230, 253, 0.14);
   border-radius: 12px;
-  padding: 1rem 1.2rem;
+  padding: 1.25rem 1.2rem 1rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -422,15 +457,35 @@
 }
 
 .bentoPanel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  position: relative;
+  background: linear-gradient(168deg, rgba(15, 29, 46, 0.88) 0%, rgba(9, 17, 30, 0.94) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(186, 230, 253, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 250, 252, 0.36),
+    inset 0 14px 28px -16px rgba(186, 230, 253, 0.14),
+    0 18px 36px -22px rgba(2, 6, 18, 0.74);
   border-radius: 14px;
-  padding: 1.1rem 1.15rem;
+  padding: 1.28rem 1.15rem 1.1rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
   min-width: 0;
   contain: layout;
+}
+
+.bentoPanel::before,
+.bossSceneCard::before,
+.weatherCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(186, 230, 253, 0.34) 35%, rgba(110, 231, 183, 0.20) 68%, transparent);
+  pointer-events: none;
+  z-index: 4;
 }
 
 .bentoSideStack {
@@ -515,14 +570,14 @@
 }
 
 .routeLedgerRowTop {
-  background: rgba(255, 255, 255, 0.032);
-  border-color: var(--border-subtle);
+  background: linear-gradient(90deg, rgba(247, 189, 30, 0.065) 0%, rgba(125, 211, 252, 0.035) 100%);
+  border-color: rgba(247, 189, 30, 0.22);
 }
 
 .routeLedgerRow:hover,
 .routeLedgerRow:focus-visible {
-  background: rgba(255, 255, 255, 0.058);
-  border-color: var(--border-focus);
+  background: rgba(125, 211, 252, 0.075);
+  border-color: rgba(125, 211, 252, 0.44);
   transform: translateX(2px);
   outline: none;
 }
@@ -536,12 +591,13 @@
   font-size: 0.74rem;
   font-weight: 800;
   color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(147, 197, 253, 0.07);
 }
 
 .rankPillTop {
   color: #f7bd1e;
-  background: rgba(247, 189, 30, 0.14);
+  background: rgba(247, 189, 30, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(247, 189, 30, 0.26);
 }
 
 .borderlessSprite {
@@ -598,7 +654,7 @@
 .plannerFooterStrip {
   margin-top: auto;
   padding-top: 0.8rem;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid rgba(147, 197, 253, 0.12);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.65rem;
@@ -610,15 +666,17 @@
   gap: 0.18rem;
   padding: 0.6rem 0.75rem;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(147, 197, 253, 0.035);
+  border: 1px solid rgba(147, 197, 253, 0.08);
   color: inherit;
   text-decoration: none;
-  transition: background 140ms ease;
+  transition: background 140ms ease, border-color 140ms ease;
 }
 
 .plannerFooterTile:hover,
 .plannerFooterTile:focus-visible {
-  background: rgba(255, 255, 255, 0.055);
+  background: rgba(125, 211, 252, 0.085);
+  border-color: rgba(125, 211, 252, 0.34);
   outline: none;
 }
 
@@ -652,9 +710,13 @@
   position: relative;
   overflow: hidden;
   border-radius: 14px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-card);
-  padding: 1.05rem 1.15rem;
+  border: 1px solid rgba(186, 230, 253, 0.26);
+  background: linear-gradient(168deg, rgba(15, 29, 46, 0.92) 0%, rgba(9, 17, 30, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 250, 252, 0.36),
+    inset 0 12px 24px -14px rgba(186, 230, 253, 0.14),
+    0 18px 36px -22px rgba(2, 6, 18, 0.76);
+  padding: 1.25rem 1.15rem 1.05rem;
   min-height: 176px;
   display: flex;
   flex-direction: column;
@@ -668,7 +730,7 @@
 
 .bossSceneCard:hover,
 .bossSceneCard:focus-visible {
-  border-color: var(--border-focus);
+  border-color: rgba(186, 230, 253, 0.56);
   transform: translateY(-2px);
   outline: none;
 }
@@ -679,7 +741,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.68;
+  opacity: 0.62;
+  filter: saturate(0.80) hue-rotate(8deg) contrast(1.06);
   pointer-events: none;
   transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
 }
@@ -802,10 +865,14 @@
 .weatherCard {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, #121a2b 0%, #151b2b 100%);
-  border: 1px solid var(--border-subtle);
+  background: linear-gradient(158deg, rgba(15, 29, 46, 0.92) 0%, rgba(9, 17, 30, 0.96) 100%);
+  border: 1px solid rgba(186, 230, 253, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(248, 250, 252, 0.36),
+    inset 0 12px 24px -14px rgba(186, 230, 253, 0.14),
+    0 18px 36px -22px rgba(2, 6, 18, 0.74);
   border-radius: 14px;
-  padding: 1.05rem 1.15rem;
+  padding: 1.25rem 1.15rem 1.05rem;
   display: flex;
   flex-direction: column;
   gap: 0.72rem;
@@ -1098,8 +1165,8 @@
   min-height: 2.2rem;
   padding: 0.32rem 0.68rem;
   border-radius: 8px;
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(147, 197, 253, 0.16);
+  background: rgba(147, 197, 253, 0.045);
   color: var(--text-primary);
   font-size: 0.8rem;
   font-weight: 600;
@@ -1109,8 +1176,8 @@
 
 .recentPill:hover,
 .recentPill:focus-visible {
-  background: rgba(255, 255, 255, 0.065);
-  border-color: var(--border-focus);
+  background: rgba(125, 211, 252, 0.10);
+  border-color: rgba(125, 211, 252, 0.45);
   outline: none;
 }
 
@@ -1120,15 +1187,17 @@
   gap: 0.25rem;
   padding: 0.65rem 0.75rem;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(147, 197, 253, 0.04);
+  border: 1px solid rgba(147, 197, 253, 0.09);
   text-decoration: none;
   color: inherit;
-  transition: background 140ms ease;
+  transition: background 140ms ease, border-color 140ms ease;
 }
 
 .releaseBox:hover,
 .releaseBox:focus-visible {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(125, 211, 252, 0.08);
+  border-color: rgba(125, 211, 252, 0.32);
   outline: none;
 }
 
@@ -1215,11 +1284,11 @@
   .bentoPanel,
   .weatherCard,
   .bossSceneCard {
-    padding: 0.9rem;
+    padding: 1.1rem 0.9rem 0.9rem;
   }
 
   .spotlight {
-    padding: 1rem 0.85rem;
+    padding: 1.18rem 0.85rem 1rem;
     gap: 0.85rem;
   }
 
@@ -1383,8 +1452,10 @@
 @media (prefers-reduced-motion: reduce) {
   .bossBorderlessSprite {
     animation: none;
+    transform: none;
   }
 
+  .spotlightBg,
   .spotlightTile,
   .companionStage,
   .setupActionLink,

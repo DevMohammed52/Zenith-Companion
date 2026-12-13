@@ -1,10 +1,13 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties, type PointerEvent } from "react";
 import Link from "next/link";
 import { GameImage } from "@/components/GameImage";
 import { Icon } from "@/components/ui/Icon";
 import { QUALITY_PALETTE } from "@/lib/quality";
+import { ACTIVE_SEASONAL_EVENT } from "@/lib/seasonal-theme";
+import { SeasonalHeroCrest } from "@/components/seasonal";
+import { YuleHeroAtmosphere, YuleHeroFiligree } from "@/components/seasonal/yule";
 import { MEMBERSHIP_BADGE_URL, type ActivePetHighlight } from "../types";
 import styles from "../page.module.css";
 
@@ -43,20 +46,70 @@ export function DashboardHero({
 }: DashboardHeroProps) {
   const petPalette = activePet ? QUALITY_PALETTE[activePet.quality] : null;
   const showMembershipStyle = hasConfiguredProfile && hasMembership;
+  const heroRef = useRef<HTMLElement | null>(null);
+  const windBiasRef = useRef(0);
+  const isYuleActive = ACTIVE_SEASONAL_EVENT === "yule";
+  const hasCustomBackground = Boolean(hasConfiguredProfile && activeProfileBackgroundUrl);
+  const backdropSrc = hasCustomBackground
+    ? activeProfileBackgroundUrl
+    : isYuleActive
+      ? "/yule/yulewood-glade-backdrop.webp"
+      : "";
+
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (!isYuleActive || event.pointerType === "touch") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+    const hero = heroRef.current;
+    if (!hero) return;
+    const rect = hero.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    windBiasRef.current = Math.max(-0.5, Math.min(0.5, nx));
+    hero.style.setProperty("--yule-px", `${(nx * -10).toFixed(2)}px`);
+    hero.style.setProperty("--yule-py", `${(ny * -5).toFixed(2)}px`);
+  };
+
+  const handlePointerLeave = () => {
+    windBiasRef.current = 0;
+    const hero = heroRef.current;
+    if (!hero) return;
+    hero.style.setProperty("--yule-px", "0px");
+    hero.style.setProperty("--yule-py", "0px");
+  };
 
   return (
-    <header className={styles.spotlight}>
-      {hasConfiguredProfile && activeProfileBackgroundUrl && (
+    <header
+      ref={heroRef}
+      className={styles.spotlight}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      {backdropSrc && (
         <GameImage
-          src={activeProfileBackgroundUrl}
+          src={backdropSrc}
           alt=""
-          width={1200}
-          height={240}
+          width={1440}
+          height={480}
           loading="eager"
-          className={styles.spotlightBg}
+          className={
+            hasCustomBackground
+              ? isYuleActive
+                ? `${styles.spotlightBg} ${styles.spotlightBgWinterized}`
+                : styles.spotlightBg
+              : `${styles.spotlightBg} ${styles.spotlightBgYule}`
+          }
+        />
+      )}
+      {isYuleActive && (
+        <YuleHeroAtmosphere
+          hasCustomBg={hasCustomBackground}
+          windBiasRef={windBiasRef}
+          className={styles.yuleHeroCanvas}
         />
       )}
       <div className={styles.spotlightScrim} aria-hidden="true" />
+      {isYuleActive && <YuleHeroFiligree />}
 
       <div className={styles.spotlightIdentity}>
         <div
@@ -147,6 +200,7 @@ export function DashboardHero({
             <span className={styles.classPill}>
               {hasConfiguredProfile ? activeProfileClass : "Guest Preview"}
             </span>
+            <SeasonalHeroCrest />
           </div>
 
           <div className={styles.identityStatsRow}>

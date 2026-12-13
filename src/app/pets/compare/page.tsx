@@ -3,6 +3,7 @@
 import { Banner } from "@/components/ui/Banner";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton, SkeletonContainer } from "@/components/ui/Skeleton";
+import { SeasonalGiftSpot } from "@/components/seasonal";
 import { usePetCompareState } from "./hooks/usePetCompareState";
 import { CompareHero } from "./components/CompareHero";
 import { SharedSetupPanel } from "./components/SharedSetupPanel";
@@ -43,6 +44,7 @@ export default function PetComparisonPage() {
         petsWithBattleCount={state.battleCoverage.petsWithBattle || 0}
         onClearComparison={state.clearAllSelected}
       />
+      <SeasonalGiftSpot page="/pets/compare" slot="header" />
 
       {state.loadError && (
         <Banner
@@ -103,6 +105,7 @@ export default function PetComparisonPage() {
             comparisonSummary={state.comparisonSummary}
             rowsCount={state.rows.length}
           />
+          <SeasonalGiftSpot page="/pets/compare" slot="middle" />
 
           {state.rows.length === 0 ? (
             <EmptyState
@@ -118,6 +121,7 @@ export default function PetComparisonPage() {
           )}
         </>
       )}
+      <SeasonalGiftSpot page="/pets/compare" slot="footer" />
     </main>
   );
 }

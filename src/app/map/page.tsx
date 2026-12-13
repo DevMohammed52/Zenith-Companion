@@ -3,6 +3,7 @@
 import React, { Suspense } from "react";
 import { EnemyModal } from "@/components/EnemyModal";
 import { BackToTop, Card, Skeleton, SkeletonContainer } from "@/components/ui";
+import { SeasonalGiftSpot } from "@/components/seasonal";
 import { useMapState } from "./hooks/useMapState";
 import { MapHeader } from "./components/MapHeader";
 import { MapStage } from "./components/MapStage";
@@ -68,6 +69,8 @@ function MapPageContent() {
           scrollToSection={state.scrollToSection}
         />
 
+        <SeasonalGiftSpot page="/map" slot="header" />
+
         <section className={styles.atlasGrid} aria-label="Solaris Isle world map and selected region">
           <MapStage
             mapStageRef={state.mapStageRef}
@@ -92,6 +95,8 @@ function MapPageContent() {
             />
           )}
         </section>
+
+        <SeasonalGiftSpot page="/map" slot="middle" />
 
         {state.selectedLocation && (
           <IntelGrid
@@ -123,6 +128,7 @@ function MapPageContent() {
         }}
       />
 
+      <SeasonalGiftSpot page="/map" slot="footer" />
       <BackToTop label="Back to top" />
     </main>
   );

@@ -212,3 +212,20 @@
     animation: none;
   }
 }
+
+:global(html[data-season="yule"]) .dock {
+  background-color: rgba(9, 18, 32, 0.9);
+  border-top-color: rgba(186, 230, 253, 0.26);
+  box-shadow:
+    0 -4px 24px rgba(0, 0, 0, 0.5),
+    0 -1px 0 rgba(224, 242, 254, 0.14);
+}
+
+:global(html[data-season="yule"]) .active .iconWrapper {
+  background-color: rgba(27, 47, 75, 0.9);
+  border-color: rgba(186, 230, 253, 0.34);
+}
+
+:global(html[data-season="yule"]) .active::after {
+  background: linear-gradient(90deg, #bae6fd, #fde68a);
+}

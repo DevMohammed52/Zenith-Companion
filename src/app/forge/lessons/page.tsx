@@ -1,6 +1,7 @@
 "use client";
 
 import { BackToTop } from "@/components/ui";
+import { SeasonalGiftSpot } from "@/components/seasonal";
 import { useForgeLessons } from "../hooks/useForgeLessons";
 import { ForgeHeader } from "../components/ForgeHeader";
 import { ForgeTabs } from "../components/ForgeTabs";
@@ -13,12 +14,15 @@ export default function ForgeLessonsPage() {
   return (
     <main className={`container ${styles.page}`} aria-labelledby="forge-page-title">
       <ForgeHeader lessons={lessons} activeTab="lessons" />
+      <SeasonalGiftSpot page="/forge/lessons" slot="header" />
       <ForgeTabs activeTab="lessons" />
+      <SeasonalGiftSpot page="/forge/lessons" slot="middle" />
 
       <div className={styles.tabViewport} style={{ minHeight: "480px", contain: "layout" }}>
         <ForgeLessonsTab lessons={lessons} />
       </div>
 
+      <SeasonalGiftSpot page="/forge/lessons" slot="footer" />
       <BackToTop />
     </main>
   );

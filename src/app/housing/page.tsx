@@ -3,6 +3,7 @@
 import { BackToTop } from "@/components/ui/BackToTop";
 import { Icon } from "@/components/ui/Icon";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { SeasonalGiftSpot } from "@/components/seasonal";
 import { useHousingState } from "./hooks/useHousingState";
 import { HousingHeader } from "./components/HousingHeader";
 import { HousingOverviewTab } from "./components/HousingOverviewTab";
@@ -19,6 +20,7 @@ export default function HousingPage() {
   return (
     <main className={`container housing-page ${styles.housingPage}`} aria-labelledby="housing-page-title">
       <HousingHeader state={state} />
+      <SeasonalGiftSpot page="/housing" slot="header" />
 
       {!loaded ? (
         <div className="housing-tab-viewport" style={{ minHeight: "520px", contain: "layout" }}>
@@ -47,6 +49,8 @@ export default function HousingPage() {
         </div>
       )}
 
+      <SeasonalGiftSpot page="/housing" slot="middle" />
+      <SeasonalGiftSpot page="/housing" slot="footer" />
       <BackToTop />
     </main>
   );
