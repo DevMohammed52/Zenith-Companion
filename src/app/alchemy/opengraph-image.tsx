@@ -7,16 +7,7 @@ export const contentType = "image/png";
 export default function Image() {
   return createRouteOgImage({
     accent: "#4ade80",
-    eyebrow: "Profit Engine",
-    panelTag: "ALCHEMY",
     title: "Alchemy Profit",
-    description:
-      "Calculate potion and essence crystal profit/hr, market tax, vendor bartering returns, and Alchemy + Speed EXP yields.",
-    stats: ["51 recipes", "What-If Loadout", "Queue shopping"],
-    highlights: [
-      { label: "Recipe Coverage", value: "51 Brews", note: "Potions & Crystals" },
-      { label: "Profit Paths", value: "Market | Vendor", note: "Break-even checks" },
-      { label: "Buff Simulation", value: "Alchemist & Rig", note: "Conquest + Ascension" },
-    ],
+    description: "See which potions and essence crystals pay the most gold per hour.",
   });
 }
