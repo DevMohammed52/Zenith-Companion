@@ -1,6 +1,8 @@
 "use client";
 
-import { Card, Icon } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { Card, Icon, Switch } from "@/components/ui";
+import { readAnalyticsOptOut, writeAnalyticsOptOut } from "@/lib/telemetry-client";
 import { formatAge, type UseSettingsStateReturn } from "../types";
 import OfflineStoragePanel from "./OfflineStoragePanel";
 import styles from "../Settings.module.css";
@@ -14,6 +16,17 @@ export default function DataCachePanel({
   >;
 }) {
   const { marketItemCount, marketMeta, itemCount, entityCount } = state;
+  const [analyticsOptOut, setAnalyticsOptOut] = useState(false);
+
+  useEffect(() => {
+    setAnalyticsOptOut(readAnalyticsOptOut());
+  }, []);
+
+  const handleTelemetryToggle = (enabled: boolean) => {
+    const nextDisabled = !enabled;
+    setAnalyticsOptOut(nextDisabled);
+    writeAnalyticsOptOut(nextDisabled);
+  };
 
   return (
     <Card
@@ -61,6 +74,15 @@ export default function DataCachePanel({
       </div>
 
       <OfflineStoragePanel />
+
+      <div className={styles.telemetryControlBox}>
+        <Switch
+          label="Share anonymous usage and speed metrics"
+          description="Sends anonymous page counts, device/browser category, timezone, and page speed timings to fix slow tools. Character profiles, saved prices, and API hashes stay in your browser."
+          checked={!analyticsOptOut}
+          onChange={(event) => handleTelemetryToggle(event.target.checked)}
+        />
+      </div>
 
       <div className={styles.privacyFooterNote}>
         <Icon name="locked" size={14} className={styles.privacyFooterIcon} />

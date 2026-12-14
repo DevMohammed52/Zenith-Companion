@@ -3,9 +3,8 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
+import { detectTelemetryDeviceType, shouldSkipClientTelemetry } from "@/lib/telemetry-client";
 
-const DISABLE_ANALYTICS_KEY = "zenith_disable_analytics";
-const DEV_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const VITAL_METRICS = new Set(["CLS", "FCP", "INP", "LCP", "TTFB"]);
 
 type WebVitalMetric = {
@@ -25,21 +24,11 @@ type WebVitalPayload = {
 };
 
 function deviceType() {
-  const coarse = typeof window.matchMedia === "function" ? window.matchMedia("(pointer: coarse)").matches : false;
-  const width = window.innerWidth;
-  if (coarse && width < 768) return "mobile";
-  if (coarse && width < 1180) return "tablet";
-  return "desktop";
+  return detectTelemetryDeviceType();
 }
 
-function shouldSkipVitals() {
-  if (DEV_HOSTS.has(window.location.hostname)) return true;
-  if (navigator.webdriver) return true;
-  try {
-    return window.localStorage.getItem(DISABLE_ANALYTICS_KEY) === "true";
-  } catch {
-    return false;
-  }
+function shouldSkipVitals(path?: string) {
+  return shouldSkipClientTelemetry(path);
 }
 
 function normalizeRating(value: string | undefined) {
@@ -59,7 +48,7 @@ function roundedVitalValue(value: number) {
 
 function flushBatch(items: WebVitalPayload[]) {
   if (items.length === 0) return;
-  if (shouldSkipVitals()) return;
+  if (shouldSkipVitals(items[0]?.path)) return;
 
   void fetch("/api/usage/vitals", {
     method: "POST",
@@ -91,7 +80,7 @@ export default function WebVitalsReporter() {
   }, [pathname]);
 
   useReportWebVitals((metric) => {
-    if (shouldSkipVitals()) return;
+    if (shouldSkipVitals(pathRef.current)) return;
     if (!VITAL_METRICS.has(metric.name)) return;
     const value = roundedVitalValue(metric.value);
     if (value === null) return;

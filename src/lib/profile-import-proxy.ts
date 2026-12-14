@@ -66,11 +66,15 @@ export function extractForwardedClientIp(request: Request): string {
 }
 
 export function extractClientCountry(request: Request): string {
-  return (
+  const raw = (
     request.headers.get("x-vercel-ip-country")
     || request.headers.get("cf-ipcountry")
     || ""
-  ).trim();
+  ).trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(raw) || raw === "XX" || raw === "T1") {
+    return "";
+  }
+  return raw;
 }
 
 export function getOrCreateRequestId(request?: Request): string {
@@ -128,7 +132,7 @@ export function buildProxyForwardHeaders(
     ...(clientIp ? { "x-forwarded-for": clientIp } : {}),
     ...(cfConnectingIp ? { "cf-connecting-ip": cfConnectingIp } : {}),
     ...(userAgent ? { "user-agent": userAgent } : {}),
-    ...(country ? { "cf-ipcountry": country } : {}),
+    ...(country ? { "x-zenith-client-country": country } : {}),
     ...(authSecret ? { authorization: `Bearer ${authSecret}` } : {}),
     ...(options.requestId ? { "x-request-id": options.requestId } : {}),
     ...options.extraHeaders,

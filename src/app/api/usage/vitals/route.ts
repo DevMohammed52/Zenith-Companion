@@ -6,6 +6,7 @@ import {
   NO_STORE_HEADERS,
   readLimitedJsonBody,
 } from "@/lib/profile-import-proxy";
+import { isLikelyBotUserAgent, isTrackableTelemetryPath } from "@/lib/telemetry-client";
 
 export const dynamic = "force-dynamic";
 
@@ -140,7 +141,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = JSON.stringify(isArray ? normalizedItems : normalizedItems[0]);
+  const trackableItems = isLikelyBotUserAgent(request.headers.get("user-agent") || "")
+    ? []
+    : normalizedItems.filter((item) => isTrackableTelemetryPath(item.path));
+  if (trackableItems.length === 0) {
+    return NextResponse.json({ ok: true, ignored: true }, { status: 202, headers: NO_STORE_HEADERS });
+  }
+
+  const body = JSON.stringify(isArray ? trackableItems : trackableItems[0]);
   const requestId = getOrCreateRequestId(request);
 
   const result = await fetchProfileImportJson(

@@ -3,12 +3,17 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { getRootPlayerDigest, PROFILE_STORAGE_KEY } from "@/lib/profiles";
+import {
+  detectTelemetryDeviceType,
+  DISABLE_ANALYTICS_KEY,
+  getClientTimezone,
+  isInvalidTelemetryTimezone,
+  shouldSkipClientTelemetry,
+} from "@/lib/telemetry-client";
 
 const VISITOR_KEY = "zenith_usage_visitor_id";
 const COOKIE_VISITOR_NAME = "__zvid";
 const SESSION_STORAGE_KEY = "zenith_active_session";
-const DISABLE_ANALYTICS_KEY = "zenith_disable_analytics";
-const DEV_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes rolling session
 const HEARTBEAT_INTERVAL_MS = 90_000; // 90 seconds
@@ -166,22 +171,20 @@ function getStoredPlayerDigest(): string | undefined {
 }
 
 function deviceType(): string {
-  const coarse = typeof window.matchMedia === "function" ? window.matchMedia("(pointer: coarse)").matches : false;
-  const width = window.innerWidth;
-  if (coarse && width < 768) return "mobile";
-  if (coarse && width < 1180) return "tablet";
-  return "desktop";
+  return detectTelemetryDeviceType();
 }
 
-function shouldSkipAnalytics(): boolean {
-  if (DEV_HOSTS.has(window.location.hostname)) return true;
-  if (navigator.webdriver) return true;
+function shouldSkipAnalytics(path?: string): boolean {
+  if (shouldSkipClientTelemetry(path)) return true;
   return safeGetLocalStorage(DISABLE_ANALYTICS_KEY) === "true";
 }
 
 function sendUsagePing(path: string, eventType: "pageview" | "heartbeat"): void {
-  if (shouldSkipAnalytics()) return;
+  if (shouldSkipAnalytics(path)) return;
   if (document.visibilityState === "hidden" && eventType !== "pageview") return;
+
+  const timezone = getClientTimezone();
+  if (isInvalidTelemetryTimezone(timezone)) return;
 
   const characterDigest = getStoredPlayerDigest();
 
@@ -192,7 +195,7 @@ function sendUsagePing(path: string, eventType: "pageview" | "heartbeat"): void 
     path,
     referrer: document.referrer,
     deviceType: deviceType(),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+    timezone,
     ...(characterDigest ? { characterDigest } : {}),
   };
 

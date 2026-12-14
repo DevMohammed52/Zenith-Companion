@@ -139,6 +139,13 @@ export function TrafficAudienceTab({
             icon: "guilds",
           },
           {
+            label: `Engaged Players (${selectedLabel})`,
+            value: formatNumber(usageFrame.engagedUsers),
+            sublabel: `All-time 2+ actions: ${formatNumber(health.usage.engagedUsersAllTime)}`,
+            tone: usageFrame.engagedUsers > 0 ? "good" : "neutral",
+            icon: "profile",
+          },
+          {
             label: "Active Now",
             value: formatNumber(health.usage.activeUsers15m),
             sublabel: `1h active: ${formatNumber(health.usage.activeUsers1h)}`,

@@ -87,6 +87,7 @@ class MemoryD1 {
     this.cooldowns = new Map();
     this.usageEvents = new Map();
     this.usageVisitors = new Map();
+    this.usageVisitorAliases = new Map();
     this.appErrorEvents = new Map();
     this.webVitalEvents = new Map();
     this.minuteBudgets = new Map();
@@ -143,28 +144,60 @@ class MemoryD1 {
         created_at: createdAt,
       });
     }
+    if (sql.includes("INSERT INTO usage_visitor_aliases")) {
+      const [rawFp, canonicalFp, linkedAt] = args;
+      this.usageVisitorAliases.set(rawFp, {
+        raw_visitor_fingerprint: rawFp,
+        canonical_visitor_fingerprint: canonicalFp,
+        linked_at: linkedAt,
+      });
+    }
+    if (sql.includes("UPDATE usage_events") && sql.includes("SET visitor_fingerprint = ?")) {
+      const [nextFp, oldFp] = args;
+      for (const row of this.usageEvents.values()) {
+        if (row.visitor_fingerprint === oldFp) {
+          row.visitor_fingerprint = nextFp;
+        }
+      }
+    }
+    if (sql.includes("DELETE FROM usage_visitors WHERE visitor_fingerprint = ?")) {
+      const [fp] = args;
+      this.usageVisitors.delete(fp);
+    }
     if (sql.includes("INSERT INTO usage_visitors")) {
-      const [visitorFingerprint, firstSeenAt, lastSeenAt, totalPageviews, deviceType, country] = args;
+      const isMerge = args.length === 7;
+      const visitorFingerprint = args[0];
+      const firstSeenAt = args[1];
+      const lastSeenAt = args[2];
+      const deltaEvents = isMerge ? Number(args[3] || 0) : 1;
+      const deltaPageviews = isMerge ? Number(args[4] || 0) : Number(args[3] || 0);
+      const deviceType = isMerge ? args[5] : args[4];
+      const country = isMerge ? args[6] : args[5];
       const existing = this.usageVisitors.get(visitorFingerprint);
       if (!existing) {
         this.usageVisitors.set(visitorFingerprint, {
           visitor_fingerprint: visitorFingerprint,
           first_seen_at: firstSeenAt,
           last_seen_at: lastSeenAt,
-          total_events: 1,
-          total_pageviews: Number(totalPageviews || 0),
+          total_events: deltaEvents,
+          total_pageviews: deltaPageviews,
           device_type: deviceType,
           country,
         });
       } else {
-        const lastSeenMs = new Date(existing.last_seen_at).getTime();
-        const incomingMs = new Date(lastSeenAt).getTime();
-        if (incomingMs - lastSeenMs >= 15 * 60 * 1000) {
-          existing.last_seen_at = lastSeenAt;
-          existing.total_events += 1;
-          existing.total_pageviews += Number(totalPageviews || 0);
-          if (deviceType && deviceType !== "unknown") existing.device_type = deviceType;
-          if (country) existing.country = country;
+        if (firstSeenAt && firstSeenAt < existing.first_seen_at) existing.first_seen_at = firstSeenAt;
+        if (lastSeenAt && lastSeenAt > existing.last_seen_at) existing.last_seen_at = lastSeenAt;
+        existing.total_events += deltaEvents;
+        existing.total_pageviews += deltaPageviews;
+        if (deviceType && deviceType !== "unknown") {
+          if (!isMerge || !existing.device_type || existing.device_type === "unknown") {
+            existing.device_type = deviceType;
+          }
+        }
+        if (country) {
+          if (!isMerge || !existing.country) {
+            existing.country = country;
+          }
         }
       }
     }
@@ -531,12 +564,22 @@ class MemoryD1 {
         unique_characters_all_time: distinctCount(jobs, "target_hash_fingerprint"),
       };
     }
+    if (sql.includes("FROM usage_visitor_aliases")) {
+      const [rawFp] = args;
+      return this.usageVisitorAliases.get(rawFp) || null;
+    }
+    if (sql.includes("FROM usage_visitors") && sql.includes("WHERE visitor_fingerprint = ?")) {
+      const [fp] = args;
+      return this.usageVisitors.get(fp) || null;
+    }
     if (sql.includes("FROM usage_visitors")) {
-      const visitors = Array.from(this.usageVisitors.values());
-      if (sql.includes("WHERE last_seen_at >=")) {
+      let visitors = Array.from(this.usageVisitors.values());
+      if (sql.includes("last_seen_at >=")) {
         const [since] = args;
-        const count = visitors.filter((v) => v.last_seen_at >= since).length;
-        return { count };
+        visitors = visitors.filter((v) => v.last_seen_at >= since);
+      }
+      if (sql.includes("total_pageviews >= 2")) {
+        visitors = visitors.filter((v) => v.total_pageviews >= 2 || v.total_events >= 2);
       }
       return { count: visitors.length };
     }
@@ -1820,7 +1863,7 @@ async function json(response) {
       visitorId: "cache-test-visitor-1",
       sessionId: "cache-test-session-1",
       eventType: "pageview",
-      path: "/admin",
+      path: "/items",
     }),
   }), e);
 
@@ -1854,7 +1897,7 @@ async function json(response) {
       visitorId: "cache-test-visitor-2",
       sessionId: "cache-test-session-2",
       eventType: "pageview",
-      path: "/admin",
+      path: "/items",
     }),
   }), e);
 
@@ -3018,26 +3061,29 @@ async function json(response) {
   assert.equal(e.DB.minuteBudgets.size, 0); // ZERO writes to minute_budgets
 }
 
-// Test Phase 2: Usage visitors registry and 15-minute touch gate
+// Test Phase 2: Usage visitors continuous increments, country header precedence, bot filtering, and identity alias merge
 {
   const e = env();
   resetTelemetryRateLimits();
 
-  // 1. Initial usage ping creates a record in usageVisitors
+  // 1. Initial usage ping creates a record in usageVisitors using x-zenith-client-country over cf-ipcountry
   const ping1 = await handleRequest(new Request("https://worker.test/usage/ping", {
     method: "POST",
     headers: {
       "content-type": "application/json",
       authorization: "Bearer usage-secret",
       origin: "https://zenith.example",
-      "cf-ipcountry": "DE",
+      "user-agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36",
+      "x-zenith-client-country": "DE",
+      "cf-ipcountry": "US",
     },
     body: JSON.stringify({
       visitorId: "touchgate-visitor-1",
       sessionId: "session-1",
       eventType: "pageview",
-      path: "/tools/alchemy",
+      path: "/alchemy",
       deviceType: "desktop",
+      timezone: "Europe/Berlin",
     }),
   }), e);
   assert.equal(ping1.status, 202);
@@ -3050,7 +3096,7 @@ async function json(response) {
   assert.equal(visitorRecord.device_type, "desktop");
   assert.equal(visitorRecord.country, "DE");
 
-  // 2. Second ping within 15 minutes: gated by 15-minute touch gate
+  // 2. Rapid second ping within 15 minutes STILL updates last_seen_at and totals cleanly
   visitorRecord.last_seen_at = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   const initialLastSeen = visitorRecord.last_seen_at;
 
@@ -3060,69 +3106,128 @@ async function json(response) {
       "content-type": "application/json",
       authorization: "Bearer usage-secret",
       origin: "https://zenith.example",
+      "user-agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36",
     },
     body: JSON.stringify({
       visitorId: "touchgate-visitor-1",
       sessionId: "session-1",
       eventType: "heartbeat",
-      path: "/tools/alchemy",
+      path: "/alchemy",
+      timezone: "Europe/Berlin",
     }),
   }), e);
   assert.equal(ping2.status, 202);
   assert.equal(e.DB.usageEvents.size, 2);
-  // Touch gate prevented update
-  assert.equal(visitorRecord.total_events, 1);
-  assert.equal(visitorRecord.last_seen_at, initialLastSeen);
+  assert.equal(visitorRecord.total_events, 2);
+  assert.equal(visitorRecord.total_pageviews, 1);
+  assert.notEqual(visitorRecord.last_seen_at, initialLastSeen);
 
-  // 3. Third ping after 15 minutes: touch gate passes, last_seen_at and totals update
-  visitorRecord.last_seen_at = new Date(Date.now() - 20 * 60 * 1000).toISOString();
+  // 3. Explicit new deviceType & country update visitor metadata cleanly
   const ping3 = await handleRequest(new Request("https://worker.test/usage/ping", {
     method: "POST",
     headers: {
       "content-type": "application/json",
       authorization: "Bearer usage-secret",
       origin: "https://zenith.example",
+      "user-agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36",
+      "x-zenith-client-country": "FR",
     },
     body: JSON.stringify({
       visitorId: "touchgate-visitor-1",
       sessionId: "session-2",
       eventType: "pageview",
-      path: "/tools/alchemy",
+      path: "/bis",
+      deviceType: "mobile",
+      timezone: "Europe/Paris",
     }),
   }), e);
   assert.equal(ping3.status, 202);
   assert.equal(e.DB.usageEvents.size, 3);
-  assert.equal(visitorRecord.total_events, 2);
+  assert.equal(visitorRecord.total_events, 3);
   assert.equal(visitorRecord.total_pageviews, 2);
-  assert.notEqual(visitorRecord.last_seen_at, initialLastSeen);
-  // Preserved desktop & DE when ping3 omitted deviceType and country
-  assert.equal(visitorRecord.device_type, "desktop");
-  assert.equal(visitorRecord.country, "DE");
+  assert.equal(visitorRecord.device_type, "mobile");
+  assert.equal(visitorRecord.country, "FR");
 
-  // 3b. Ping after another 15+ minutes with explicit new deviceType & country updates them
-  visitorRecord.last_seen_at = new Date(Date.now() - 20 * 60 * 1000).toISOString();
-  const ping4 = await handleRequest(new Request("https://worker.test/usage/ping", {
+  // 4. Bot UA, /admin paths, .json probes, and UTC/Etc/Unknown timezones are ignored cleanly without inserting
+  for (const noisyCase of [
+    { ua: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", path: "/items", tz: "America/Los_Angeles" },
+    { ua: "Mozilla/5.0 HeadlessChrome/131.0.0.0 Safari/537.36", path: "/items", tz: "America/New_York" },
+    { ua: "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36", path: "/admin/import-health", tz: "Asia/Calcutta" },
+    { ua: "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36", path: "/items-db.json", tz: "America/New_York" },
+    { ua: "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36", path: "/items", tz: "Etc/Unknown" },
+  ]) {
+    const ignoredRes = await handleRequest(new Request("https://worker.test/usage/ping", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer usage-secret",
+        origin: "https://zenith.example",
+        "user-agent": noisyCase.ua,
+      },
+      body: JSON.stringify({
+        visitorId: "noise-visitor",
+        sessionId: "noise-session",
+        eventType: "pageview",
+        path: noisyCase.path,
+        timezone: noisyCase.tz,
+      }),
+    }), e);
+    assert.equal(ignoredRes.status, 202);
+    const ignoredBody = await json(ignoredRes);
+    assert.equal(ignoredBody.ignored, true);
+  }
+  assert.equal(e.DB.usageEvents.size, 3);
+  assert.equal(e.DB.usageVisitors.size, 1);
+
+  // 5. Mid-session character import merges anonymous visitor events + row cleanly into canonical player fingerprint
+  const mergePing = await handleRequest(new Request("https://worker.test/usage/ping", {
     method: "POST",
     headers: {
       "content-type": "application/json",
       authorization: "Bearer usage-secret",
       origin: "https://zenith.example",
-      "cf-ipcountry": "US",
+      "user-agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36",
+    },
+    body: JSON.stringify({
+      visitorId: "touchgate-visitor-1",
+      sessionId: "session-2",
+      eventType: "pageview",
+      path: "/profiles",
+      timezone: "Europe/Paris",
+      characterDigest: "char_digest_player_1",
+    }),
+  }), e);
+  assert.equal(mergePing.status, 202);
+  assert.equal(e.DB.usageVisitors.size, 1);
+  assert.equal(e.DB.usageEvents.size, 4);
+  const mergedVisitor = Array.from(e.DB.usageVisitors.values())[0];
+  assert.equal(mergedVisitor.total_events, 4);
+  assert.equal(mergedVisitor.total_pageviews, 3);
+  const distinctEventOwners = new Set(Array.from(e.DB.usageEvents.values()).map((ev) => ev.visitor_fingerprint));
+  assert.equal(distinctEventOwners.size, 1);
+
+  // Subsequent visit on the same browser without characterDigest STILL resolves to canonical player fingerprint
+  const postGuestPing = await handleRequest(new Request("https://worker.test/usage/ping", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer usage-secret",
+      origin: "https://zenith.example",
+      "user-agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36",
     },
     body: JSON.stringify({
       visitorId: "touchgate-visitor-1",
       sessionId: "session-3",
-      eventType: "heartbeat",
-      path: "/tools/alchemy",
-      deviceType: "mobile",
+      eventType: "pageview",
+      path: "/dungeons",
+      timezone: "Europe/Paris",
     }),
   }), e);
-  assert.equal(ping4.status, 202);
-  assert.equal(visitorRecord.total_events, 3);
-  assert.equal(visitorRecord.device_type, "mobile");
-  assert.equal(visitorRecord.country, "US");
+  assert.equal(postGuestPing.status, 202);
+  assert.equal(e.DB.usageVisitors.size, 1);
+  assert.equal(mergedVisitor.total_pageviews, 4);
 
-  // 4. Test admin health summary pulls from usage_visitors
+  // 6. Test admin health summary pulls total & engaged visitor counts from usage_visitors
   const healthRes = await handleRequest(new Request("https://worker.test/admin/import-health?fresh=true", {
     headers: { authorization: "Bearer admin-secret" },
   }), e);
@@ -3131,14 +3236,16 @@ async function json(response) {
   assert.equal(healthBody.usage.activeUsers15m, 1);
   assert.equal(healthBody.usage.uniqueUsers24h, 1);
   assert.equal(healthBody.usage.uniqueUsersAllTime, 1);
+  assert.equal(healthBody.usage.engagedUsersAllTime, 1);
   const tf15m = healthBody.usage.timeframes.find((f) => f.key === "15m");
   const tf24h = healthBody.usage.timeframes.find((f) => f.key === "24h");
   const tfAll = healthBody.usage.timeframes.find((f) => f.key === "all");
   assert.equal(tf15m?.users, 1);
+  assert.equal(tf15m?.engagedUsers, 1);
   assert.equal(tf24h?.users, 1);
   assert.equal(tfAll?.users, 1);
 
-  // 5. Test fallback when usage_visitors is unavailable/missing
+  // 7. Test fallback when usage_visitors is unavailable/missing
   const fallbackEnv = env();
   resetTelemetryRateLimits();
   const originalPrepare = fallbackEnv.DB.prepare.bind(fallbackEnv.DB);
@@ -3163,6 +3270,7 @@ async function json(response) {
       "content-type": "application/json",
       authorization: "Bearer usage-secret",
       origin: "https://zenith.example",
+      "user-agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36",
     },
     body: JSON.stringify({
       visitorId: "fallback-visitor",

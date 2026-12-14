@@ -6,6 +6,7 @@ import {
   NO_STORE_HEADERS,
   readLimitedJsonBody,
 } from "@/lib/profile-import-proxy";
+import { isLikelyBotUserAgent, isTrackableTelemetryPath } from "@/lib/telemetry-client";
 
 export const dynamic = "force-dynamic";
 
@@ -94,6 +95,10 @@ export async function POST(request: Request) {
       { error: { code: "bad_request", message: "Invalid error report." } },
       { status: 400, headers: NO_STORE_HEADERS },
     );
+  }
+
+  if (isLikelyBotUserAgent(request.headers.get("user-agent") || "") || !isTrackableTelemetryPath(path)) {
+    return NextResponse.json({ ok: true, ignored: true }, { status: 202, headers: NO_STORE_HEADERS });
   }
 
   const body = JSON.stringify({

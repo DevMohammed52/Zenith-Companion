@@ -1,25 +1,18 @@
 "use client";
 
-export type AppErrorEventType = "route_error" | "app_shell_error";
+import { isLikelyBotUserAgent, shouldSkipClientTelemetry } from "@/lib/telemetry-client";
 
-const DISABLE_ANALYTICS_KEY = "zenith_disable_analytics";
-const DEV_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
+export type AppErrorEventType = "route_error" | "app_shell_error";
 
 type ReportableError = Error & { digest?: string };
 
-function shouldSkipErrorReporting() {
-  if (DEV_HOSTS.has(window.location.hostname)) return true;
-  if (navigator.webdriver) return true;
-  try {
-    return window.localStorage.getItem(DISABLE_ANALYTICS_KEY) === "true";
-  } catch {
-    return true;
-  }
+function shouldSkipErrorReporting(path: string) {
+  return shouldSkipClientTelemetry(path, { skipOnStorageError: true });
 }
 
 function browserClass() {
   const ua = navigator.userAgent.toLowerCase();
-  if (/bot|crawler|spider|crawling/.test(ua)) return "bot";
+  if (isLikelyBotUserAgent(ua)) return "bot";
   if (ua.includes("edg/")) return "edge";
   if (ua.includes("firefox/") || ua.includes("fxios/")) return "firefox";
   if (ua.includes("chrome/") || ua.includes("crios/")) return "chrome";
@@ -32,12 +25,13 @@ function errorDigest(error: ReportableError) {
 }
 
 export function reportAppError(error: ReportableError, eventType: AppErrorEventType) {
-  if (shouldSkipErrorReporting()) return;
+  const path = window.location.pathname || "/";
+  if (shouldSkipErrorReporting(path)) return;
 
   const payload = {
     source: "client",
     eventType,
-    path: window.location.pathname || "/",
+    path,
     digest: errorDigest(error),
     browserClass: browserClass(),
   };

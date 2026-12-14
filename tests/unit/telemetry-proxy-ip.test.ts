@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as pingRoute } from "@/app/api/usage/ping/route";
 import { POST as vitalsRoute } from "@/app/api/usage/vitals/route";
 import { POST as errorRoute } from "@/app/api/error/report/route";
-import { readProfileImportStartBody, extractForwardedClientIp } from "@/lib/profile-import-proxy";
+import { readProfileImportStartBody, extractForwardedClientIp, extractClientCountry } from "@/lib/profile-import-proxy";
+import {
+  isInvalidTelemetryTimezone,
+  isLikelyBotUserAgent,
+  isPreviewOrLocalHost,
+  isTrackableTelemetryPath,
+} from "@/lib/telemetry-client";
 
 describe("Telemetry & Proxy Client IP Resolution", () => {
   const originalFetch = globalThis.fetch;
@@ -161,5 +167,75 @@ describe("Telemetry & Proxy Client IP Resolution", () => {
     const res = await statusRoute(req, { params: Promise.resolve({ jobId: "imp_0123456789012345678901" }) });
     expect(res.status).toBe(200);
     expect((capturedHeaders as Record<string, string>)?.["x-forwarded-for"]).toBe("203.0.113.123");
+  });
+
+  it("extracts valid 2-letter country into x-zenith-client-country and filters bots/admin/preview paths", async () => {
+    expect(extractClientCountry(new Request("http://localhost/", { headers: { "x-vercel-ip-country": "de" } }))).toBe("DE");
+    expect(extractClientCountry(new Request("http://localhost/", { headers: { "x-vercel-ip-country": "XX" } }))).toBe("");
+    expect(isLikelyBotUserAgent("Mozilla/5.0 (compatible; YandexBot/3.0)")).toBe(true);
+    expect(isLikelyBotUserAgent("Mozilla/5.0 HeadlessChrome/131.0.0.0 Safari/537.36")).toBe(true);
+    expect(isLikelyBotUserAgent("Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36")).toBe(false);
+    expect(isTrackableTelemetryPath("/admin/import-health")).toBe(false);
+    expect(isTrackableTelemetryPath("/items-db.json")).toBe(false);
+    expect(isTrackableTelemetryPath("/items")).toBe(true);
+    expect(isInvalidTelemetryTimezone("Etc/Unknown")).toBe(true);
+    expect(isInvalidTelemetryTimezone("Asia/Calcutta")).toBe(false);
+    expect(isPreviewOrLocalHost("zenith-companion-git-feat.vercel.app")).toBe(true);
+    expect(isPreviewOrLocalHost("zenith-companion.vercel.app")).toBe(false);
+
+    let forwarded = 0;
+    let capturedHeaders: Record<string, string> | undefined;
+    globalThis.fetch = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+      forwarded += 1;
+      capturedHeaders = init?.headers as Record<string, string>;
+      return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 202 }));
+    });
+
+    const realReq = new NextRequest("http://localhost:3000/api/usage/ping", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-vercel-ip-country": "de",
+        "user-agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36",
+      },
+      body: JSON.stringify({
+        visitorId: "v1",
+        sessionId: "s1",
+        eventType: "pageview",
+        path: "/alchemy",
+        timezone: "Europe/Berlin",
+      }),
+    });
+    const realRes = await pingRoute(realReq);
+    expect(realRes.status).toBe(202);
+    expect(forwarded).toBe(1);
+    expect(capturedHeaders?.["x-zenith-client-country"]).toBe("DE");
+    expect(capturedHeaders?.["cf-ipcountry"]).toBeUndefined();
+
+    // Admin route, bot UA, and Etc/Unknown timezone short-circuit cleanly without forwarding
+    for (const [ua, path, tz] of [
+      ["Mozilla/5.0 Chrome/131.0.0.0", "/admin/import-health", "Europe/Berlin"],
+      ["Googlebot/2.1 (+http://www.google.com/bot.html)", "/alchemy", "America/Los_Angeles"],
+      ["Mozilla/5.0 Chrome/131.0.0.0", "/alchemy", "Etc/Unknown"],
+    ]) {
+      const skippedRes = await pingRoute(
+        new NextRequest("http://localhost:3000/api/usage/ping", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "user-agent": ua,
+          },
+          body: JSON.stringify({
+            visitorId: "v1",
+            sessionId: "s1",
+            eventType: "pageview",
+            path,
+            timezone: tz,
+          }),
+        }),
+      );
+      expect(skippedRes.status).toBe(202);
+    }
+    expect(forwarded).toBe(1);
   });
 });

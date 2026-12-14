@@ -149,8 +149,47 @@ export function normalizeBrowserClass(value) {
   return ["chrome", "edge", "firefox", "safari", "bot", "other", "unknown"].includes(text) ? text : "unknown";
 }
 
+const BOT_USER_AGENT_PATTERN = /(bot|crawler|spider|headless|playwright|puppeteer|selenium|phantomjs|lighthouse|pagespeed|chrome-lighthouse|yandex|googlebot|bingbot|bingpreview|duckduckbot|baiduspider|slurp|discordbot|twitterbot|facebookexternalhit|facebot|telegrambot|slackbot|linkedinbot|whatsapp|gptbot|oai-searchbot|chatgpt-user|claudebot|anthropic-ai|bytespider|semrushbot|ahrefsbot|petalbot|mj12bot|dotbot|applebot|curl\/|wget\/|python-requests|python-urllib|httpx|aiohttp|go-http-client|node-fetch|undici|axios\/|java\/)/i;
+const IGNORED_TELEMETRY_PREFIXES = [
+  "/admin",
+  "/ui-preview",
+  "/error-preview",
+  "/loading-preview",
+  "/api",
+  "/.well-known",
+];
+const STATIC_ASSET_EXT_PATTERN = /\.(json|xml|txt|ico|map|png|jpg|jpeg|webp|svg|css|js|woff2?)$/i;
+
+export function isLikelyBotUserAgent(userAgent) {
+  return BOT_USER_AGENT_PATTERN.test(String(userAgent || ""));
+}
+
+export function isTrackableTelemetryPath(path) {
+  const clean = cleanString(path, 160);
+  if (!clean.startsWith("/")) return false;
+  if (/\s|%20/i.test(clean)) return false;
+  const lower = clean.toLowerCase();
+  if (IGNORED_TELEMETRY_PREFIXES.some((prefix) => lower === prefix || lower.startsWith(`${prefix}/`))) {
+    return false;
+  }
+  return !STATIC_ASSET_EXT_PATTERN.test(lower);
+}
+
+export function isInvalidTelemetryTimezone(timezone) {
+  const tz = cleanString(timezone, 64).toLowerCase();
+  return tz === "utc" || tz === "etc/unknown" || tz === "gmt";
+}
+
+export function cleanTelemetryCountry(value) {
+  const code = cleanString(value, 8).toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code)) return "";
+  if (code === "XX" || code === "T1") return "";
+  return code;
+}
+
 export function userAgentFamilyFrom(userAgent) {
   const ua = String(userAgent || "").toLowerCase();
+  if (isLikelyBotUserAgent(ua)) return "bot";
   if (ua.includes("edg/")) return "edge";
   if (ua.includes("chrome/") || ua.includes("crios/")) return "chrome";
   if (ua.includes("firefox/") || ua.includes("fxios/")) return "firefox";

@@ -246,6 +246,7 @@ export function normalizeHealth(value: RawHealthInput): ImportHealth {
           pageviews,
           heartbeats: Number(frame.heartbeats || 0),
           users: Number(frame.users || 0),
+          engagedUsers: Number(frame.engagedUsers ?? frame.users ?? 0),
           sessions,
           pageviewsPerSession:
             frame.pageviewsPerSession !== undefined && Number.isFinite(Number(frame.pageviewsPerSession))
@@ -379,6 +380,12 @@ export function normalizeHealth(value: RawHealthInput): ImportHealth {
       uniqueUsers7d: Number(value.usage?.uniqueUsers7d || 0),
       uniqueUsers30d: Number(value.usage?.uniqueUsers30d || 0),
       uniqueUsersAllTime: Number(value.usage?.uniqueUsersAllTime || 0),
+      engagedUsers15m: Number(value.usage?.engagedUsers15m ?? value.usage?.activeUsers15m ?? 0),
+      engagedUsers1h: Number(value.usage?.engagedUsers1h ?? value.usage?.activeUsers1h ?? 0),
+      engagedUsers24h: Number(value.usage?.engagedUsers24h ?? value.usage?.uniqueUsers24h ?? 0),
+      engagedUsers7d: Number(value.usage?.engagedUsers7d ?? value.usage?.uniqueUsers7d ?? 0),
+      engagedUsers30d: Number(value.usage?.engagedUsers30d ?? value.usage?.uniqueUsers30d ?? 0),
+      engagedUsersAllTime: Number(value.usage?.engagedUsersAllTime ?? value.usage?.uniqueUsersAllTime ?? 0),
       sessions24h: Number(value.usage?.sessions24h || 0),
       sessions7d: Number(value.usage?.sessions7d || 0),
       sessions30d: Number(value.usage?.sessions30d || 0),
@@ -463,6 +470,20 @@ function fallbackUsageFrames(value: RawHealthInput): UsageFrame[] {
                 ? value.usage?.uniqueUsers30d || 0
                 : key === "all"
                   ? value.usage?.uniqueUsersAllTime || 0
+                  : 0,
+    engagedUsers:
+      key === "15m"
+        ? value.usage?.engagedUsers15m ?? value.usage?.activeUsers15m ?? 0
+        : key === "1h"
+          ? value.usage?.engagedUsers1h ?? value.usage?.activeUsers1h ?? 0
+          : key === "24h"
+            ? value.usage?.engagedUsers24h ?? value.usage?.uniqueUsers24h ?? 0
+            : key === "7d"
+              ? value.usage?.engagedUsers7d ?? value.usage?.uniqueUsers7d ?? 0
+              : key === "30d"
+                ? value.usage?.engagedUsers30d ?? value.usage?.uniqueUsers30d ?? 0
+                : key === "all"
+                  ? value.usage?.engagedUsersAllTime ?? value.usage?.uniqueUsersAllTime ?? 0
                   : 0,
     sessions: key === "24h" ? value.usage?.sessions24h || 0 : key === "7d" ? value.usage?.sessions7d || 0 : 0,
     pageviewsPerSession: key === "24h" ? value.usage?.pageviewsPerSession24h || 0 : 0,

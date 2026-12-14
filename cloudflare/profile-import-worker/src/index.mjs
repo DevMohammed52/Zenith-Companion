@@ -38,6 +38,10 @@ import {
   normalizeErrorEventType,
   normalizeErrorDigest,
   normalizeBrowserClass,
+  isLikelyBotUserAgent,
+  isTrackableTelemetryPath,
+  isInvalidTelemetryTimezone,
+  cleanTelemetryCountry,
   userAgentFamilyFrom,
   cleanString,
   cleanIso,
@@ -608,6 +612,92 @@ async function handleAdminActions(request, env, cors, ctx = {}) {
   return json({ error: { code: "bad_request", message: `Unknown admin action: ${action}` } }, 400, cors);
 }
 
+function extractTelemetryCountry(request) {
+  return (
+    cleanTelemetryCountry(request.headers.get("x-zenith-client-country"))
+    || cleanTelemetryCountry(request.headers.get("cf-ipcountry"))
+  );
+}
+
+async function resolveCanonicalVisitorFingerprint(env, rawVisitorFingerprint) {
+  const row = await env.DB.prepare(
+    "SELECT canonical_visitor_fingerprint FROM usage_visitor_aliases WHERE raw_visitor_fingerprint = ? LIMIT 1",
+  ).bind(rawVisitorFingerprint).first().catch(() => null);
+  return row?.canonical_visitor_fingerprint || rawVisitorFingerprint;
+}
+
+async function linkAndMergeVisitorAlias(env, rawVisitorFingerprint, playerFingerprint, now) {
+  if (!rawVisitorFingerprint || !playerFingerprint || rawVisitorFingerprint === playerFingerprint) {
+    return;
+  }
+  const existingAlias = await env.DB.prepare(
+    "SELECT canonical_visitor_fingerprint FROM usage_visitor_aliases WHERE raw_visitor_fingerprint = ? LIMIT 1",
+  ).bind(rawVisitorFingerprint).first().catch(() => null);
+  if (existingAlias?.canonical_visitor_fingerprint === playerFingerprint) {
+    return;
+  }
+
+  await env.DB.prepare(`
+    INSERT INTO usage_visitor_aliases (
+      raw_visitor_fingerprint, canonical_visitor_fingerprint, linked_at
+    ) VALUES (?, ?, ?)
+    ON CONFLICT(raw_visitor_fingerprint) DO UPDATE SET
+      canonical_visitor_fingerprint = excluded.canonical_visitor_fingerprint,
+      linked_at = excluded.linked_at
+  `).bind(rawVisitorFingerprint, playerFingerprint, now).run().catch(() => null);
+
+  const oldVisitor = await env.DB.prepare(
+    `SELECT first_seen_at, last_seen_at, total_events, total_pageviews, device_type, country
+     FROM usage_visitors WHERE visitor_fingerprint = ? LIMIT 1`,
+  ).bind(rawVisitorFingerprint).first().catch(() => null);
+  if (!oldVisitor) {
+    return;
+  }
+
+  await Promise.all([
+    env.DB.prepare(
+      "UPDATE usage_events SET visitor_fingerprint = ? WHERE visitor_fingerprint = ?",
+    ).bind(playerFingerprint, rawVisitorFingerprint).run().catch(() => null),
+    env.DB.prepare(`
+      INSERT INTO usage_visitors (
+        visitor_fingerprint, first_seen_at, last_seen_at, total_events, total_pageviews, device_type, country
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(visitor_fingerprint) DO UPDATE SET
+        first_seen_at = CASE
+          WHEN excluded.first_seen_at < usage_visitors.first_seen_at THEN excluded.first_seen_at
+          ELSE usage_visitors.first_seen_at
+        END,
+        last_seen_at = CASE
+          WHEN excluded.last_seen_at > usage_visitors.last_seen_at THEN excluded.last_seen_at
+          ELSE usage_visitors.last_seen_at
+        END,
+        total_events = usage_visitors.total_events + excluded.total_events,
+        total_pageviews = usage_visitors.total_pageviews + excluded.total_pageviews,
+        device_type = CASE
+          WHEN usage_visitors.device_type IS NULL OR usage_visitors.device_type = '' OR usage_visitors.device_type = 'unknown'
+          THEN excluded.device_type
+          ELSE usage_visitors.device_type
+        END,
+        country = CASE
+          WHEN usage_visitors.country IS NULL OR usage_visitors.country = ''
+          THEN excluded.country
+          ELSE usage_visitors.country
+        END
+    `).bind(
+      playerFingerprint,
+      oldVisitor.first_seen_at || now,
+      oldVisitor.last_seen_at || now,
+      Number(oldVisitor.total_events || 0),
+      Number(oldVisitor.total_pageviews || 0),
+      oldVisitor.device_type || "unknown",
+      oldVisitor.country || "",
+    ).run().catch(() => null),
+    env.DB.prepare(
+      "DELETE FROM usage_visitors WHERE visitor_fingerprint = ?",
+    ).bind(rawVisitorFingerprint).run().catch(() => null),
+  ]);
+}
+
 async function handleUsagePing(request, env, cors) {
   if (!(await hasBearerSecret(request, env.USAGE_PING_SECRET))) {
     return json({ error: { code: "unauthorized", message: "Unauthorized." } }, 401, cors);
@@ -639,6 +729,18 @@ async function handleUsagePing(request, env, cors) {
     return json({ error: { code: "bad_request", message: "Invalid usage ping." } }, 400, cors);
   }
 
+  const rawUserAgent = request.headers.get("user-agent") || "";
+  const userAgentFamily = userAgentFamilyFrom(rawUserAgent);
+  const timezone = cleanString(payload.timezone, 64);
+  if (
+    isLikelyBotUserAgent(rawUserAgent)
+    || userAgentFamily === "other"
+    || !isTrackableTelemetryPath(path)
+    || isInvalidTelemetryTimezone(timezone)
+  ) {
+    return json({ ok: true, ignored: true }, 202, cors);
+  }
+
   const eventType = ["pageview", "heartbeat"].includes(payload.eventType) ? payload.eventType : "pageview";
   const now = new Date().toISOString();
   const [visitorFingerprint, sessionFingerprint] = await Promise.all([
@@ -652,7 +754,15 @@ async function handleUsagePing(request, env, cors) {
     playerFingerprint = await fingerprint(`char:${characterDigest}`, env.IMPORT_SIGNING_SECRET);
   }
 
-  const effectiveVisitorFingerprint = playerFingerprint || visitorFingerprint;
+  let effectiveVisitorFingerprint = playerFingerprint || visitorFingerprint;
+  if (playerFingerprint) {
+    await linkAndMergeVisitorAlias(env, visitorFingerprint, playerFingerprint, now);
+  } else {
+    effectiveVisitorFingerprint = await resolveCanonicalVisitorFingerprint(env, visitorFingerprint);
+  }
+
+  const resolvedCountry = extractTelemetryCountry(request);
+  const resolvedDeviceType = normalizeDeviceType(payload.deviceType);
 
   const insertEvent = env.DB.prepare(`
     INSERT INTO usage_events (
@@ -666,10 +776,10 @@ async function handleUsagePing(request, env, cors) {
     eventType,
     path,
     normalizeReferrerHost(payload.referrer),
-    normalizeDeviceType(payload.deviceType),
-    cleanString(payload.timezone, 64),
-    cleanString(request.headers.get("cf-ipcountry"), 8),
-    userAgentFamilyFrom(request.headers.get("user-agent") || ""),
+    resolvedDeviceType,
+    timezone,
+    resolvedCountry,
+    userAgentFamily,
     now,
   ).run();
 
@@ -678,7 +788,10 @@ async function handleUsagePing(request, env, cors) {
       visitor_fingerprint, first_seen_at, last_seen_at, total_events, total_pageviews, device_type, country
     ) VALUES (?, ?, ?, 1, ?, ?, ?)
     ON CONFLICT(visitor_fingerprint) DO UPDATE SET
-      last_seen_at = excluded.last_seen_at,
+      last_seen_at = CASE
+        WHEN excluded.last_seen_at > usage_visitors.last_seen_at THEN excluded.last_seen_at
+        ELSE usage_visitors.last_seen_at
+      END,
       total_events = usage_visitors.total_events + 1,
       total_pageviews = usage_visitors.total_pageviews + excluded.total_pageviews,
       device_type = CASE
@@ -691,14 +804,13 @@ async function handleUsagePing(request, env, cors) {
         THEN excluded.country
         ELSE usage_visitors.country
       END
-    WHERE datetime(usage_visitors.last_seen_at) < datetime(excluded.last_seen_at, '-15 minutes')
   `).bind(
     effectiveVisitorFingerprint,
     now,
     now,
     eventType === "pageview" ? 1 : 0,
-    normalizeDeviceType(payload.deviceType),
-    cleanString(request.headers.get("cf-ipcountry"), 8),
+    resolvedDeviceType,
+    resolvedCountry,
   ).run().catch(() => null);
 
   await Promise.all([insertEvent, upsertVisitor]);
@@ -897,7 +1009,11 @@ async function handleUsageVitals(request, env, cors) {
     return json({ error: { code: "bad_request", message: "Invalid usage vitals event." } }, 400, cors);
   }
 
-  const userAgentFamily = userAgentFamilyFrom(request.headers.get("user-agent") || "");
+  const rawUserAgent = request.headers.get("user-agent") || "";
+  if (isLikelyBotUserAgent(rawUserAgent)) {
+    return json({ ok: true, ignored: true }, 202, cors);
+  }
+  const userAgentFamily = userAgentFamilyFrom(rawUserAgent);
   const now = new Date().toISOString();
   const statements = [];
 
@@ -910,6 +1026,9 @@ async function handleUsageVitals(request, env, cors) {
       if (!isArray) {
         return json({ error: { code: "bad_request", message: "Invalid usage vitals event." } }, 400, cors);
       }
+      continue;
+    }
+    if (!isTrackableTelemetryPath(path)) {
       continue;
     }
 
@@ -934,6 +1053,9 @@ async function handleUsageVitals(request, env, cors) {
   }
 
   if (statements.length === 0) {
+    if (items.every((it) => it && typeof it === "object" && normalizeUsagePath(it.path) && !isTrackableTelemetryPath(normalizeUsagePath(it.path)))) {
+      return json({ ok: true, ignored: true }, 202, cors);
+    }
     return json({ error: { code: "bad_request", message: "Invalid usage vitals event." } }, 400, cors);
   }
 
@@ -976,6 +1098,10 @@ async function handleErrorReport(request, env, cors) {
   const path = normalizeUsagePath(payload.path);
   if (!path) {
     return json({ error: { code: "bad_request", message: "Invalid error report." } }, 400, cors);
+  }
+  const rawUserAgent = request.headers.get("user-agent") || "";
+  if (isLikelyBotUserAgent(rawUserAgent) || !isTrackableTelemetryPath(path)) {
+    return json({ ok: true, ignored: true }, 202, cors);
   }
 
   const now = new Date().toISOString();
@@ -1050,11 +1176,21 @@ async function importDemandSummary(env, now) {
   };
 }
 
-async function countUsageVisitors(env, since = null) {
+async function countUsageVisitors(env, since = null, engagedOnly = false) {
   try {
-    const stmt = since
-      ? env.DB.prepare("SELECT COUNT(*) AS count FROM usage_visitors WHERE last_seen_at >= ?").bind(since)
-      : env.DB.prepare("SELECT COUNT(*) AS count FROM usage_visitors");
+    const conditions = [];
+    const params = [];
+    if (since) {
+      conditions.push("last_seen_at >= ?");
+      params.push(since);
+    }
+    if (engagedOnly) {
+      conditions.push("(total_pageviews >= 2 OR total_events >= 2)");
+    }
+    const whereSql = conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
+    const stmt = params.length > 0
+      ? env.DB.prepare(`SELECT COUNT(*) AS count FROM usage_visitors${whereSql}`).bind(...params)
+      : env.DB.prepare(`SELECT COUNT(*) AS count FROM usage_visitors${whereSql}`);
     const result = await stmt.first();
     if (result) {
       const val = result.count ?? result["count(*)"] ?? result["COUNT(*)"] ?? Object.values(result)[0];
@@ -1082,6 +1218,12 @@ async function usageSummary(env, now) {
     visitors7d,
     visitors30d,
     visitorsAllTime,
+    engaged15m,
+    engaged1h,
+    engaged24h,
+    engaged7d,
+    engaged30d,
+    engagedAllTime,
   ] = await Promise.all([
     countUsageVisitors(env, fifteenAgo),
     countUsageVisitors(env, hourAgo),
@@ -1089,6 +1231,12 @@ async function usageSummary(env, now) {
     countUsageVisitors(env, weekAgo),
     countUsageVisitors(env, monthAgo),
     countUsageVisitors(env, null),
+    countUsageVisitors(env, fifteenAgo, true),
+    countUsageVisitors(env, hourAgo, true),
+    countUsageVisitors(env, dayAgo, true),
+    countUsageVisitors(env, weekAgo, true),
+    countUsageVisitors(env, monthAgo, true),
+    countUsageVisitors(env, null, true),
   ]);
   const hasVisitorsRegistry = typeof visitors15m === "number" && typeof visitorsAllTime === "number";
 
@@ -1208,11 +1356,22 @@ async function usageSummary(env, now) {
         "all": visitorsAllTime,
       }
     : null;
+  const knownEngagedCounts = hasVisitorsRegistry
+    ? {
+        "15m": engaged15m ?? 0,
+        "1h": engaged1h ?? 0,
+        "24h": engaged24h ?? 0,
+        "7d": engaged7d ?? 0,
+        "30d": engaged30d ?? 0,
+        "all": engagedAllTime ?? 0,
+      }
+    : null;
 
   const timeframes = await Promise.all(
     ADMIN_TIMEFRAMES.map((frame) => {
       const known = hasVisitorsRegistry ? (knownVisitorCounts?.[frame.key] ?? undefined) : null;
-      return usageFrameSummary(env, now, frame, known);
+      const knownEngaged = hasVisitorsRegistry ? (knownEngagedCounts?.[frame.key] ?? undefined) : null;
+      return usageFrameSummary(env, now, frame, known, knownEngaged);
     }),
   );
 
@@ -1226,6 +1385,14 @@ async function usageSummary(env, now) {
     uniqueUsers30d: hasVisitorsRegistry ? (visitors30d ?? 0) : Number(overview?.unique_users_30d || 0),
     uniqueUsersAllTime: hasVisitorsRegistry
       ? (visitorsAllTime ?? 0)
+      : Number(overview?.unique_users_all_time || timeframes.find((frame) => frame.key === "all")?.users || overview?.unique_users_30d || 0),
+    engagedUsers15m: hasVisitorsRegistry ? (engaged15m ?? 0) : Number(overview?.active_users_15m || 0),
+    engagedUsers1h: hasVisitorsRegistry ? (engaged1h ?? 0) : Number(overview?.active_users_1h || 0),
+    engagedUsers24h: hasVisitorsRegistry ? (engaged24h ?? 0) : Number(overview?.unique_users_24h || 0),
+    engagedUsers7d: hasVisitorsRegistry ? (engaged7d ?? 0) : Number(overview?.unique_users_7d || 0),
+    engagedUsers30d: hasVisitorsRegistry ? (engaged30d ?? 0) : Number(overview?.unique_users_30d || 0),
+    engagedUsersAllTime: hasVisitorsRegistry
+      ? (engagedAllTime ?? 0)
       : Number(overview?.unique_users_all_time || timeframes.find((frame) => frame.key === "all")?.users || overview?.unique_users_30d || 0),
     sessions24h,
     sessions7d: Number(overview?.sessions_7d || 0),
@@ -1277,9 +1444,10 @@ async function usageSummary(env, now) {
   };
 }
 
-async function usageFrameSummary(env, now, frame, knownVisitorCount = undefined) {
+async function usageFrameSummary(env, now, frame, knownVisitorCount = undefined, knownEngagedCount = undefined) {
   const since = frame.ms === null ? null : new Date(now.getTime() - frame.ms).toISOString();
   const visitorCount = knownVisitorCount !== undefined ? knownVisitorCount : await countUsageVisitors(env, since);
+  const engagedCount = knownEngagedCount !== undefined ? knownEngagedCount : (visitorCount !== null ? await countUsageVisitors(env, since, true) : null);
 
   let result;
   if (visitorCount !== null) {
@@ -1335,6 +1503,7 @@ async function usageFrameSummary(env, now, frame, knownVisitorCount = undefined)
     pageviews,
     heartbeats: Number(result?.heartbeats || 0),
     users: visitorCount !== null ? visitorCount : Number(result?.users || 0),
+    engagedUsers: engagedCount !== null ? engagedCount : Number(result?.users || 0),
     sessions,
     pageviewsPerSession: sessions ? roundMetric(pageviews / sessions) : 0,
   };

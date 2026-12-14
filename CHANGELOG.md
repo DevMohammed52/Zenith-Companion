@@ -6,6 +6,7 @@ Updates are organized chronologically by release date.
 ## [2026-12-14]
 
 ### Added
+- **[2026-12-14 20:10] Telemetry Opt-Out Switch (`/settings`)**: Added an interactive toggle under Settings > Data Cache & Storage to opt out of anonymous page telemetry and speed metrics at any time.
 - **[2026-12-14 00:50] Happy Yule**: Seven frost-bound seals are hidden across Zenith Companion this season. Keep your eyes open while exploring the tools to uncover every piece of the tale.
 
 ## [2026-12-09]

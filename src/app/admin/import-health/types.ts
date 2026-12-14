@@ -13,6 +13,7 @@ export type UsageFrame = {
   pageviews: number;
   heartbeats: number;
   users: number;
+  engagedUsers: number;
   sessions: number;
   pageviewsPerSession: number;
 };
@@ -225,6 +226,12 @@ export type ImportHealth = {
     uniqueUsers7d: number;
     uniqueUsers30d: number;
     uniqueUsersAllTime: number;
+    engagedUsers15m: number;
+    engagedUsers1h: number;
+    engagedUsers24h: number;
+    engagedUsers7d: number;
+    engagedUsers30d: number;
+    engagedUsersAllTime: number;
     sessions24h: number;
     sessions7d: number;
     sessions30d: number;

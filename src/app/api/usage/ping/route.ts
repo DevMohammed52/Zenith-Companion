@@ -7,6 +7,11 @@ import {
   NO_STORE_HEADERS,
   readLimitedJsonBody,
 } from "@/lib/profile-import-proxy";
+import {
+  isInvalidTelemetryTimezone,
+  isLikelyBotUserAgent,
+  isTrackableTelemetryPath,
+} from "@/lib/telemetry-client";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +65,16 @@ export async function POST(request: Request) {
     );
   }
 
+  const timezone = cleanString(raw.timezone, 64);
+  const requestUserAgent = request.headers.get("user-agent") || "";
+  if (
+    isLikelyBotUserAgent(requestUserAgent)
+    || !isTrackableTelemetryPath(path)
+    || isInvalidTelemetryTimezone(timezone)
+  ) {
+    return NextResponse.json({ ok: true, ignored: true }, { status: 202, headers: NO_STORE_HEADERS });
+  }
+
   const eventType = raw.eventType === "heartbeat" ? "heartbeat" : "pageview";
   const characterDigest = cleanString(raw.characterDigest, 128);
   const sanitizedPayload = {
@@ -69,7 +84,7 @@ export async function POST(request: Request) {
     path,
     referrer: cleanString(raw.referrer, 260),
     deviceType: normalizeDeviceType(raw.deviceType),
-    timezone: cleanString(raw.timezone, 64),
+    timezone,
     ...(characterDigest ? { characterDigest } : {}),
   };
 
