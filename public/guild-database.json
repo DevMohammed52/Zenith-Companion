@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at": "2026-12-17T18:08:57.064Z",
-    "source_fetched_at": "2026-12-17T18:02:19.728Z",
+    "generated_at": "2026-12-17T22:32:33.857Z",
+    "source_fetched_at": "2026-12-17T22:25:56.548Z",
     "source": "local_data/guild_intelligence_refresh/derived",
     "strategy": "Full registry with tiered refresh metadata. Hot and warm guilds can be refreshed more often while cold guilds remain searchable.",
     "totals": {
@@ -32,8 +32,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 1028,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 2091,
       "highest_total_level": 2423,
       "leader_names": [
@@ -67,8 +67,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 1020,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1804,
       "highest_total_level": 2395,
       "leader_names": [
@@ -103,7 +103,7 @@
       "level": 100,
       "experience": 45698188,
       "marks": 691,
-      "season_position": 29,
+      "season_position": 30,
       "member_count": 25,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWANY8M303VVRQBA25E8E.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNSEH12947SNYQSF7GSN2.jpg",
@@ -112,10 +112,10 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 1016,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1677,
+      "activity_score": 1015,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1678,
       "highest_total_level": 2192,
       "leader_names": [
         "Riotz",
@@ -147,10 +147,10 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 963,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1703,
-      "highest_total_level": 2368,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1704,
+      "highest_total_level": 2369,
       "leader_names": [
         "Eiivix"
       ],
@@ -167,7 +167,7 @@
       "level": 97,
       "experience": 12595800,
       "marks": 717,
-      "season_position": 51,
+      "season_position": 52,
       "member_count": 20,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK231B3MCE1CJ1E7NEJ7GZ.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21XF49331HVQMBKEVF8Q2X.png",
@@ -176,9 +176,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 952,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 951,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1300,
       "highest_total_level": 2260,
       "leader_names": [
@@ -201,12 +201,46 @@
       ]
     },
     {
+      "id": 230,
+      "name": "Sacred Monsters",
+      "tag": null,
+      "level": 89,
+      "experience": 6011083,
+      "marks": 473,
+      "season_position": 31,
+      "member_count": 23,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK15QV6WQCDERQ80S07DZY.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH3HBF1RSFHWW3452YPPWC.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 951,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1296,
+      "highest_total_level": 1931,
+      "leader_names": [
+        "MortBlanc",
+        "Renji",
+        "Mototo",
+        "Neguroka",
+        "Joemo"
+      ],
+      "top_member_names": [
+        "MortBlanc",
+        "Renji",
+        "Chronocide"
+      ]
+    },
+    {
       "id": 1080,
       "name": "Buffalo Grill",
       "tag": "BG",
       "level": 100,
-      "experience": 96901142,
-      "marks": 385,
+      "experience": 97130848,
+      "marks": 379,
       "season_position": 1,
       "member_count": 25,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJYNQJC9TGDRFCFR7T5HYW.png",
@@ -216,9 +250,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 952,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 947,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1840,
       "highest_total_level": 2375,
       "leader_names": [
@@ -238,37 +272,36 @@
       ]
     },
     {
-      "id": 230,
-      "name": "Sacred Monsters",
+      "id": 1034,
+      "name": "Black Bulls",
       "tag": null,
-      "level": 89,
-      "experience": 6011083,
-      "marks": 473,
-      "season_position": 31,
-      "member_count": 23,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK15QV6WQCDERQ80S07DZY.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH3HBF1RSFHWW3452YPPWC.jpg",
+      "level": 100,
+      "experience": 25852714,
+      "marks": 438,
+      "season_position": 53,
+      "member_count": 25,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZ4HF1V9DR8DWDZHZN64P.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png",
       "discovered_from": [
         "manual_arg"
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 951,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1296,
-      "highest_total_level": 1931,
+      "activity_score": 942,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1522,
+      "highest_total_level": 2338,
       "leader_names": [
-        "MortBlanc",
-        "Renji",
-        "Mototo",
-        "Neguroka",
-        "Joemo"
+        "Owly",
+        "deamouse",
+        "Curester",
+        "MeanMike"
       ],
       "top_member_names": [
-        "MortBlanc",
-        "Renji",
-        "Chronocide"
+        "KnightLight",
+        "Reangelic",
+        "Owly"
       ]
     },
     {
@@ -288,8 +321,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 940,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 2129,
       "highest_total_level": 2466,
       "leader_names": [
@@ -312,8 +345,8 @@
       "name": "Starlight",
       "tag": null,
       "level": 85,
-      "experience": 4165095,
-      "marks": 835,
+      "experience": 4167009,
+      "marks": 838,
       "season_position": 40,
       "member_count": 21,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK2K53M9ZPFSBFPS8WGV8P.png",
@@ -324,8 +357,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 940,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1323,
       "highest_total_level": 2101,
       "leader_names": [
@@ -346,46 +379,13 @@
       ]
     },
     {
-      "id": 1034,
-      "name": "Black Bulls",
-      "tag": null,
-      "level": 100,
-      "experience": 25850714,
-      "marks": 434,
-      "season_position": 52,
-      "member_count": 25,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZ4HF1V9DR8DWDZHZN64P.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 940,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1521,
-      "highest_total_level": 2338,
-      "leader_names": [
-        "Owly",
-        "deamouse",
-        "Curester",
-        "MeanMike"
-      ],
-      "top_member_names": [
-        "KnightLight",
-        "Reangelic",
-        "Owly"
-      ]
-    },
-    {
       "id": 363,
       "name": "AETERNITAS",
       "tag": null,
       "level": 90,
       "experience": 6488900,
       "marks": 497,
-      "season_position": 41,
+      "season_position": 42,
       "member_count": 19,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWVPT7X8D7MMWMRRNRSTH.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JF7EF2B7W1ZSSV9W0A9CZKKP.jpg",
@@ -394,9 +394,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 935,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 934,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1431,
       "highest_total_level": 2064,
       "leader_names": [
@@ -427,8 +427,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 930,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1108,
       "highest_total_level": 2090,
       "leader_names": [
@@ -459,38 +459,6 @@
       ]
     },
     {
-      "id": 111,
-      "name": "Dream Team",
-      "tag": null,
-      "level": 100,
-      "experience": 56118234,
-      "marks": 367,
-      "season_position": 13,
-      "member_count": 24,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/kE6uRPOTqCsK9MYA9kSPdHgCbLsPV0-metaYmFja2dyb3VuZDEucG5n-.png",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 919,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1510,
-      "highest_total_level": 2189,
-      "leader_names": [
-        "DefiasPirate",
-        "Borsing",
-        "Wingentes"
-      ],
-      "top_member_names": [
-        "Vilord",
-        "ElMac",
-        "xRes"
-      ]
-    },
-    {
       "id": 815,
       "name": "Mystic Ore Bros",
       "tag": null,
@@ -507,8 +475,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 912,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1141,
       "highest_total_level": 1832,
       "leader_names": [
@@ -534,9 +502,9 @@
       "name": "Dream Invaders",
       "tag": null,
       "level": 100,
-      "experience": 39512035,
-      "marks": 1272,
-      "season_position": 73,
+      "experience": 39514535,
+      "marks": 1277,
+      "season_position": 72,
       "member_count": 16,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNSEH12947SNYQSF7GSN2.jpg",
@@ -545,9 +513,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 909,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 910,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1547,
       "highest_total_level": 2212,
       "leader_names": [
@@ -563,6 +531,38 @@
         "Jester",
         "Spark89",
         "DocRusty"
+      ]
+    },
+    {
+      "id": 111,
+      "name": "Dream Team",
+      "tag": null,
+      "level": 100,
+      "experience": 56130734,
+      "marks": 352,
+      "season_position": 13,
+      "member_count": 24,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/kE6uRPOTqCsK9MYA9kSPdHgCbLsPV0-metaYmFja2dyb3VuZDEucG5n-.png",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 907,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1510,
+      "highest_total_level": 2190,
+      "leader_names": [
+        "DefiasPirate",
+        "Borsing",
+        "Wingentes"
+      ],
+      "top_member_names": [
+        "Vilord",
+        "ElMac",
+        "xRes"
       ]
     },
     {
@@ -582,8 +582,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 898,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1467,
       "highest_total_level": 2133,
       "leader_names": [
@@ -615,7 +615,7 @@
       "name": "Friendly",
       "tag": null,
       "level": 100,
-      "experience": 80470268,
+      "experience": 80506268,
       "marks": 336,
       "season_position": 26,
       "member_count": 23,
@@ -627,8 +627,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 874,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1722,
       "highest_total_level": 2356,
       "leader_names": [
@@ -673,8 +673,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 871,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1166,
       "highest_total_level": 2202,
       "leader_names": [
@@ -709,8 +709,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 850,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1048,
       "highest_total_level": 1880,
       "leader_names": [
@@ -725,12 +725,48 @@
       ]
     },
     {
+      "id": 1082,
+      "name": "Remembered",
+      "tag": null,
+      "level": 93,
+      "experience": 8427564,
+      "marks": 325,
+      "season_position": 28,
+      "member_count": 23,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJV939YW1AA7M76BW0BWN6.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 846,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1517,
+      "highest_total_level": 2351,
+      "leader_names": [
+        "WastedPK",
+        "Ra1n",
+        "Clypto",
+        "Cptcrunchza",
+        "Twil",
+        "Cptcrunch",
+        "19TsSharks"
+      ],
+      "top_member_names": [
+        "Twil",
+        "Ra1n",
+        "WastedPK"
+      ]
+    },
+    {
       "id": 1322,
       "name": "DarkSide",
       "tag": "DS",
       "level": 61,
-      "experience": 417000,
-      "marks": 790,
+      "experience": 417500,
+      "marks": 791,
       "season_position": 83,
       "member_count": 22,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK231B3MCE1CJ1E7NEJ7GZ.png",
@@ -741,9 +777,9 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 844,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1014,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1015,
       "highest_total_level": 2078,
       "leader_names": [
         "PsyManTV",
@@ -774,8 +810,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 841,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1056,
       "highest_total_level": 2128,
       "leader_names": [
@@ -811,8 +847,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 839,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1270,
       "highest_total_level": 1860,
       "leader_names": [
@@ -831,49 +867,13 @@
       ]
     },
     {
-      "id": 1082,
-      "name": "Remembered",
-      "tag": null,
-      "level": 93,
-      "experience": 8394392,
-      "marks": 325,
-      "season_position": 30,
-      "member_count": 22,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJV939YW1AA7M76BW0BWN6.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 837,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1507,
-      "highest_total_level": 2351,
-      "leader_names": [
-        "WastedPK",
-        "Ra1n",
-        "Clypto",
-        "Cptcrunchza",
-        "Twil",
-        "Cptcrunch",
-        "19TsSharks"
-      ],
-      "top_member_names": [
-        "Twil",
-        "Ra1n",
-        "WastedPK"
-      ]
-    },
-    {
       "id": 265,
       "name": "Mystic Vanguard",
       "tag": "MYS",
       "level": 100,
-      "experience": 50255270,
-      "marks": 310,
-      "season_position": 53,
+      "experience": 50339733,
+      "marks": 313,
+      "season_position": 46,
       "member_count": 22,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK3B42HY0PKJKKW878JDZZ.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J30AEB2JT331ZXDBZJR2JJG5.jpg",
@@ -882,9 +882,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 819,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 828,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1990,
       "highest_total_level": 2388,
       "leader_names": [
@@ -904,7 +904,7 @@
       "name": "Ore Bros",
       "tag": null,
       "level": 100,
-      "experience": 47752582,
+      "experience": 47845887,
       "marks": 296,
       "season_position": 5,
       "member_count": 16,
@@ -916,8 +916,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 814,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1494,
       "highest_total_level": 2027,
       "leader_names": [
@@ -955,10 +955,10 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 808,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1591,
-      "highest_total_level": 2377,
+      "highest_total_level": 2378,
       "leader_names": [
         "Coral",
         "Minutiae",
@@ -976,8 +976,8 @@
       "name": "You Unyielding",
       "tag": null,
       "level": 100,
-      "experience": 43909005,
-      "marks": 246,
+      "experience": 43916354,
+      "marks": 242,
       "season_position": 7,
       "member_count": 21,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
@@ -987,9 +987,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 807,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 804,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1322,
       "highest_total_level": 2425,
       "leader_names": [
@@ -1054,8 +1054,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 779,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1592,
       "highest_total_level": 1971,
       "leader_names": [
@@ -1087,8 +1087,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 776,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1549,
       "highest_total_level": 2271,
       "leader_names": [
@@ -1119,8 +1119,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 776,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1740,
       "highest_total_level": 2248,
       "leader_names": [
@@ -1151,9 +1151,9 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 768,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 938,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 939,
       "highest_total_level": 2132,
       "leader_names": [
         "khj9581"
@@ -1169,8 +1169,8 @@
       "name": "Lacuna",
       "tag": "LAC",
       "level": 100,
-      "experience": 49553080,
-      "marks": 149,
+      "experience": 49555080,
+      "marks": 153,
       "season_position": 2,
       "member_count": 25,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJV939YW1AA7M76BW0BWN6.png",
@@ -1180,9 +1180,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 762,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 765,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1846,
       "highest_total_level": 2270,
       "leader_names": [
@@ -1202,7 +1202,7 @@
       "name": "Guild",
       "tag": null,
       "level": 99,
-      "experience": 14833800,
+      "experience": 14853800,
       "marks": 197,
       "season_position": 33,
       "member_count": 24,
@@ -1214,8 +1214,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 760,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1595,
       "highest_total_level": 2324,
       "leader_names": [
@@ -1236,7 +1236,7 @@
       "level": 97,
       "experience": 13393300,
       "marks": 229,
-      "season_position": 48,
+      "season_position": 49,
       "member_count": 23,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK00JCZV7J2947MN1M2YM9.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J30ADWZTQ5W4W9K1DYKF7EW7.jpg",
@@ -1245,10 +1245,10 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 759,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1059,
+      "activity_score": 758,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1060,
       "highest_total_level": 2271,
       "leader_names": [
         "JonathanWick",
@@ -1279,8 +1279,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 748,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 986,
       "highest_total_level": 1959,
       "leader_names": [
@@ -1311,8 +1311,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 747,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 872,
       "highest_total_level": 1211,
       "leader_names": [
@@ -1343,8 +1343,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 743,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1474,
       "highest_total_level": 2351,
       "leader_names": [
@@ -1407,8 +1407,8 @@
       "name": "Souls Hub",
       "tag": "SLS",
       "level": 98,
-      "experience": 13580423,
-      "marks": 156,
+      "experience": 13625775,
+      "marks": 157,
       "season_position": 10,
       "member_count": 23,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
@@ -1418,9 +1418,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 741,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 742,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1568,
       "highest_total_level": 2158,
       "leader_names": [
@@ -1487,8 +1487,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 730,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1539,
       "highest_total_level": 1962,
       "leader_names": [
@@ -1521,8 +1521,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 727,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1648,
       "highest_total_level": 2259,
       "leader_names": [
@@ -1534,6 +1534,41 @@
         "navashark42",
         "Hulm",
         "Strandelle"
+      ]
+    },
+    {
+      "id": 398,
+      "name": "The Rosarium",
+      "tag": null,
+      "level": 99,
+      "experience": 16220802,
+      "marks": 260,
+      "season_position": 87,
+      "member_count": 19,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5DGBY4AHXNT8S46NZ2V1.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21XF49331HVQMBKEVF8Q2X.png",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 722,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1352,
+      "highest_total_level": 2352,
+      "leader_names": [
+        "Thalguth",
+        "Dravilea",
+        "DiegoPKVigo",
+        "Wyrmshadow",
+        "Thunderhoof",
+        "Vianian"
+      ],
+      "top_member_names": [
+        "DancingRacoon",
+        "Dravilea",
+        "DiegoPKVigo"
       ]
     },
     {
@@ -1572,41 +1607,6 @@
         "Pababam",
         "crocozhulik",
         "Shesterka"
-      ]
-    },
-    {
-      "id": 398,
-      "name": "The Rosarium",
-      "tag": null,
-      "level": 99,
-      "experience": 16219802,
-      "marks": 258,
-      "season_position": 87,
-      "member_count": 19,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5DGBY4AHXNT8S46NZ2V1.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21XF49331HVQMBKEVF8Q2X.png",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 720,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1352,
-      "highest_total_level": 2352,
-      "leader_names": [
-        "Thalguth",
-        "Dravilea",
-        "DiegoPKVigo",
-        "Wyrmshadow",
-        "Thunderhoof",
-        "Vianian"
-      ],
-      "top_member_names": [
-        "DancingRacoon",
-        "Dravilea",
-        "DiegoPKVigo"
       ]
     },
     {
@@ -1660,8 +1660,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 716,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1420,
       "highest_total_level": 2174,
       "leader_names": [
@@ -1718,8 +1718,8 @@
       "name": "Idle Bandits",
       "tag": null,
       "level": 80,
-      "experience": 2431600,
-      "marks": 229,
+      "experience": 2437200,
+      "marks": 235,
       "season_position": 45,
       "member_count": 19,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK4W4DV4S9YCNDNJVP4SAC.png",
@@ -1729,9 +1729,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 691,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 696,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1215,
       "highest_total_level": 1892,
       "leader_names": [
@@ -1764,9 +1764,9 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 689,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1334,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1335,
       "highest_total_level": 2176,
       "leader_names": [
         "Gualtair",
@@ -1776,41 +1776,6 @@
         "SmilingJack",
         "Ziri",
         "Tontog"
-      ]
-    },
-    {
-      "id": 117,
-      "name": "GermanRednecks",
-      "tag": null,
-      "level": 98,
-      "experience": 13879482,
-      "marks": 159,
-      "season_position": 72,
-      "member_count": 24,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZ4HF1V9DR8DWDZHZN64P.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 688,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1659,
-      "highest_total_level": 2220,
-      "leader_names": [
-        "Zumaxer",
-        "Barthog",
-        "Friedensengel",
-        "ScreamIamFire",
-        "ShadowZuma",
-        "Highskill"
-      ],
-      "top_member_names": [
-        "SORTILEGIA",
-        "Barthog",
-        "Friedensengel"
       ]
     },
     {
@@ -1830,8 +1795,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 686,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1137,
       "highest_total_level": 1792,
       "leader_names": [
@@ -1846,6 +1811,41 @@
         "Minor49er",
         "Afishyonadishy",
         "Kyogre"
+      ]
+    },
+    {
+      "id": 117,
+      "name": "GermanRednecks",
+      "tag": null,
+      "level": 98,
+      "experience": 13880482,
+      "marks": 156,
+      "season_position": 73,
+      "member_count": 24,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZ4HF1V9DR8DWDZHZN64P.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 685,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1659,
+      "highest_total_level": 2220,
+      "leader_names": [
+        "Zumaxer",
+        "Barthog",
+        "Friedensengel",
+        "ScreamIamFire",
+        "ShadowZuma",
+        "Highskill"
+      ],
+      "top_member_names": [
+        "SORTILEGIA",
+        "Barthog",
+        "Friedensengel"
       ]
     },
     {
@@ -1900,8 +1900,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 684,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1804,
       "highest_total_level": 2364,
       "leader_names": [
@@ -1939,8 +1939,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 680,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1802,
       "highest_total_level": 2331,
       "leader_names": [
@@ -1955,13 +1955,43 @@
       ]
     },
     {
+      "id": 74,
+      "name": "Ironblood",
+      "tag": null,
+      "level": 100,
+      "experience": 44227183,
+      "marks": 583,
+      "season_position": 242,
+      "member_count": 4,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZ4HF1V9DR8DWDZHZN64P.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J30ADWZTQ5W4W9K1DYKF7EW7.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 678,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 721,
+      "highest_total_level": 2076,
+      "leader_names": [
+        "Yank"
+      ],
+      "top_member_names": [
+        "Yank",
+        "Yanky",
+        "Yanked"
+      ]
+    },
+    {
       "id": 1797,
       "name": "Arohan",
       "tag": null,
       "level": 82,
-      "experience": 3087040,
+      "experience": 3101558,
       "marks": 160,
-      "season_position": 28,
+      "season_position": 29,
       "member_count": 22,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/sZtiOi7YgNv8DhtCjUVwP6eEv28vSF-metaOC5wbmc=-.png",
@@ -1970,11 +2000,11 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 679,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 678,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 735,
-      "highest_total_level": 1335,
+      "highest_total_level": 1336,
       "leader_names": [
         "AresRiu",
         "Clon1",
@@ -2004,36 +2034,6 @@
       ]
     },
     {
-      "id": 74,
-      "name": "Ironblood",
-      "tag": null,
-      "level": 100,
-      "experience": 44227183,
-      "marks": 583,
-      "season_position": 242,
-      "member_count": 4,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZ4HF1V9DR8DWDZHZN64P.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J30ADWZTQ5W4W9K1DYKF7EW7.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 678,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 721,
-      "highest_total_level": 2076,
-      "leader_names": [
-        "Yank"
-      ],
-      "top_member_names": [
-        "Yank",
-        "Yanky",
-        "Yanked"
-      ]
-    },
-    {
       "id": 5,
       "name": "UVPowered",
       "tag": null,
@@ -2050,8 +2050,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 672,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1512,
       "highest_total_level": 2298,
       "leader_names": [
@@ -2072,8 +2072,8 @@
       "name": "END",
       "tag": "END",
       "level": 100,
-      "experience": 72180722,
-      "marks": 50,
+      "experience": 72193222,
+      "marks": 51,
       "season_position": 20,
       "member_count": 25,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK15QV6WQCDERQ80S07DZY.png",
@@ -2083,9 +2083,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 665,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 666,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1946,
       "highest_total_level": 2448,
       "leader_names": [
@@ -2105,6 +2105,38 @@
       ]
     },
     {
+      "id": 751,
+      "name": "Dream Warriors",
+      "tag": null,
+      "level": 100,
+      "experience": 17248600,
+      "marks": 137,
+      "season_position": 22,
+      "member_count": 15,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HXVG90BR3FWZWW9VFQ29NH0X.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 663,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1260,
+      "highest_total_level": 1889,
+      "leader_names": [
+        "xeionX",
+        "Grymweld",
+        "Mightybigfish"
+      ],
+      "top_member_names": [
+        "ClericTycoon",
+        "Grymweld",
+        "LEFTTOE"
+      ]
+    },
+    {
       "id": 153,
       "name": "Kingdom II",
       "tag": null,
@@ -2121,8 +2153,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 662,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1456,
       "highest_total_level": 2232,
       "leader_names": [
@@ -2154,8 +2186,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 661,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1585,
       "highest_total_level": 2179,
       "leader_names": [
@@ -2172,35 +2204,40 @@
       ]
     },
     {
-      "id": 751,
-      "name": "Dream Warriors",
+      "id": 697,
+      "name": "You Rising",
       "tag": null,
       "level": 100,
-      "experience": 17231600,
-      "marks": 133,
-      "season_position": 22,
-      "member_count": 15,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HXVG90BR3FWZWW9VFQ29NH0X.jpg",
+      "experience": 60890901,
+      "marks": 77,
+      "season_position": 6,
+      "member_count": 19,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J30AEMNKX77DWRVD2N24MXQ6.jpg",
       "discovered_from": [
         "manual_arg"
       ],
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 659,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1260,
-      "highest_total_level": 1889,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 2053,
+      "highest_total_level": 2419,
       "leader_names": [
-        "xeionX",
-        "Grymweld",
-        "Mightybigfish"
+        "CairdeCruan",
+        "SilverRevlis",
+        "AimForNuts",
+        "Germa",
+        "gamesVandal",
+        "Xython",
+        "W1lbert",
+        "AYEL"
       ],
       "top_member_names": [
-        "ClericTycoon",
-        "Grymweld",
-        "LEFTTOE"
+        "CairdeCruan",
+        "Ericafade",
+        "SilverRevlis"
       ]
     },
     {
@@ -2238,42 +2275,6 @@
       ]
     },
     {
-      "id": 1086,
-      "name": "Depth 1",
-      "tag": null,
-      "level": 91,
-      "experience": 7414755,
-      "marks": 118,
-      "season_position": 47,
-      "member_count": 23,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWANY8M303VVRQBA25E8E.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 656,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1094,
-      "highest_total_level": 1836,
-      "leader_names": [
-        "Synergex",
-        "Tiklr",
-        "Mantaz",
-        "Pretzu",
-        "Banishedhun",
-        "Firehun",
-        "TopZ"
-      ],
-      "top_member_names": [
-        "Tiklr",
-        "Mantaz",
-        "RavenTrickster"
-      ]
-    },
-    {
       "id": 611,
       "name": "Los Toxicos",
       "tag": null,
@@ -2306,40 +2307,39 @@
       ]
     },
     {
-      "id": 697,
-      "name": "You Rising",
+      "id": 1086,
+      "name": "Depth 1",
       "tag": null,
-      "level": 100,
-      "experience": 60888401,
-      "marks": 72,
-      "season_position": 6,
-      "member_count": 19,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J30AEMNKX77DWRVD2N24MXQ6.jpg",
+      "level": 91,
+      "experience": 7414755,
+      "marks": 118,
+      "season_position": 48,
+      "member_count": 23,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWANY8M303VVRQBA25E8E.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg",
       "discovered_from": [
         "manual_arg"
       ],
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 655,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 2053,
-      "highest_total_level": 2419,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1094,
+      "highest_total_level": 1836,
       "leader_names": [
-        "CairdeCruan",
-        "SilverRevlis",
-        "AimForNuts",
-        "Germa",
-        "gamesVandal",
-        "Xython",
-        "W1lbert",
-        "AYEL"
+        "Synergex",
+        "Tiklr",
+        "Mantaz",
+        "Pretzu",
+        "Banishedhun",
+        "Firehun",
+        "TopZ"
       ],
       "top_member_names": [
-        "CairdeCruan",
-        "Ericafade",
-        "SilverRevlis"
+        "Tiklr",
+        "Mantaz",
+        "RavenTrickster"
       ]
     },
     {
@@ -2359,8 +2359,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 654,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1610,
       "highest_total_level": 2087,
       "leader_names": [
@@ -2411,6 +2411,44 @@
       ]
     },
     {
+      "id": 1184,
+      "name": "Dream Engineers",
+      "tag": null,
+      "level": 88,
+      "experience": 5588424,
+      "marks": 85,
+      "season_position": 11,
+      "member_count": 22,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 651,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1480,
+      "highest_total_level": 2112,
+      "leader_names": [
+        "Lukas",
+        "Alexisminer",
+        "AlexisSanchez",
+        "Broldesev",
+        "Asami333",
+        "Sparkk",
+        "AlexBro",
+        "FranziskaSis",
+        "AlexisFisher"
+      ],
+      "top_member_names": [
+        "Asheara",
+        "Ulvurul",
+        "SolaAnima"
+      ]
+    },
+    {
       "id": 1228,
       "name": "WereAllNewOnce",
       "tag": null,
@@ -2443,81 +2481,6 @@
       ]
     },
     {
-      "id": 1184,
-      "name": "Dream Engineers",
-      "tag": null,
-      "level": 88,
-      "experience": 5544995,
-      "marks": 84,
-      "season_position": 11,
-      "member_count": 22,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 650,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1480,
-      "highest_total_level": 2112,
-      "leader_names": [
-        "Lukas",
-        "Alexisminer",
-        "AlexisSanchez",
-        "Broldesev",
-        "Asami333",
-        "Sparkk",
-        "AlexBro",
-        "FranziskaSis",
-        "AlexisFisher"
-      ],
-      "top_member_names": [
-        "Asheara",
-        "Ulvurul",
-        "SolaAnima"
-      ]
-    },
-    {
-      "id": 1476,
-      "name": "Vitiis Exilii",
-      "tag": "HEX",
-      "level": 93,
-      "experience": 8772520,
-      "marks": 120,
-      "season_position": 14,
-      "member_count": 16,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJYNQJC9TGDRFCFR7T5HYW.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JRG836PV4T682KVS1CD2EJFQ.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 647,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1560,
-      "highest_total_level": 2077,
-      "leader_names": [
-        "Fauxibles",
-        "Foibles",
-        "Bitsy",
-        "Fryer",
-        "Prospector",
-        "GoingSolo",
-        "Kokki",
-        "ManySense"
-      ],
-      "top_member_names": [
-        "Foibles",
-        "Bitsy",
-        "Chaosgaia"
-      ]
-    },
-    {
       "id": 45,
       "name": "Celestial",
       "tag": null,
@@ -2534,8 +2497,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 644,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 968,
       "highest_total_level": 2140,
       "leader_names": [
@@ -2571,8 +2534,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 642,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1582,
       "highest_total_level": 2083,
       "leader_names": [
@@ -2591,8 +2554,8 @@
       "name": "Brotherhood",
       "tag": null,
       "level": 100,
-      "experience": 25548683,
-      "marks": 35,
+      "experience": 25551183,
+      "marks": 40,
       "season_position": 23,
       "member_count": 23,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5452EQ13YASQDA59V4VG.png",
@@ -2602,9 +2565,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 636,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 640,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1565,
       "highest_total_level": 2114,
       "leader_names": [
@@ -2624,8 +2587,8 @@
       "name": "Cursed Dreamers",
       "tag": null,
       "level": 94,
-      "experience": 9880500,
-      "marks": 95,
+      "experience": 9881000,
+      "marks": 96,
       "season_position": 57,
       "member_count": 23,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
@@ -2635,9 +2598,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 635,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 636,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1283,
       "highest_total_level": 2268,
       "leader_names": [
@@ -2650,6 +2613,43 @@
         "IronVitli",
         "Jongleur",
         "iCursed"
+      ]
+    },
+    {
+      "id": 1476,
+      "name": "Vitiis Exilii",
+      "tag": "HEX",
+      "level": 93,
+      "experience": 8772520,
+      "marks": 96,
+      "season_position": 14,
+      "member_count": 16,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJYNQJC9TGDRFCFR7T5HYW.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JRG836PV4T682KVS1CD2EJFQ.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 627,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1560,
+      "highest_total_level": 2077,
+      "leader_names": [
+        "Fauxibles",
+        "Foibles",
+        "Bitsy",
+        "Fryer",
+        "Prospector",
+        "GoingSolo",
+        "Kokki",
+        "ManySense"
+      ],
+      "top_member_names": [
+        "Foibles",
+        "Bitsy",
+        "Chaosgaia"
       ]
     },
     {
@@ -2724,81 +2724,6 @@
       ]
     },
     {
-      "id": 561,
-      "name": "Inferno 666",
-      "tag": "666",
-      "level": 84,
-      "experience": 3770200,
-      "marks": 90,
-      "season_position": 49,
-      "member_count": 23,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/sZtiOi7YgNv8DhtCjUVwP6eEv28vSF-metaOC5wbmc=-.png",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 614,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 824,
-      "highest_total_level": 1973,
-      "leader_names": [
-        "Fire666",
-        "Goddess1",
-        "ELIXIR",
-        "PoisonIVY1",
-        "SCARLETwitch1",
-        "xXWhiteWolfXx",
-        "Solvier",
-        "MotionlessRK",
-        "Amphets",
-        "Lunarosewolfe"
-      ],
-      "top_member_names": [
-        "Fire666",
-        "Goddess1",
-        "ELIXIR"
-      ]
-    },
-    {
-      "id": 632,
-      "name": "Buffalo Bans",
-      "tag": null,
-      "level": 87,
-      "experience": 4992000,
-      "marks": 156,
-      "season_position": 46,
-      "member_count": 14,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJYNQJC9TGDRFCFR7T5HYW.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/sZtiOi7YgNv8DhtCjUVwP6eEv28vSF-metaOC5wbmc=-.png",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 614,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1611,
-      "highest_total_level": 1990,
-      "leader_names": [
-        "GrimaBan",
-        "Tenefix",
-        "Lokhlass",
-        "KyrbBanished",
-        "Anaya",
-        "Corinthien",
-        "Erg0tBanished"
-      ],
-      "top_member_names": [
-        "Madrek",
-        "Anaya",
-        "GrimaBan"
-      ]
-    },
-    {
       "id": 390,
       "name": "MagicsOfTheSkye",
       "tag": null,
@@ -2830,6 +2755,115 @@
       ]
     },
     {
+      "id": 561,
+      "name": "Inferno 666",
+      "tag": "666",
+      "level": 84,
+      "experience": 3770200,
+      "marks": 90,
+      "season_position": 50,
+      "member_count": 23,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/sZtiOi7YgNv8DhtCjUVwP6eEv28vSF-metaOC5wbmc=-.png",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 613,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 824,
+      "highest_total_level": 1974,
+      "leader_names": [
+        "Fire666",
+        "Goddess1",
+        "ELIXIR",
+        "PoisonIVY1",
+        "SCARLETwitch1",
+        "xXWhiteWolfXx",
+        "Solvier",
+        "MotionlessRK",
+        "Amphets",
+        "Lunarosewolfe"
+      ],
+      "top_member_names": [
+        "Fire666",
+        "Goddess1",
+        "ELIXIR"
+      ]
+    },
+    {
+      "id": 632,
+      "name": "Buffalo Bans",
+      "tag": null,
+      "level": 87,
+      "experience": 4992000,
+      "marks": 156,
+      "season_position": 47,
+      "member_count": 14,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJYNQJC9TGDRFCFR7T5HYW.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/sZtiOi7YgNv8DhtCjUVwP6eEv28vSF-metaOC5wbmc=-.png",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 613,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1611,
+      "highest_total_level": 1990,
+      "leader_names": [
+        "GrimaBan",
+        "Tenefix",
+        "Lokhlass",
+        "KyrbBanished",
+        "Anaya",
+        "Corinthien",
+        "Erg0tBanished"
+      ],
+      "top_member_names": [
+        "Madrek",
+        "Anaya",
+        "GrimaBan"
+      ]
+    },
+    {
+      "id": 1068,
+      "name": "La Guilde FR",
+      "tag": null,
+      "level": 83,
+      "experience": 3401100,
+      "marks": 152,
+      "season_position": 90,
+      "member_count": 22,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK4C498AAXFAR3NB3DA12E.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 613,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 835,
+      "highest_total_level": 1939,
+      "leader_names": [
+        "Ulkanos",
+        "Akanthor",
+        "Patricia",
+        "Dianaa",
+        "Naomiee"
+      ],
+      "top_member_names": [
+        "Akanthor",
+        "PlayFun",
+        "NombrilBORG"
+      ]
+    },
+    {
       "id": 1280,
       "name": "fun",
       "tag": null,
@@ -2846,8 +2880,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 612,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 841,
       "highest_total_level": 1389,
       "leader_names": [
@@ -2878,8 +2912,8 @@
       "name": "Jupiter",
       "tag": null,
       "level": 100,
-      "experience": 43264968,
-      "marks": 35,
+      "experience": 43269468,
+      "marks": 39,
       "season_position": 58,
       "member_count": 24,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5DGBY4AHXNT8S46NZ2V1.png",
@@ -2889,9 +2923,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 608,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 611,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1986,
       "highest_total_level": 2500,
       "leader_names": [
@@ -2904,40 +2938,6 @@
         "Exogor",
         "B4umschmus3r",
         "Want"
-      ]
-    },
-    {
-      "id": 1068,
-      "name": "La Guilde FR",
-      "tag": null,
-      "level": 83,
-      "experience": 3399100,
-      "marks": 148,
-      "season_position": 92,
-      "member_count": 22,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK4C498AAXFAR3NB3DA12E.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 608,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 835,
-      "highest_total_level": 1938,
-      "leader_names": [
-        "Ulkanos",
-        "Akanthor",
-        "Patricia",
-        "Dianaa",
-        "Naomiee"
-      ],
-      "top_member_names": [
-        "Akanthor",
-        "PlayFun",
-        "NombrilBORG"
       ]
     },
     {
@@ -2957,8 +2957,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 605,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 953,
       "highest_total_level": 1533,
       "leader_names": [
@@ -2994,8 +2994,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 602,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1444,
       "highest_total_level": 2317,
       "leader_names": [
@@ -3033,8 +3033,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 596,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1194,
       "highest_total_level": 1913,
       "leader_names": [
@@ -3091,8 +3091,8 @@
       "name": "Forgotten Watch",
       "tag": null,
       "level": 100,
-      "experience": 37487600,
-      "marks": 2,
+      "experience": 37508600,
+      "marks": 4,
       "season_position": 18,
       "member_count": 18,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK3P8VBF5WH6Z7WKVKX2KF.png",
@@ -3102,9 +3102,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 580,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 581,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1786,
       "highest_total_level": 2262,
       "leader_names": [
@@ -3136,8 +3136,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 577,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 967,
       "highest_total_level": 1864,
       "leader_names": [
@@ -3173,8 +3173,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 567,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1173,
       "highest_total_level": 1998,
       "leader_names": [
@@ -3244,8 +3244,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 566,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1105,
       "highest_total_level": 1736,
       "leader_names": [
@@ -3325,7 +3325,7 @@
       "name": "Dream Chasers",
       "tag": null,
       "level": 92,
-      "experience": 8196800,
+      "experience": 8203500,
       "marks": 76,
       "season_position": 54,
       "member_count": 13,
@@ -3337,9 +3337,9 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 548,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 907,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 908,
       "highest_total_level": 1896,
       "leader_names": [
         "SarcasperAlt",
@@ -3353,45 +3353,12 @@
       ]
     },
     {
-      "id": 1106,
-      "name": "Dream Angels",
-      "tag": null,
-      "level": 74,
-      "experience": 1458500,
-      "marks": 73,
-      "season_position": 62,
-      "member_count": 21,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 548,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 547,
-      "highest_total_level": 994,
-      "leader_names": [
-        "LukiBeast",
-        "NewlDaFifth",
-        "GrymBeast",
-        "GrymTamer"
-      ],
-      "top_member_names": [
-        "BoogiemanKram",
-        "L0stFr0mLight",
-        "chichi"
-      ]
-    },
-    {
       "id": 171,
       "name": "Dream Raiders",
       "tag": null,
       "level": 100,
-      "experience": 24476574,
-      "marks": 149,
+      "experience": 24477574,
+      "marks": 147,
       "season_position": 86,
       "member_count": 6,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
@@ -3401,9 +3368,9 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 545,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "activity_score": 544,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1405,
       "highest_total_level": 2232,
       "leader_names": [
@@ -3432,8 +3399,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 543,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 940,
       "highest_total_level": 2104,
       "leader_names": [
@@ -3469,10 +3436,10 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 543,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 990,
-      "highest_total_level": 1962,
+      "highest_total_level": 1963,
       "leader_names": [
         "Mashle",
         "Mashli",
@@ -3491,14 +3458,47 @@
       ]
     },
     {
+      "id": 1106,
+      "name": "Dream Angels",
+      "tag": null,
+      "level": 74,
+      "experience": 1458800,
+      "marks": 73,
+      "season_position": 62,
+      "member_count": 19,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 534,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 543,
+      "highest_total_level": 809,
+      "leader_names": [
+        "LukiBeast",
+        "NewlDaFifth",
+        "GrymBeast",
+        "GrymTamer"
+      ],
+      "top_member_names": [
+        "L0stFr0mLight",
+        "chichi",
+        "flustered"
+      ]
+    },
+    {
       "id": 1889,
       "name": "Scarlet Moon",
       "tag": null,
       "level": 63,
-      "experience": 492600,
-      "marks": 54,
+      "experience": 494100,
+      "marks": 57,
       "season_position": 39,
-      "member_count": 22,
+      "member_count": 21,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21YQ25MD3WHWS8VMHNSDHM.png",
       "discovered_from": [
@@ -3506,21 +3506,21 @@
       ],
       "zones": [],
       "refresh_tier": "hot",
-      "activity_score": 536,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 696,
+      "activity_score": 531,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 700,
       "highest_total_level": 1428,
       "leader_names": [
         "SamekoSaba",
-        "CoalEveryday",
         "Lanny",
-        "WendyMarvell"
+        "WendyMarvell",
+        "CoalEveryday"
       ],
       "top_member_names": [
         "SamekoSaba",
-        "CoalEveryday",
-        "Lanny"
+        "Lanny",
+        "WendyMarvell"
       ]
     },
     {
@@ -3540,8 +3540,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 525,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1295,
       "highest_total_level": 1615,
       "leader_names": [
@@ -3572,9 +3572,9 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 525,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 951,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 952,
       "highest_total_level": 1749,
       "leader_names": [
         "RiddledAardvark",
@@ -3604,8 +3604,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 523,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1144,
       "highest_total_level": 2034,
       "leader_names": [
@@ -3639,8 +3639,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 521,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1650,
       "highest_total_level": 2337,
       "leader_names": [
@@ -3676,8 +3676,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 519,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1210,
       "highest_total_level": 1709,
       "leader_names": [
@@ -3773,8 +3773,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 513,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1279,
       "highest_total_level": 1860,
       "leader_names": [
@@ -3785,6 +3785,41 @@
         "ShinigamiEran",
         "Silvabullet",
         "Format"
+      ]
+    },
+    {
+      "id": 1540,
+      "name": "Elites of None",
+      "tag": null,
+      "level": 82,
+      "experience": 2974500,
+      "marks": 37,
+      "season_position": 41,
+      "member_count": 14,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/LGaWmxfPOyThkGfWJrQXvphfToFubL-metac3BhY2UtMS5qcGc=-.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 512,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1145,
+      "highest_total_level": 1432,
+      "leader_names": [
+        "MOSFET",
+        "Nightbloomz",
+        "Bevy",
+        "Bevysan",
+        "Zetra",
+        "Lawin"
+      ],
+      "top_member_names": [
+        "Fenrirsulfur",
+        "Nightbloomz",
+        "Swissek"
       ]
     },
     {
@@ -3804,8 +3839,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 511,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 742,
       "highest_total_level": 1266,
       "leader_names": [
@@ -3817,41 +3852,6 @@
         "Kentaro",
         "SirAlias",
         "MMTAZ"
-      ]
-    },
-    {
-      "id": 1540,
-      "name": "Elites of None",
-      "tag": null,
-      "level": 82,
-      "experience": 2967500,
-      "marks": 36,
-      "season_position": 42,
-      "member_count": 14,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/LGaWmxfPOyThkGfWJrQXvphfToFubL-metac3BhY2UtMS5qcGc=-.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 510,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1145,
-      "highest_total_level": 1432,
-      "leader_names": [
-        "MOSFET",
-        "Nightbloomz",
-        "Bevy",
-        "Bevysan",
-        "Zetra",
-        "Lawin"
-      ],
-      "top_member_names": [
-        "Fenrirsulfur",
-        "Nightbloomz",
-        "Swissek"
       ]
     },
     {
@@ -3871,8 +3871,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 508,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 978,
       "highest_total_level": 1424,
       "leader_names": [
@@ -3971,8 +3971,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 495,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 883,
       "highest_total_level": 2358,
       "leader_names": [
@@ -4008,8 +4008,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 495,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1223,
       "highest_total_level": 1958,
       "leader_names": [
@@ -4071,8 +4071,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 490,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1619,
       "highest_total_level": 2189,
       "leader_names": [
@@ -4102,8 +4102,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 489,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1011,
       "highest_total_level": 1836,
       "leader_names": [
@@ -4187,6 +4187,37 @@
       ]
     },
     {
+      "id": 1542,
+      "name": "Adepts of None",
+      "tag": null,
+      "level": 78,
+      "experience": 2088200,
+      "marks": 42,
+      "season_position": 55,
+      "member_count": 13,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KMKAPV3WKY3T2YEE89ZTQVC6.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 485,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 792,
+      "highest_total_level": 1531,
+      "leader_names": [
+        "Thexann",
+        "Sanester"
+      ],
+      "top_member_names": [
+        "Thexann",
+        "DireWolf",
+        "CoMiner"
+      ]
+    },
+    {
       "id": 66,
       "name": "The Black Lung",
       "tag": null,
@@ -4234,8 +4265,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 480,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 778,
       "highest_total_level": 1009,
       "leader_names": [
@@ -4266,10 +4297,10 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 478,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1513,
-      "highest_total_level": 2038,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1514,
+      "highest_total_level": 2046,
       "leader_names": [
         "PKSSylveonCurse",
         "AbyssalStorm",
@@ -4282,37 +4313,6 @@
         "Fr0z3nW1ngs",
         "iAmRed",
         "PKSSylveonCurse"
-      ]
-    },
-    {
-      "id": 1542,
-      "name": "Adepts of None",
-      "tag": null,
-      "level": 78,
-      "experience": 2088200,
-      "marks": 42,
-      "season_position": 55,
-      "member_count": 12,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KMKAPV3WKY3T2YEE89ZTQVC6.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 478,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 798,
-      "highest_total_level": 1531,
-      "leader_names": [
-        "Thexann",
-        "Sanester"
-      ],
-      "top_member_names": [
-        "Thexann",
-        "DireWolf",
-        "CoMiner"
       ]
     },
     {
@@ -4395,8 +4395,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 473,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1170,
       "highest_total_level": 1838,
       "leader_names": [
@@ -4492,8 +4492,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 469,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1286,
       "highest_total_level": 1893,
       "leader_names": [
@@ -4558,8 +4558,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 465,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1558,
       "highest_total_level": 2132,
       "leader_names": [
@@ -4681,8 +4681,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 463,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 994,
       "highest_total_level": 1878,
       "leader_names": [
@@ -4718,8 +4718,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 461,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 878,
       "highest_total_level": 1822,
       "leader_names": [
@@ -4753,8 +4753,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 460,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 652,
       "highest_total_level": 2001,
       "leader_names": [
@@ -4784,8 +4784,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 458,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1414,
       "highest_total_level": 2039,
       "leader_names": [
@@ -4823,8 +4823,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 458,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1340,
       "highest_total_level": 2212,
       "leader_names": [
@@ -4992,8 +4992,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 450,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 673,
       "highest_total_level": 1527,
       "leader_names": [
@@ -5063,8 +5063,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 449,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1065,
       "highest_total_level": 1490,
       "leader_names": [
@@ -5129,8 +5129,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 447,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 619,
       "highest_total_level": 1402,
       "leader_names": [
@@ -5161,8 +5161,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 439,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1406,
       "highest_total_level": 2108,
       "leader_names": [
@@ -5225,8 +5225,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 437,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1334,
       "highest_total_level": 1715,
       "leader_names": [
@@ -5259,8 +5259,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 434,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 807,
       "highest_total_level": 2045,
       "leader_names": [
@@ -5357,9 +5357,9 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 432,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1554,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1555,
       "highest_total_level": 2095,
       "leader_names": [
         "Dotoroni",
@@ -5390,8 +5390,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 432,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1785,
       "highest_total_level": 2089,
       "leader_names": [
@@ -5455,8 +5455,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 428,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1480,
       "highest_total_level": 1941,
       "leader_names": [
@@ -5524,8 +5524,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 427,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1558,
       "highest_total_level": 1610,
       "leader_names": [
@@ -5572,7 +5572,7 @@
       "name": "Seekers of None",
       "tag": null,
       "level": 73,
-      "experience": 1355500,
+      "experience": 1356000,
       "marks": 21,
       "season_position": 59,
       "member_count": 9,
@@ -5584,8 +5584,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 423,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 664,
       "highest_total_level": 1460,
       "leader_names": [
@@ -5747,8 +5747,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 415,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1694,
       "highest_total_level": 2095,
       "leader_names": [
@@ -5781,8 +5781,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 415,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 936,
       "highest_total_level": 1656,
       "leader_names": [
@@ -5813,8 +5813,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 413,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1269,
       "highest_total_level": 1735,
       "leader_names": [
@@ -5852,10 +5852,10 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 413,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 950,
-      "highest_total_level": 2097,
+      "highest_total_level": 2098,
       "leader_names": [
         "Bife",
         "Tankao"
@@ -5916,8 +5916,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 412,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1483,
       "highest_total_level": 2075,
       "leader_names": [
@@ -5953,8 +5953,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 411,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1757,
       "highest_total_level": 2128,
       "leader_names": [
@@ -5985,8 +5985,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 411,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1166,
       "highest_total_level": 1970,
       "leader_names": [
@@ -5997,6 +5997,38 @@
         "R1CO",
         "Ricus",
         "TychuAlt"
+      ]
+    },
+    {
+      "id": 948,
+      "name": "Kaas",
+      "tag": null,
+      "level": 75,
+      "experience": 1494300,
+      "marks": 66,
+      "season_position": 70,
+      "member_count": 3,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJX5ZRT45AZ8R1VY5JH5SN.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH3HBF1RSFHWW3452YPPWC.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 411,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 1760,
+      "highest_total_level": 2005,
+      "leader_names": [
+        "syanos",
+        "ArisuAscending",
+        "Rymo"
+      ],
+      "top_member_names": [
+        "syanos",
+        "Rymo",
+        "ArisuAscending"
       ]
     },
     {
@@ -6048,8 +6080,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 409,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1566,
       "highest_total_level": 2098,
       "leader_names": [
@@ -6063,38 +6095,6 @@
         "DeviousVendetta",
         "Vitharr",
         "SirTurtle"
-      ]
-    },
-    {
-      "id": 948,
-      "name": "Kaas",
-      "tag": null,
-      "level": 74,
-      "experience": 1492200,
-      "marks": 66,
-      "season_position": 70,
-      "member_count": 3,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJX5ZRT45AZ8R1VY5JH5SN.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH3HBF1RSFHWW3452YPPWC.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 409,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 1760,
-      "highest_total_level": 2005,
-      "leader_names": [
-        "syanos",
-        "ArisuAscending",
-        "Rymo"
-      ],
-      "top_member_names": [
-        "syanos",
-        "Rymo",
-        "ArisuAscending"
       ]
     },
     {
@@ -6214,8 +6214,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 405,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1060,
       "highest_total_level": 1979,
       "leader_names": [
@@ -6246,10 +6246,10 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 404,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 661,
-      "highest_total_level": 661,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 662,
+      "highest_total_level": 662,
       "leader_names": [
         "iYank"
       ],
@@ -6274,8 +6274,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 403,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 956,
       "highest_total_level": 1989,
       "leader_names": [
@@ -6309,8 +6309,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 401,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1361,
       "highest_total_level": 1766,
       "leader_names": [
@@ -6340,8 +6340,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 399,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 976,
       "highest_total_level": 2076,
       "leader_names": [
@@ -6475,8 +6475,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 393,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1669,
       "highest_total_level": 1691,
       "leader_names": [
@@ -6505,8 +6505,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 393,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 864,
       "highest_total_level": 2165,
       "leader_names": [
@@ -6542,8 +6542,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 392,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1430,
       "highest_total_level": 1901,
       "leader_names": [
@@ -7070,8 +7070,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 370,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1001,
       "highest_total_level": 2020,
       "leader_names": [
@@ -7103,8 +7103,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 368,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1142,
       "highest_total_level": 2108,
       "leader_names": [
@@ -7201,8 +7201,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 366,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 904,
       "highest_total_level": 1587,
       "leader_names": [
@@ -7265,8 +7265,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 365,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 945,
       "highest_total_level": 1511,
       "leader_names": [
@@ -7447,8 +7447,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 362,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1341,
       "highest_total_level": 2034,
       "leader_names": [
@@ -7586,8 +7586,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 361,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 755,
       "highest_total_level": 1187,
       "leader_names": [
@@ -7651,8 +7651,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 360,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 805,
       "highest_total_level": 1627,
       "leader_names": [
@@ -7726,8 +7726,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 357,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1073,
       "highest_total_level": 1587,
       "leader_names": [
@@ -7827,8 +7827,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 354,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 890,
       "highest_total_level": 1224,
       "leader_names": [
@@ -7860,8 +7860,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 354,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1429,
       "highest_total_level": 2077,
       "leader_names": [
@@ -7892,8 +7892,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 354,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1212,
       "highest_total_level": 1952,
       "leader_names": [
@@ -8054,10 +8054,10 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 351,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1205,
-      "highest_total_level": 2112,
+      "highest_total_level": 2113,
       "leader_names": [
         "XBajakX",
         "Chaoticpanda",
@@ -8087,8 +8087,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 350,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1324,
       "highest_total_level": 1625,
       "leader_names": [
@@ -8117,8 +8117,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 350,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1175,
       "highest_total_level": 1487,
       "leader_names": [
@@ -8246,8 +8246,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 346,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1002,
       "highest_total_level": 1240,
       "leader_names": [
@@ -8277,8 +8277,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 346,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1122,
       "highest_total_level": 1499,
       "leader_names": [
@@ -8375,8 +8375,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 340,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 791,
       "highest_total_level": 1238,
       "leader_names": [
@@ -8409,8 +8409,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 339,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 748,
       "highest_total_level": 1276,
       "leader_names": [
@@ -8485,8 +8485,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 338,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 995,
       "highest_total_level": 1669,
       "leader_names": [
@@ -8516,8 +8516,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 337,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 868,
       "highest_total_level": 1601,
       "leader_names": [
@@ -8578,8 +8578,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 336,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 792,
       "highest_total_level": 1455,
       "leader_names": [
@@ -9029,8 +9029,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 330,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1067,
       "highest_total_level": 1632,
       "leader_names": [
@@ -9065,8 +9065,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 330,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 672,
       "highest_total_level": 1002,
       "leader_names": [
@@ -9101,8 +9101,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 328,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 704,
       "highest_total_level": 1538,
       "leader_names": [
@@ -9229,8 +9229,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 327,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1105,
       "highest_total_level": 1644,
       "leader_names": [
@@ -9497,8 +9497,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 323,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 671,
       "highest_total_level": 1083,
       "leader_names": [
@@ -9594,8 +9594,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 319,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 777,
       "highest_total_level": 1669,
       "leader_names": [
@@ -9703,8 +9703,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 317,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 939,
       "highest_total_level": 1983,
       "leader_names": [
@@ -9734,8 +9734,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 317,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1012,
       "highest_total_level": 1175,
       "leader_names": [
@@ -9831,8 +9831,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 315,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 946,
       "highest_total_level": 1564,
       "leader_names": [
@@ -9898,8 +9898,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 314,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 765,
       "highest_total_level": 1453,
       "leader_names": [
@@ -9992,8 +9992,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 313,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 856,
       "highest_total_level": 1840,
       "leader_names": [
@@ -10092,8 +10092,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 312,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 804,
       "highest_total_level": 1612,
       "leader_names": [
@@ -10615,8 +10615,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 302,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 533,
       "highest_total_level": 874,
       "leader_names": [
@@ -10854,6 +10854,37 @@
         "DB4D",
         "Scheintod",
         "CoCoPebblz"
+      ]
+    },
+    {
+      "id": 554,
+      "name": "Dream Bandits",
+      "tag": null,
+      "level": 93,
+      "experience": 8474700,
+      "marks": 3,
+      "season_position": 199,
+      "member_count": 6,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
+      "background_url": "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg",
+      "discovered_from": [
+        "manual_arg"
+      ],
+      "zones": [],
+      "refresh_tier": "hot",
+      "activity_score": 298,
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
+      "average_total_level": 665,
+      "highest_total_level": 998,
+      "leader_names": [
+        "Alexischiller",
+        "Ziibez"
+      ],
+      "top_member_names": [
+        "Ziibez",
+        "Medika",
+        "Klassics"
       ]
     },
     {
@@ -11098,8 +11129,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 295,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1029,
       "highest_total_level": 1364,
       "leader_names": [
@@ -11405,37 +11436,6 @@
       ]
     },
     {
-      "id": 554,
-      "name": "Dream Bandits",
-      "tag": null,
-      "level": 93,
-      "experience": 8474700,
-      "marks": 3,
-      "season_position": 199,
-      "member_count": 5,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg",
-      "discovered_from": [
-        "manual_arg"
-      ],
-      "zones": [],
-      "refresh_tier": "hot",
-      "activity_score": 291,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
-      "average_total_level": 828,
-      "highest_total_level": 998,
-      "leader_names": [
-        "LukiCreature",
-        "Ziibez"
-      ],
-      "top_member_names": [
-        "Ziibez",
-        "Medika",
-        "Klassics"
-      ]
-    },
-    {
       "id": 652,
       "name": "TttH",
       "tag": null,
@@ -11452,8 +11452,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 291,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 719,
       "highest_total_level": 1615,
       "leader_names": [
@@ -11515,8 +11515,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 290,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 1198,
       "highest_total_level": 1552,
       "leader_names": [
@@ -11617,8 +11617,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 289,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 683,
       "highest_total_level": 1570,
       "leader_names": [
@@ -11810,8 +11810,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 287,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 343,
       "highest_total_level": 942,
       "leader_names": [
@@ -12230,8 +12230,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 284,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 909,
       "highest_total_level": 1474,
       "leader_names": [
@@ -12454,8 +12454,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 282,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 771,
       "highest_total_level": 1337,
       "leader_names": [
@@ -13766,8 +13766,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 265,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 970,
       "highest_total_level": 1086,
       "leader_names": [
@@ -14118,8 +14118,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 261,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 602,
       "highest_total_level": 1299,
       "leader_names": [
@@ -14737,8 +14737,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 256,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 599,
       "highest_total_level": 1105,
       "leader_names": [
@@ -15862,8 +15862,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 242,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": 528,
       "highest_total_level": 1197,
       "leader_names": [
@@ -52138,8 +52138,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52162,8 +52162,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52186,8 +52186,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52210,8 +52210,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52234,8 +52234,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52258,8 +52258,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52282,8 +52282,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52306,8 +52306,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52330,8 +52330,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52354,8 +52354,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52378,8 +52378,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52402,8 +52402,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52426,8 +52426,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52450,8 +52450,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52474,8 +52474,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52498,8 +52498,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52522,8 +52522,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52546,8 +52546,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
@@ -52570,8 +52570,8 @@
       "zones": [],
       "refresh_tier": "hot",
       "activity_score": 0,
-      "last_info_fetch_at": "2026-12-17T18:02:19.728Z",
-      "last_members_fetch_at": "2026-12-17T18:02:19.728Z",
+      "last_info_fetch_at": "2026-12-17T22:25:56.548Z",
+      "last_members_fetch_at": "2026-12-17T22:25:56.548Z",
       "average_total_level": null,
       "highest_total_level": null,
       "leader_names": [],
