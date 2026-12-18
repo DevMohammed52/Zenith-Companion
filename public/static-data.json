@@ -4922,8 +4922,8 @@
         }
       ],
       "status": "READY_FOR_LOBBY",
-      "battle_starts_at": "2026-12-18T15:17:38+00:00",
-      "battle_ends_at": "2026-12-18T15:27:38+00:00"
+      "battle_starts_at": "2026-12-18T23:28:40+00:00",
+      "battle_ends_at": "2026-12-18T23:38:40+00:00"
     },
     {
       "id": 6,
@@ -5394,6 +5394,86 @@
       "status": "READY_FOR_LOBBY",
       "battle_starts_at": "2026-12-18T16:49:46+00:00",
       "battle_ends_at": "2026-12-18T17:14:46+00:00"
+    },
+    {
+      "id": 12,
+      "name": "Voloris",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/xIcBS0kz0Ndi6Ulj6TOV8GYkQqutBd-metaZWxmbWFuLnBuZw==-.png",
+      "level": 10,
+      "location": {
+        "id": 12,
+        "name": "Yulewood Glades"
+      },
+      "loot": [
+        {
+          "hashed_item_id": "3R0qXalLlzv6NAbn8DBg",
+          "name": "Yule Token",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/hPa1wnQpYQugP1ETOgUr4Hu7AgqW5S-metaeXVsZS10b2tlbi5wbmc=-.png",
+          "quality": "STANDARD",
+          "quantity": 10,
+          "chance": 19.95
+        },
+        {
+          "hashed_item_id": "vjoJW96Y8W19N3RaAylw",
+          "name": "Yule Token (Untradable)",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/hPa1wnQpYQugP1ETOgUr4Hu7AgqW5S-metaeXVsZS10b2tlbi5wbmc=-.png",
+          "quality": "STANDARD",
+          "quantity": 10,
+          "chance": 80
+        },
+        {
+          "hashed_item_id": "GZ2J71yYKb46NMmjbown",
+          "name": "Snowlight",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/MpKjV3YtloXLqoRvvLKpJVKYiWwizJsOqZCNaf4U.png",
+          "quality": "MYTHIC",
+          "quantity": 1,
+          "chance": 0.05
+        }
+      ],
+      "status": "READY_FOR_LOBBY",
+      "battle_starts_at": "2026-12-18T16:04:30+00:00",
+      "battle_ends_at": "2026-12-18T16:05:50+00:00",
+      "_source": "live_world_boss_api"
+    },
+    {
+      "id": 16,
+      "name": "Glacivor",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01JF7QA20GAVM4PVEVHCA2DZ3Z.png",
+      "level": 60,
+      "location": {
+        "id": 12,
+        "name": "Yulewood Glades"
+      },
+      "loot": [
+        {
+          "hashed_item_id": "3R0qXalLlzv6NAbn8DBg",
+          "name": "Yule Token",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/hPa1wnQpYQugP1ETOgUr4Hu7AgqW5S-metaeXVsZS10b2tlbi5wbmc=-.png",
+          "quality": "STANDARD",
+          "quantity": 25,
+          "chance": 29.8
+        },
+        {
+          "hashed_item_id": "vjoJW96Y8W19N3RaAylw",
+          "name": "Yule Token (Untradable)",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/hPa1wnQpYQugP1ETOgUr4Hu7AgqW5S-metaeXVsZS10b2tlbi5wbmc=-.png",
+          "quality": "STANDARD",
+          "quantity": 25,
+          "chance": 70
+        },
+        {
+          "hashed_item_id": "GZ2J71yYKb46NMmjbown",
+          "name": "Snowlight",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/MpKjV3YtloXLqoRvvLKpJVKYiWwizJsOqZCNaf4U.png",
+          "quality": "MYTHIC",
+          "quantity": 1,
+          "chance": 0.2
+        }
+      ],
+      "status": "READY_FOR_LOBBY",
+      "battle_starts_at": "2026-12-18T16:19:39+00:00",
+      "battle_ends_at": "2026-12-18T16:20:59+00:00",
+      "_source": "live_world_boss_api"
     }
   ]
 }
