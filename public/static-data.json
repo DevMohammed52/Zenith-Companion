@@ -1848,6 +1848,117 @@
           "chance": 75.9
         }
       ]
+    },
+    {
+      "id": 48,
+      "name": "Sylvus the Winter Ogre",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/dUubq9dG384MGS445Hfk9C4Edev3pB-metaZ3JlZW4gbWFuLnBuZw==-.png",
+      "level": 1,
+      "experience": 3,
+      "health": 23,
+      "chance_of_loot": 20,
+      "location": {
+        "id": 12,
+        "name": "Yulewood Glades"
+      },
+      "loot": [],
+      "_source": "live_enemies_api"
+    },
+    {
+      "id": 49,
+      "name": "Jinglebeard",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/38Cm3Hps5GvrWtPYPLxL6y5TBaqQH6-metaZXZpbCBlbGYgKGVuZW15KS5wbmc=-.png",
+      "level": 30,
+      "experience": 17,
+      "health": 259,
+      "chance_of_loot": 22,
+      "location": {
+        "id": 12,
+        "name": "Yulewood Glades"
+      },
+      "loot": [
+        {
+          "hashed_item_id": "VM29l7kQZ8p8Y80q6WDG",
+          "name": "Buttons",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/5w6Kjoiz5bkMTVc8OxEGkgoImX3lad-metaYnV0dG9uLnBuZw==-.png",
+          "quality": "STANDARD",
+          "quantity": 1,
+          "chance": 25
+        },
+        {
+          "hashed_item_id": "Zdg5V3PQodW2NEyWq0zl",
+          "name": "Frozen Carrot",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01HHHDC38SWCQADEP9BJ58QFFQ.png",
+          "quality": "STANDARD",
+          "quantity": 1,
+          "chance": 25
+        },
+        {
+          "hashed_item_id": "Zwey82VNAw4RLD0dXM3g",
+          "name": "Winter Scarf",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01HHHDHHQD26K5NFF3ZADRJA74.png",
+          "quality": "STANDARD",
+          "quantity": 1,
+          "chance": 25
+        },
+        {
+          "hashed_item_id": "Zbym56qLxVPwNBRp7Eek",
+          "name": "Winter Hat",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01HHHDGP9H1N7VSD4HE19DKNWD.png",
+          "quality": "STANDARD",
+          "quantity": 1,
+          "chance": 25
+        }
+      ],
+      "_source": "live_enemies_api"
+    },
+    {
+      "id": 50,
+      "name": "Yeti",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/J2Kl94uhVNbDAnLmWEEMClEd21Z6ed-metaeWV0aSAoZW5lbXkpLnBuZw==-.png",
+      "level": 65,
+      "experience": 35,
+      "health": 544,
+      "chance_of_loot": 24,
+      "location": {
+        "id": 12,
+        "name": "Yulewood Glades"
+      },
+      "loot": [
+        {
+          "hashed_item_id": "VM29l7kQZ8p8Y80q6WDG",
+          "name": "Buttons",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/5w6Kjoiz5bkMTVc8OxEGkgoImX3lad-metaYnV0dG9uLnBuZw==-.png",
+          "quality": "STANDARD",
+          "quantity": 1,
+          "chance": 25
+        },
+        {
+          "hashed_item_id": "Zdg5V3PQodW2NEyWq0zl",
+          "name": "Frozen Carrot",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01HHHDC38SWCQADEP9BJ58QFFQ.png",
+          "quality": "STANDARD",
+          "quantity": 1,
+          "chance": 25
+        },
+        {
+          "hashed_item_id": "Zwey82VNAw4RLD0dXM3g",
+          "name": "Winter Scarf",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01HHHDHHQD26K5NFF3ZADRJA74.png",
+          "quality": "STANDARD",
+          "quantity": 1,
+          "chance": 25
+        },
+        {
+          "hashed_item_id": "Zbym56qLxVPwNBRp7Eek",
+          "name": "Winter Hat",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01HHHDGP9H1N7VSD4HE19DKNWD.png",
+          "quality": "STANDARD",
+          "quantity": 1,
+          "chance": 25
+        }
+      ],
+      "_source": "live_enemies_api"
     }
   ],
   "dungeons": [
@@ -4668,6 +4779,110 @@
       "_source": "live_dungeons_api",
       "is_seasonal": true,
       "event_active": false
+    },
+    {
+      "id": 19,
+      "name": "Winter Wonderland",
+      "description": "A frosty maze of sparkling snow, hidden traps, and icy foes guarding magical holiday treasures.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01HHHDEH0TTK99MS78M475YMEC.png",
+      "level_required": 25,
+      "difficulty": 100,
+      "length": 7200000,
+      "cost": 2500,
+      "shards": 0,
+      "completion_requirement": 50,
+      "location": {
+        "id": 12,
+        "name": "Yulewood Glades"
+      },
+      "loot": [
+        {
+          "hashed_item_id": "vjoJW96Y8W19N3RaAylw",
+          "name": "Yule Token (Untradable)",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/hPa1wnQpYQugP1ETOgUr4Hu7AgqW5S-metaeXVsZS10b2tlbi5wbmc=-.png",
+          "quality": "STANDARD",
+          "quantity": 20,
+          "chance": 80
+        },
+        {
+          "hashed_item_id": "3R0qXalLlzv6NAbn8DBg",
+          "name": "Yule Token",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/hPa1wnQpYQugP1ETOgUr4Hu7AgqW5S-metaeXVsZS10b2tlbi5wbmc=-.png",
+          "quality": "STANDARD",
+          "quantity": 20,
+          "chance": 19.97
+        },
+        {
+          "hashed_item_id": "av4OK1wNE0qnQZP7rzJb",
+          "name": "Crystal Stag",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/ART10ICFiCMGYdayHuyFOO0nWtNQbWJzGZ0ndrcp.png",
+          "quality": "MYTHIC",
+          "quantity": 1,
+          "chance": 0.03
+        }
+      ],
+      "experience": {
+        "skills": {
+          "combat": 1800,
+          "yule-mastery": 3200,
+          "dungeoneering": 11000
+        }
+      },
+      "_source": "live_dungeons_api",
+      "is_seasonal": true,
+      "event_active": true
+    },
+    {
+      "id": 24,
+      "name": "Snowbound Forest",
+      "description": "A citadel that stands frozen in time, its icy halls echoing with whispers of long-lost kings and the chill of endless winter.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/01JF7TBWV8K61PKWVHYCZ57B4D.png",
+      "level_required": 75,
+      "difficulty": 850,
+      "length": 7200000,
+      "cost": 10000,
+      "shards": 40,
+      "completion_requirement": 50,
+      "location": {
+        "id": 12,
+        "name": "Yulewood Glades"
+      },
+      "loot": [
+        {
+          "hashed_item_id": "vjoJW96Y8W19N3RaAylw",
+          "name": "Yule Token (Untradable)",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/hPa1wnQpYQugP1ETOgUr4Hu7AgqW5S-metaeXVsZS10b2tlbi5wbmc=-.png",
+          "quality": "STANDARD",
+          "quantity": 20,
+          "chance": 70
+        },
+        {
+          "hashed_item_id": "3R0qXalLlzv6NAbn8DBg",
+          "name": "Yule Token",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/hPa1wnQpYQugP1ETOgUr4Hu7AgqW5S-metaeXVsZS10b2tlbi5wbmc=-.png",
+          "quality": "STANDARD",
+          "quantity": 20,
+          "chance": 29.85
+        },
+        {
+          "hashed_item_id": "av4OK1wNE0qnQZP7rzJb",
+          "name": "Crystal Stag",
+          "image_url": "https://cdn.idle-mmo.com/uploaded/skins/ART10ICFiCMGYdayHuyFOO0nWtNQbWJzGZ0ndrcp.png",
+          "quality": "MYTHIC",
+          "quantity": 1,
+          "chance": 0.15
+        }
+      ],
+      "experience": {
+        "skills": {
+          "combat": 9000,
+          "yule-mastery": 18000,
+          "dungeoneering": 55000
+        }
+      },
+      "_source": "live_dungeons_api",
+      "is_seasonal": true,
+      "event_active": true
     }
   ],
   "world_bosses": [
@@ -4801,8 +5016,8 @@
         }
       ],
       "status": "READY_FOR_LOBBY",
-      "battle_starts_at": "2026-12-18T10:09:41+00:00",
-      "battle_ends_at": "2026-12-18T10:33:01+00:00"
+      "battle_starts_at": "2026-12-19T02:55:48+00:00",
+      "battle_ends_at": "2026-12-19T03:19:08+00:00"
     },
     {
       "id": 3,
@@ -4848,8 +5063,8 @@
         }
       ],
       "status": "READY_FOR_LOBBY",
-      "battle_starts_at": "2026-12-18T09:43:24+00:00",
-      "battle_ends_at": "2026-12-18T09:56:44+00:00"
+      "battle_starts_at": "2026-12-18T23:00:15+00:00",
+      "battle_ends_at": "2026-12-18T23:13:35+00:00"
     },
     {
       "id": 4,
@@ -4887,8 +5102,8 @@
         }
       ],
       "status": "READY_FOR_LOBBY",
-      "battle_starts_at": "2026-12-18T08:27:22+00:00",
-      "battle_ends_at": "2026-12-18T08:42:22+00:00"
+      "battle_starts_at": "2026-12-18T20:39:35+00:00",
+      "battle_ends_at": "2026-12-18T20:54:35+00:00"
     },
     {
       "id": 7,
@@ -4934,8 +5149,8 @@
         }
       ],
       "status": "READY_FOR_LOBBY",
-      "battle_starts_at": "2026-12-18T12:05:02+00:00",
-      "battle_ends_at": "2026-12-18T12:25:02+00:00"
+      "battle_starts_at": "2026-12-19T04:46:11+00:00",
+      "battle_ends_at": "2026-12-19T05:06:11+00:00"
     },
     {
       "id": 2,
@@ -4973,8 +5188,8 @@
         }
       ],
       "status": "READY_FOR_LOBBY",
-      "battle_starts_at": "2026-12-18T12:42:53+00:00",
-      "battle_ends_at": "2026-12-18T12:54:33+00:00"
+      "battle_starts_at": "2026-12-18T21:55:35+00:00",
+      "battle_ends_at": "2026-12-18T22:07:15+00:00"
     },
     {
       "id": 5,
@@ -5067,8 +5282,8 @@
         }
       ],
       "status": "READY_FOR_LOBBY",
-      "battle_starts_at": "2026-12-18T11:25:12+00:00",
-      "battle_ends_at": "2026-12-18T11:46:52+00:00"
+      "battle_starts_at": "2026-12-19T04:02:59+00:00",
+      "battle_ends_at": "2026-12-19T04:24:39+00:00"
     },
     {
       "id": 11,
@@ -5121,9 +5336,9 @@
           "chance": 1.5
         }
       ],
-      "status": "IN_PROGRESS",
-      "battle_starts_at": "2026-12-18T07:40:23+00:00",
-      "battle_ends_at": "2026-12-18T08:08:43+00:00"
+      "status": "READY_FOR_LOBBY",
+      "battle_starts_at": "2026-12-19T02:09:44+00:00",
+      "battle_ends_at": "2026-12-19T02:38:04+00:00"
     },
     {
       "id": 10,
