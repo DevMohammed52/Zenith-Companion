@@ -1,45 +1,394 @@
 {
   "meta": {
-    "generatedAt": "2026-12-18T10:29:54.985Z",
+    "generatedAt": "2026-12-18T20:29:38.396Z",
     "source": "https://support.idle-mmo.com/release-notes",
     "mode": "latest-page-merge",
-    "totalAvailable": 295,
-    "totalFetched": 290,
+    "totalAvailable": 296,
+    "totalFetched": 291,
     "fetchedPages": [
       1
     ],
-    "latestPatchId": 673,
+    "latestPatchId": 674,
     "oldestPatchId": 1,
-    "latestVersion": "0.88.2-PB",
+    "latestVersion": "0.89.0-PB",
     "oldestVersion": "0.1.1-CB",
     "categoryCounts": {
-      "items": 164,
-      "forge": 55,
+      "combat": 150,
+      "pets": 131,
+      "guilds": 77,
+      "conquest": 43,
+      "housing": 33,
+      "economy": 136,
+      "alchemy": 52,
+      "forge": 56,
+      "skills": 166,
+      "items": 165,
+      "map": 72,
+      "tavern": 35,
+      "mobile-ui": 118,
+      "seasonal": 86,
+      "membership": 69,
+      "quests": 14,
+      "bug-fixes": 213,
       "world-bosses": 46,
-      "conquest": 42,
-      "mobile-ui": 117,
-      "seasonal": 85,
-      "bug-fixes": 212,
-      "combat": 149,
       "dungeons": 62,
-      "pets": 130,
-      "guilds": 76,
-      "economy": 135,
       "translations": 17,
-      "membership": 68,
-      "map": 71,
-      "quests": 13,
       "public-api": 20,
-      "skills": 165,
-      "housing": 32,
-      "alchemy": 51,
-      "tavern": 34,
       "hunting": 68,
       "weather": 5
     },
     "note": "Generated from the public IdleMMO release notes page. Keep sourceUrl links visible in UI."
   },
   "patchNotes": [
+    {
+      "id": 674,
+      "version": "0.89.0-PB",
+      "title": "",
+      "headline": "Version 0.89.0-PB",
+      "releasedAt": "2026-12-18T12:43:00+00:00",
+      "releaseLabel": "7 hours ago",
+      "releaseDateLabel": "Dec 18, 2026",
+      "page": 1,
+      "sourceUrl": "https://support.idle-mmo.com/release-notes/version-0890-pb",
+      "categories": [
+        "combat",
+        "pets",
+        "guilds",
+        "conquest",
+        "housing",
+        "economy",
+        "alchemy",
+        "forge",
+        "skills",
+        "items",
+        "map",
+        "tavern",
+        "mobile-ui",
+        "seasonal",
+        "membership",
+        "quests",
+        "bug-fixes"
+      ],
+      "excerpt": "Daily &amp; Guild Quests We've introduced two new types of quests alongside Story quests. **Daily Quests** offer three randomly generated requests per location, refreshing every day at midnight UTC. Complete up to...",
+      "contentBlocks": [
+        {
+          "type": "heading",
+          "text": "Daily &amp; Guild Quests"
+        },
+        {
+          "type": "paragraph",
+          "text": "We've introduced two new types of quests alongside Story quests."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Daily Quests** offer three randomly generated requests per location, refreshing every day at midnight UTC. Complete up to five requests per day across all regions to earn Shards and regional reputation. Requests come in various difficulties, with more challenging requests offering greater rewards. Increasing your reputation with a location grants more shards per completed quest."
+        },
+        {
+          "type": "paragraph",
+          "text": "**Guild Quests** allow guild members to work together towards a shared objective. Choose from three quests every 24 hours, with requirements scaling according to guild size. Members can contribute items from anywhere in the world, earning Guild Mastery experience for personal contributions. All guild members earn Shards as milestones are reached, with higher Guild Mastery granting up to 25% more Shards."
+        },
+        {
+          "type": "heading",
+          "text": "Yearly Recap"
+        },
+        {
+          "type": "paragraph",
+          "text": "Added a **Yearly Recap**, available during Yule Fest, allowing you to look back on your year in IdleMMO. Discover how much time you've spent on different activities, your longest active streak, market statistics, new discoveries and more. You can also share your recap on your profile or save a personalised summary card. Recaps are available to characters created before 1st November with at least seven active days during the recap period."
+        },
+        {
+          "type": "heading",
+          "text": "Enemy Lv. 200 Scaling"
+        },
+        {
+          "type": "paragraph",
+          "text": "As characters continue to grow stronger through equipment, Ascensions, Slayer ranks and other combat bonuses, we wanted to give players more opportunities to put that strength to use. We've increased the maximum enemy scaling level from 150 to 200, including Slayer contracts, with experience and Slayer rewards continuing to increase accordingly. This should give highly progressed characters something further to work towards, while making future item additions more meaningful (such as new item types as noted in our Road Map). To preserve the existing loot economy and competitive balance, Magic Find and Guild EXP contributions will stop increasing at Level 150. All existing rewards for enemies up to Level 150 remain unchanged."
+        },
+        {
+          "type": "heading",
+          "text": "Improved Skill Refreshing"
+        },
+        {
+          "type": "paragraph",
+          "text": "Refreshing or restarting a skill now lets you repeat your previous quantity or use the maximum available based on your current supplies. You can also reuse Essence Crystals and automatically purchase missing materials where applicable."
+        },
+        {
+          "type": "heading",
+          "text": "Showcase Your Leaderboard Position"
+        },
+        {
+          "type": "paragraph",
+          "text": "You can now showcase up to four of your global skill leaderboard positions on your character profile! Choose which skills you'd like to display from Settings → Privacy and Profile. Each position includes a small indicator showing whether you've climbed, dropped, or maintained your rank over the past 30 days. This feature is entirely optional, and you can change or remove your displayed skills at any time."
+        },
+        {
+          "type": "heading",
+          "text": "Goal Tracking"
+        },
+        {
+          "type": "paragraph",
+          "text": "Following our recent player survey, we noticed that working towards long-term goals was one of the biggest reasons many of you play IdleMMO. To build on that experience, we've introduced a **Goal Tracker**, allowing you to create your own fully customisable personal goals and track your progress towards them. Whether you're working towards a particular milestone or setting yourself a personal challenge, you can now keep track of everything in one place."
+        },
+        {
+          "type": "paragraph",
+          "text": "Goals are publicly visible to everyone, as part of your profile. You can hide them in your settings."
+        },
+        {
+          "type": "heading",
+          "text": "Yule Swap"
+        },
+        {
+          "type": "paragraph",
+          "text": "We've introduced **Yule Swap**, our very own take on Secret Santa, available during Yule Fest. Wrap up a gift from your inventory for a randomly selected adventurer and receive a surprise gift from another player in return. You can choose to remain anonymous or let the recipient know who sent their gift. Gifts can be unwrapped between 24th and 26th December. Just remember, those who aren't feeling particularly generous might find themselves unwrapping a lump of coal!"
+        },
+        {
+          "type": "heading",
+          "text": "More"
+        },
+        {
+          "type": "listItem",
+          "text": "**Crests** - Repurposed \"Guild Icons\" to \"Crests\". Crests can now be used in other areas such as your party, or house."
+        },
+        {
+          "type": "listItem",
+          "text": "**Giveaway quantities** – You can now give away up to 50 of the same item in a single Tavern giveaway! Choose whether to award everything to one lucky winner or spread the rewards across multiple winners, with one item per account. If there aren't enough eligible winners, any leftover items will automatically be returned to your inventory."
+        },
+        {
+          "type": "listItem",
+          "text": "We've merged the support tavern tag into \"general\" tag. If anyone has any questions, they can just ask there."
+        },
+        {
+          "type": "listItem",
+          "text": "Tavern indicators now apply to all tags if a new post has been made,"
+        },
+        {
+          "type": "listItem",
+          "text": "Guild marks are refunded when cancelling Assault/Pool that have yet to happen."
+        },
+        {
+          "type": "listItem",
+          "text": "When starting a slayer contract, you can now choose to auto-renew the contract. The auto renewal expires on the 5th contract, so the 6th contract must be manually set-up again. This is a members only feature."
+        },
+        {
+          "type": "listItem",
+          "text": "Added the ability to re-order badges on your profile. Just press and hold."
+        },
+        {
+          "type": "listItem",
+          "text": "You can now add up to 4 badges on your profile."
+        },
+        {
+          "type": "listItem",
+          "text": "You can now select pet groups in other pet tabs."
+        },
+        {
+          "type": "listItem",
+          "text": "Added guild energising pool push notification 5 minutes before it starts. It's off by default."
+        },
+        {
+          "type": "listItem",
+          "text": "Added guild raid push notifications 5 minutes before it starts. It's off by default."
+        },
+        {
+          "type": "listItem",
+          "text": "Added ordering and filtering to the construction page."
+        },
+        {
+          "type": "listItem",
+          "text": "Ability to relocate guild hall for a mark cost."
+        },
+        {
+          "type": "listItem",
+          "text": "Added the ability to kick members from the party."
+        },
+        {
+          "type": "listItem",
+          "text": "Added filter to guild recent activity."
+        },
+        {
+          "type": "listItem",
+          "text": "Added the ability to hide slayer task notifications."
+        },
+        {
+          "type": "listItem",
+          "text": "General UI and UX improvements across the apps and web app."
+        },
+        {
+          "type": "listItem",
+          "text": "Fixed market level filter not working."
+        },
+        {
+          "type": "listItem",
+          "text": "Fixed issue when the page sometimes spammed the rate limiting message."
+        },
+        {
+          "type": "listItem",
+          "text": "Fixed bug that allowed you to repair the same building multiple times."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Daily &amp; Guild Quests",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "We've introduced two new types of quests alongside Story quests."
+            },
+            {
+              "type": "paragraph",
+              "text": "**Daily Quests** offer three randomly generated requests per location, refreshing every day at midnight UTC. Complete up to five requests per day across all regions to earn Shards and regional reputation. Requests come in various difficulties, with more challenging requests offering greater rewards. Increasing your reputation with a location grants more shards per completed quest."
+            },
+            {
+              "type": "paragraph",
+              "text": "**Guild Quests** allow guild members to work together towards a shared objective. Choose from three quests every 24 hours, with requirements scaling according to guild size. Members can contribute items from anywhere in the world, earning Guild Mastery experience for personal contributions. All guild members earn Shards as milestones are reached, with higher Guild Mastery granting up to 25% more Shards."
+            }
+          ]
+        },
+        {
+          "heading": "Yearly Recap",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Added a **Yearly Recap**, available during Yule Fest, allowing you to look back on your year in IdleMMO. Discover how much time you've spent on different activities, your longest active streak, market statistics, new discoveries and more. You can also share your recap on your profile or save a personalised summary card. Recaps are available to characters created before 1st November with at least seven active days during the recap period."
+            }
+          ]
+        },
+        {
+          "heading": "Enemy Lv. 200 Scaling",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "As characters continue to grow stronger through equipment, Ascensions, Slayer ranks and other combat bonuses, we wanted to give players more opportunities to put that strength to use. We've increased the maximum enemy scaling level from 150 to 200, including Slayer contracts, with experience and Slayer rewards continuing to increase accordingly. This should give highly progressed characters something further to work towards, while making future item additions more meaningful (such as new item types as noted in our Road Map). To preserve the existing loot economy and competitive balance, Magic Find and Guild EXP contributions will stop increasing at Level 150. All existing rewards for enemies up to Level 150 remain unchanged."
+            }
+          ]
+        },
+        {
+          "heading": "Improved Skill Refreshing",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Refreshing or restarting a skill now lets you repeat your previous quantity or use the maximum available based on your current supplies. You can also reuse Essence Crystals and automatically purchase missing materials where applicable."
+            }
+          ]
+        },
+        {
+          "heading": "Showcase Your Leaderboard Position",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "You can now showcase up to four of your global skill leaderboard positions on your character profile! Choose which skills you'd like to display from Settings → Privacy and Profile. Each position includes a small indicator showing whether you've climbed, dropped, or maintained your rank over the past 30 days. This feature is entirely optional, and you can change or remove your displayed skills at any time."
+            }
+          ]
+        },
+        {
+          "heading": "Goal Tracking",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Following our recent player survey, we noticed that working towards long-term goals was one of the biggest reasons many of you play IdleMMO. To build on that experience, we've introduced a **Goal Tracker**, allowing you to create your own fully customisable personal goals and track your progress towards them. Whether you're working towards a particular milestone or setting yourself a personal challenge, you can now keep track of everything in one place."
+            },
+            {
+              "type": "paragraph",
+              "text": "Goals are publicly visible to everyone, as part of your profile. You can hide them in your settings."
+            }
+          ]
+        },
+        {
+          "heading": "Yule Swap",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "We've introduced **Yule Swap**, our very own take on Secret Santa, available during Yule Fest. Wrap up a gift from your inventory for a randomly selected adventurer and receive a surprise gift from another player in return. You can choose to remain anonymous or let the recipient know who sent their gift. Gifts can be unwrapped between 24th and 26th December. Just remember, those who aren't feeling particularly generous might find themselves unwrapping a lump of coal!"
+            }
+          ]
+        },
+        {
+          "heading": "More",
+          "blocks": [
+            {
+              "type": "listItem",
+              "text": "**Crests** - Repurposed \"Guild Icons\" to \"Crests\". Crests can now be used in other areas such as your party, or house."
+            },
+            {
+              "type": "listItem",
+              "text": "**Giveaway quantities** – You can now give away up to 50 of the same item in a single Tavern giveaway! Choose whether to award everything to one lucky winner or spread the rewards across multiple winners, with one item per account. If there aren't enough eligible winners, any leftover items will automatically be returned to your inventory."
+            },
+            {
+              "type": "listItem",
+              "text": "We've merged the support tavern tag into \"general\" tag. If anyone has any questions, they can just ask there."
+            },
+            {
+              "type": "listItem",
+              "text": "Tavern indicators now apply to all tags if a new post has been made,"
+            },
+            {
+              "type": "listItem",
+              "text": "Guild marks are refunded when cancelling Assault/Pool that have yet to happen."
+            },
+            {
+              "type": "listItem",
+              "text": "When starting a slayer contract, you can now choose to auto-renew the contract. The auto renewal expires on the 5th contract, so the 6th contract must be manually set-up again. This is a members only feature."
+            },
+            {
+              "type": "listItem",
+              "text": "Added the ability to re-order badges on your profile. Just press and hold."
+            },
+            {
+              "type": "listItem",
+              "text": "You can now add up to 4 badges on your profile."
+            },
+            {
+              "type": "listItem",
+              "text": "You can now select pet groups in other pet tabs."
+            },
+            {
+              "type": "listItem",
+              "text": "Added guild energising pool push notification 5 minutes before it starts. It's off by default."
+            },
+            {
+              "type": "listItem",
+              "text": "Added guild raid push notifications 5 minutes before it starts. It's off by default."
+            },
+            {
+              "type": "listItem",
+              "text": "Added ordering and filtering to the construction page."
+            },
+            {
+              "type": "listItem",
+              "text": "Ability to relocate guild hall for a mark cost."
+            },
+            {
+              "type": "listItem",
+              "text": "Added the ability to kick members from the party."
+            },
+            {
+              "type": "listItem",
+              "text": "Added filter to guild recent activity."
+            },
+            {
+              "type": "listItem",
+              "text": "Added the ability to hide slayer task notifications."
+            },
+            {
+              "type": "listItem",
+              "text": "General UI and UX improvements across the apps and web app."
+            },
+            {
+              "type": "listItem",
+              "text": "Fixed market level filter not working."
+            },
+            {
+              "type": "listItem",
+              "text": "Fixed issue when the page sometimes spammed the rate limiting message."
+            },
+            {
+              "type": "listItem",
+              "text": "Fixed bug that allowed you to repair the same building multiple times."
+            }
+          ]
+        }
+      ],
+      "bodyText": "Daily &amp; Guild Quests\nWe've introduced two new types of quests alongside Story quests.\n**Daily Quests** offer three randomly generated requests per location, refreshing every day at midnight UTC. Complete up to five requests per day across all regions to earn Shards and regional reputation. Requests come in various difficulties, with more challenging requests offering greater rewards. Increasing your reputation with a location grants more shards per completed quest.\n**Guild Quests** allow guild members to work together towards a shared objective. Choose from three quests every 24 hours, with requirements scaling according to guild size. Members can contribute items from anywhere in the world, earning Guild Mastery experience for personal contributions. All guild members earn Shards as milestones are reached, with higher Guild Mastery granting up to 25% more Shards.\nYearly Recap\nAdded a **Yearly Recap**, available during Yule Fest, allowing you to look back on your year in IdleMMO. Discover how much time you've spent on different activities, your longest active streak, market statistics, new discoveries and more. You can also share your recap on your profile or save a personalised summary card. Recaps are available to characters created before 1st November with at least seven active days during the recap period.\nEnemy Lv. 200 Scaling\nAs characters continue to grow stronger through equipment, Ascensions, Slayer ranks and other combat bonuses, we wanted to give players more opportunities to put that strength to use. We've increased the maximum enemy scaling level from 150 to 200, including Slayer contracts, with experience and Slayer rewards continuing to increase accordingly. This should give highly progressed characters something further to work towards, while making future item additions more meaningful (such as new item types as noted in our Road Map). To preserve the existing loot economy and competitive balance, Magic Find and Guild EXP contributions will stop increasing at Level 150. All existing rewards for enemies up to Level 150 remain unchanged.\nImproved Skill Refreshing\nRefreshing or restarting a skill now lets you repeat your previous quantity or use the maximum available based on your current supplies. You can also reuse Essence Crystals and automatically purchase missing materials where applicable.\nShowcase Your Leaderboard Position\nYou can now showcase up to four of your global skill leaderboard positions on your character profile! Choose which skills you'd like to display from Settings → Privacy and Profile. Each position includes a small indicator showing whether you've climbed, dropped, or maintained your rank over the past 30 days. This feature is entirely optional, and you can change or remove your displayed skills at any time.\nGoal Tracking\nFollowing our recent player survey, we noticed that working towards long-term goals was one of the biggest reasons many of you play IdleMMO. To build on that experience, we've introduced a **Goal Tracker**, allowing you to create your own fully customisable personal goals and track your progress towards them. Whether you're working towards a particular milestone or setting yourself a personal challenge, you can now keep track of everything in one place.\nGoals are publicly visible to everyone, as part of your profile. You can hide them in your settings.\nYule Swap\nWe've introduced **Yule Swap**, our very own take on Secret Santa, available during Yule Fest. Wrap up a gift from your inventory for a randomly selected adventurer and receive a surprise gift from another player in return. You can choose to remain anonymous or let the recipient know who sent their gift. Gifts can be unwrapped between 24th and 26th December. Just remember, those who aren't feeling particularly generous might find themselves unwrapping a lump of coal!\nMore\n**Crests** - Repurposed \"Guild Icons\" to \"Crests\". Crests can now be used in other areas such as your party, or house.\n**Giveaway quantities** – You can now give away up to 50 of the same item in a single Tavern giveaway! Choose whether to award everything to one lucky winner or spread the rewards across multiple winners, with one item per account. If there aren't enough eligible winners, any leftover items will automatically be returned to your inventory.\nWe've merged the support tavern tag into \"general\" tag. If anyone has any questions, they can just ask there.\nTavern indicators now apply to all tags if a new post has been made,\nGuild marks are refunded when cancelling Assault/Pool that have yet to happen.\nWhen starting a slayer contract, you can now choose to auto-renew the contract. The auto renewal expires on the 5th contract, so the 6th contract must be manually set-up again. This is a members only feature.\nAdded the ability to re-order badges on your profile. Just press and hold.\nYou can now add up to 4 badges on your profile.\nYou can now select pet groups in other pet tabs.\nAdded guild energising pool push notification 5 minutes before it starts. It's off by default.\nAdded guild raid push notifications 5 minutes before it starts. It's off by default.\nAdded ordering and filtering to the construction page.\nAbility to relocate guild hall for a mark cost.\nAdded the ability to kick members from the party.\nAdded filter to guild recent activity.\nAdded the ability to hide slayer task notifications.\nGeneral UI and UX improvements across the apps and web app.\nFixed market level filter not working.\nFixed issue when the page sometimes spammed the rate limiting message.\nFixed bug that allowed you to repair the same building multiple times.",
+      "searchText": "version 0.89.0-pb daily &amp; guild quests we've introduced two new types of quests alongside story quests. **daily quests** offer three randomly generated requests per location, refreshing every day at midnight utc. complete up to five requests per day across all regions to earn shards and regional reputation. requests come in various difficulties, with more challenging requests offering greater rewards. increasing your reputation with a location grants more shards per completed quest. **guild quests** allow guild members to work together towards a shared objective. choose from three quests every 24 hours, with requirements scaling according to guild size. members can contribute items from anywhere in the world, earning guild mastery experience for personal contributions. all guild members earn shards as milestones are reached, with higher guild mastery granting up to 25% more shards. yearly recap added a **yearly recap**, available during yule fest, allowing you to look back on your year in idlemmo. discover how much time you've spent on different activities, your longest active streak, market statistics, new discoveries and more. you can also share your recap on your profile or save a personalised summary card. recaps are available to characters created before 1st november with at least seven active days during the recap period. enemy lv. 200 scaling as characters continue to grow stronger through equipment, ascensions, slayer ranks and other combat bonuses, we wanted to give players more opportunities to put that strength to use. we've increased the maximum enemy scaling level from 150 to 200, including slayer contracts, with experience and slayer rewards continuing to increase accordingly. this should give highly progressed characters something further to work towards, while making future item additions more meaningful (such as new item types as noted in our road map). to preserve the existing loot economy and competitive balance, magic find and guild exp contributions will stop increasing at level 150. all existing rewards for enemies up to level 150 remain unchanged. improved skill refreshing refreshing or restarting a skill now lets you repeat your previous quantity or use the maximum available based on your current supplies. you can also reuse essence crystals and automatically purchase missing materials where applicable. showcase your leaderboard position you can now showcase up to four of your global skill leaderboard positions on your character profile! choose which skills you'd like to display from settings → privacy and profile. each position includes a small indicator showing whether you've climbed, dropped, or maintained your rank over the past 30 days. this feature is entirely optional, and you can change or remove your displayed skills at any time. goal tracking following our recent player survey, we noticed that working towards long-term goals was one of the biggest reasons many of you play idlemmo. to build on that experience, we've introduced a **goal tracker**, allowing you to create your own fully customisable personal goals and track your progress towards them. whether you're working towards a particular milestone or setting yourself a personal challenge, you can now keep track of everything in one place. goals are publicly visible to everyone, as part of your profile. you can hide them in your settings. yule swap we've introduced **yule swap**, our very own take on secret santa, available during yule fest. wrap up a gift from your inventory for a randomly selected adventurer and receive a surprise gift from another player in return. you can choose to remain anonymous or let the recipient know who sent their gift. gifts can be unwrapped between 24th and 26th december. just remember, those who aren't feeling particularly generous might find themselves unwrapping a lump of coal! more **crests** - repurposed \"guild icons\" to \"crests\". crests can now be used in other areas such as your party, or house. **giveaway quantities** – you can now give away up to 50 of the same item in a single tavern giveaway! choose whether to award everything to one lucky winner or spread the rewards across multiple winners, with one item per account. if there aren't enough eligible winners, any leftover items will automatically be returned to your inventory. we've merged the support tavern tag into \"general\" tag. if anyone has any questions, they can just ask there. tavern indicators now apply to all tags if a new post has been made, guild marks are refunded when cancelling assault/pool that have yet to happen. when starting a slayer contract, you can now choose to auto-renew the contract. the auto renewal expires on the 5th contract, so the 6th contract must be manually set-up again. this is a members only feature. added the ability to re-order badges on your profile. just press and hold. you can now add up to 4 badges on your profile. you can now select pet groups in other pet tabs. added guild energising pool push notification 5 minutes before it starts. it's off by default. added guild raid push notifications 5 minutes before it starts. it's off by default. added ordering and filtering to the construction page. ability to relocate guild hall for a mark cost. added the ability to kick members from the party. added filter to guild recent activity. added the ability to hide slayer task notifications. general ui and ux improvements across the apps and web app. fixed market level filter not working. fixed issue when the page sometimes spammed the rate limiting message. fixed bug that allowed you to repair the same building multiple times."
+    },
     {
       "id": 673,
       "version": "0.88.2-PB",
@@ -138,7 +487,7 @@
       "title": "",
       "headline": "Version 0.88.1-PB",
       "releasedAt": "2026-11-27T10:35:00+00:00",
-      "releaseLabel": "20 days ago",
+      "releaseLabel": "21 days ago",
       "releaseDateLabel": "Nov 27, 2026",
       "page": 1,
       "sourceUrl": "https://support.idle-mmo.com/release-notes/version-0881",
@@ -189,7 +538,7 @@
       "title": "",
       "headline": "Version 0.88.0-PB",
       "releasedAt": "2026-11-22T16:08:00+00:00",
-      "releaseLabel": "25 days ago",
+      "releaseLabel": "26 days ago",
       "releaseDateLabel": "Nov 22, 2026",
       "page": 1,
       "sourceUrl": "https://support.idle-mmo.com/release-notes/version-0880-pb",
@@ -392,7 +741,7 @@
       "title": "Road Map",
       "headline": "0.86.6 - Road Map",
       "releasedAt": "2026-11-11T16:18:00+00:00",
-      "releaseLabel": "36 days ago",
+      "releaseLabel": "37 days ago",
       "releaseDateLabel": "Nov 11, 2026",
       "page": 1,
       "sourceUrl": "https://support.idle-mmo.com/release-notes/0856-road-map",
@@ -444,7 +793,7 @@
       "title": "App Update",
       "headline": "0.86.4 - App Update",
       "releasedAt": "2026-11-04T16:31:00+00:00",
-      "releaseLabel": "43 days ago",
+      "releaseLabel": "44 days ago",
       "releaseDateLabel": "Nov 4, 2026",
       "page": 1,
       "sourceUrl": "https://support.idle-mmo.com/release-notes/0864-app-update",
@@ -511,7 +860,7 @@
       "title": "Community Goal",
       "headline": "0.86.3 - Community Goal",
       "releasedAt": "2026-10-30T16:04:00+00:00",
-      "releaseLabel": "48 days ago",
+      "releaseLabel": "49 days ago",
       "releaseDateLabel": "Oct 30, 2026",
       "page": 1,
       "sourceUrl": "https://support.idle-mmo.com/release-notes/0863-community-goal",
