@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generatedAt": "2026-12-19T13:58:25.234Z",
+    "generatedAt": "2026-12-19T17:30:49.323Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
       "petsWithExchangeListings": 32,
-      "exchangeListings": 438,
+      "exchangeListings": 437,
       "exchangeSpecies": 37
     },
     "sources": [
@@ -22516,19 +22516,19 @@
       "valuation": null,
       "exchange": {
         "petId": 9,
-        "listingCount": 28,
+        "listingCount": 29,
         "minPrice": 5000,
         "maxPrice": 15000,
         "byQuality": {
           "STANDARD": {
-            "count": 28,
+            "count": 29,
             "min_price": 5000,
             "max_price": 15000,
-            "total_price": 155291,
-            "average_price": 5546
+            "total_price": 160775,
+            "average_price": 5544
           }
         },
-        "averagePrice": 5546,
+        "averagePrice": 5544,
         "medianPrice": 5067,
         "sampleListings": [
           {
@@ -22688,30 +22688,25 @@
       },
       "exchange": {
         "petId": 31,
-        "listingCount": 2,
+        "listingCount": 1,
         "minPrice": 2199999,
-        "maxPrice": 4444444,
+        "maxPrice": 2199999,
         "byQuality": {
           "LEGENDARY": {
-            "count": 2,
+            "count": 1,
             "min_price": 2199999,
-            "max_price": 4444444,
-            "total_price": 6644443,
-            "average_price": 3322222
+            "max_price": 2199999,
+            "total_price": 2199999,
+            "average_price": 2199999
           }
         },
-        "averagePrice": 3322222,
-        "medianPrice": 3322222,
+        "averagePrice": 2199999,
+        "medianPrice": 2199999,
         "sampleListings": [
           {
             "level": 1,
             "quality": "LEGENDARY",
             "price": 2199999
-          },
-          {
-            "level": 88,
-            "quality": "LEGENDARY",
-            "price": 4444444
           }
         ]
       },
@@ -80897,26 +80892,21 @@
       },
       "exchange": {
         "petId": 15,
-        "listingCount": 4,
-        "minPrice": 119999,
+        "listingCount": 3,
+        "minPrice": 179000,
         "maxPrice": 187062,
         "byQuality": {
           "PREMIUM": {
-            "count": 4,
-            "min_price": 119999,
+            "count": 3,
+            "min_price": 179000,
             "max_price": 187062,
-            "total_price": 665061,
-            "average_price": 166265
+            "total_price": 545062,
+            "average_price": 181687
           }
         },
-        "averagePrice": 166265,
+        "averagePrice": 181687,
         "medianPrice": 179000,
         "sampleListings": [
-          {
-            "level": 60,
-            "quality": "PREMIUM",
-            "price": 119999
-          },
           {
             "level": 68,
             "quality": "PREMIUM",
@@ -99755,8 +99745,8 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-19T13:58:25.216Z",
-    "listingCount": 438,
+    "fetchedAt": "2026-12-19T17:30:49.306Z",
+    "listingCount": 437,
     "speciesCount": 37,
     "pageCount": 18
   }
