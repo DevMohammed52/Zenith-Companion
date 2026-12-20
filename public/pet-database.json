@@ -1,14 +1,14 @@
 {
   "meta": {
-    "generatedAt": "2026-12-20T11:48:56.529Z",
+    "generatedAt": "2026-12-20T14:12:52.353Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
-      "petsWithExchangeListings": 33,
-      "exchangeListings": 435,
-      "exchangeSpecies": 38
+      "petsWithExchangeListings": 32,
+      "exchangeListings": 437,
+      "exchangeSpecies": 37
     },
     "sources": [
       "game_info/05_pets/Chapter II - Pets.xlsx",
@@ -3903,20 +3903,20 @@
       "valuation": null,
       "exchange": {
         "petId": 1,
-        "listingCount": 42,
+        "listingCount": 41,
         "minPrice": 45000,
         "maxPrice": 165000,
         "byQuality": {
           "REFINED": {
-            "count": 42,
+            "count": 41,
             "min_price": 45000,
             "max_price": 165000,
-            "total_price": 2192407,
-            "average_price": 52200
+            "total_price": 2142148,
+            "average_price": 52248
           }
         },
-        "averagePrice": 52200,
-        "medianPrice": 48682,
+        "averagePrice": 52248,
+        "medianPrice": 48456,
         "sampleListings": [
           {
             "level": 1,
@@ -19325,19 +19325,19 @@
       "valuation": null,
       "exchange": {
         "petId": 24,
-        "listingCount": 61,
+        "listingCount": 62,
         "minPrice": 5000,
         "maxPrice": 15903,
         "byQuality": {
           "STANDARD": {
-            "count": 61,
+            "count": 62,
             "min_price": 5000,
             "max_price": 15903,
-            "total_price": 336535,
-            "average_price": 5517
+            "total_price": 352036,
+            "average_price": 5678
           }
         },
-        "averagePrice": 5517,
+        "averagePrice": 5678,
         "medianPrice": 5083,
         "sampleListings": [
           {
@@ -74742,30 +74742,7 @@
           }
         ]
       },
-      "exchange": {
-        "petId": 19,
-        "listingCount": 1,
-        "minPrice": 549999,
-        "maxPrice": 549999,
-        "byQuality": {
-          "EPIC": {
-            "count": 1,
-            "min_price": 549999,
-            "max_price": 549999,
-            "total_price": 549999,
-            "average_price": 549999
-          }
-        },
-        "averagePrice": 549999,
-        "medianPrice": 549999,
-        "sampleListings": [
-          {
-            "level": 76,
-            "quality": "EPIC",
-            "price": 549999
-          }
-        ]
-      },
+      "exchange": null,
       "battle": {
         "zones": [
           {
@@ -86869,19 +86846,19 @@
       },
       "exchange": {
         "petId": 21,
-        "listingCount": 4,
+        "listingCount": 7,
         "minPrice": 60000,
-        "maxPrice": 60000,
+        "maxPrice": 74223,
         "byQuality": {
           "PREMIUM": {
-            "count": 4,
+            "count": 7,
             "min_price": 60000,
-            "max_price": 60000,
-            "total_price": 240000,
-            "average_price": 60000
+            "max_price": 74223,
+            "total_price": 462069,
+            "average_price": 66010
           }
         },
-        "averagePrice": 60000,
+        "averagePrice": 66010,
         "medianPrice": 60000,
         "sampleListings": [
           {
@@ -86903,6 +86880,21 @@
             "level": 1,
             "quality": "PREMIUM",
             "price": 60000
+          },
+          {
+            "level": 70,
+            "quality": "PREMIUM",
+            "price": 73824
+          },
+          {
+            "level": 71,
+            "quality": "PREMIUM",
+            "price": 74022
+          },
+          {
+            "level": 72,
+            "quality": "PREMIUM",
+            "price": 74223
           }
         ]
       },
@@ -99758,9 +99750,9 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-20T11:48:56.511Z",
-    "listingCount": 435,
-    "speciesCount": 38,
+    "fetchedAt": "2026-12-20T14:12:52.339Z",
+    "listingCount": 437,
+    "speciesCount": 37,
     "pageCount": 18
   }
 }
