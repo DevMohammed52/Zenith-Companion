@@ -1,11 +1,11 @@
 {
   "_meta": {
     "source": "/v1/world/locations/list",
-    "fetched_at": "2026-12-25T22:35:52.573Z",
-    "endpoint_updates_at": "2026-12-25T22:36:38+00:00",
+    "fetched_at": "2026-12-26T02:49:23.744Z",
+    "endpoint_updates_at": "2026-12-26T02:50:12+00:00",
     "location_count": 11
   },
-  "endpoint_updates_at": "2026-12-25T22:36:38+00:00",
+  "endpoint_updates_at": "2026-12-26T02:50:12+00:00",
   "locations": [
     {
       "id": 1,
@@ -17,35 +17,9 @@
       "y": 100,
       "forecast": [
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
-          "weathers": [
-            {
-              "key": "OVERCAST",
-              "icon": "overcast",
-              "name": "Overcast",
-              "window": "Fri 25 Dec, 14:43 to Sat 26 Dec, 00:43",
-              "starts_at": "2026-12-25T14:43:28+00:00",
-              "starts_at_time": "14:43",
-              "ends_at": "2026-12-26T00:43:28+00:00",
-              "buffs": []
-            }
-          ]
-        },
-        {
           "day_name": "Saturday",
           "date": "26 Dec",
           "weathers": [
-            {
-              "key": "OVERCAST",
-              "icon": "overcast",
-              "name": "Overcast",
-              "window": "Fri 25 Dec, 14:43 to Sat 26 Dec, 00:43",
-              "starts_at": "2026-12-25T14:43:28+00:00",
-              "starts_at_time": "14:43",
-              "ends_at": "2026-12-26T00:43:28+00:00",
-              "buffs": []
-            },
             {
               "key": "OVERCAST",
               "icon": "overcast",
@@ -312,30 +286,61 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "name": "Whispering Woods",
-      "key": "whispering-woods",
-      "description": "A dense and enchanted forest shrouded in mystery. The trees seem to whisper secrets, and magical creatures dwell within. The atmosphere is ethereal and filled with wonders.",
-      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/dVBDrBxJSjTtJXNWifhVyA5h5lAmJ1-metaV2hpc3BlcmluZyB3b29kcy5wbmc=-.png",
-      "x": 500,
-      "y": 150,
-      "forecast": [
+        },
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
+          "day_name": "Wednesday",
+          "date": "30 Dec",
           "weathers": [
+            {
+              "key": "SNOW",
+              "icon": "snow",
+              "name": "Snow",
+              "window": "Tue 29 Dec, 22:43 to Wed 30 Dec, 07:43",
+              "starts_at": "2026-12-29T22:43:28+00:00",
+              "starts_at_time": "22:43",
+              "ends_at": "2026-12-30T07:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-15% Fishing Efficiency",
+                "+30% Fishing EXP",
+                "-15% Woodcutting Efficiency",
+                "+30% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+20% Mining EXP",
+                "-10% Construction Efficiency",
+                "+20% Construction EXP"
+              ]
+            },
+            {
+              "key": "SNOW",
+              "icon": "snow",
+              "name": "Snow",
+              "window": "Wed 30 Dec, 07:43 to Wed 30 Dec, 19:43",
+              "starts_at": "2026-12-30T07:43:28+00:00",
+              "starts_at_time": "07:43",
+              "ends_at": "2026-12-30T19:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-15% Fishing Efficiency",
+                "+30% Fishing EXP",
+                "-15% Woodcutting Efficiency",
+                "+30% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+20% Mining EXP",
+                "-10% Construction Efficiency",
+                "+20% Construction EXP"
+              ]
+            },
             {
               "key": "FOG",
               "icon": "fog",
               "name": "Fog",
-              "window": "Fri 25 Dec, 20:43 to Sat 26 Dec, 03:43",
-              "starts_at": "2026-12-25T20:43:28+00:00",
-              "starts_at_time": "20:43",
-              "ends_at": "2026-12-26T03:43:28+00:00",
+              "window": "Wed 30 Dec, 19:43 to Thu 31 Dec, 01:43",
+              "starts_at": "2026-12-30T19:43:28+00:00",
+              "starts_at_time": "19:43",
+              "ends_at": "2026-12-31T01:43:28+00:00",
               "buffs": [
                 "-10% Hunt Efficiency",
                 "+20% Hunting Mastery EXP",
@@ -350,7 +355,18 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Whispering Woods",
+      "key": "whispering-woods",
+      "description": "A dense and enchanted forest shrouded in mystery. The trees seem to whisper secrets, and magical creatures dwell within. The atmosphere is ethereal and filled with wonders.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/dVBDrBxJSjTtJXNWifhVyA5h5lAmJ1-metaV2hpc3BlcmluZyB3b29kcy5wbmc=-.png",
+      "x": 500,
+      "y": 150,
+      "forecast": [
         {
           "day_name": "Saturday",
           "date": "26 Dec",
@@ -613,6 +629,80 @@
               "buffs": []
             }
           ]
+        },
+        {
+          "day_name": "Wednesday",
+          "date": "30 Dec",
+          "weathers": [
+            {
+              "key": "OVERCAST",
+              "icon": "overcast",
+              "name": "Overcast",
+              "window": "Tue 29 Dec, 12:43 to Wed 30 Dec, 00:43",
+              "starts_at": "2026-12-29T12:43:28+00:00",
+              "starts_at_time": "12:43",
+              "ends_at": "2026-12-30T00:43:28+00:00",
+              "buffs": []
+            },
+            {
+              "key": "CLEAR",
+              "icon": "clear",
+              "name": "Clear",
+              "window": "Wed 30 Dec, 00:43 to Wed 30 Dec, 11:43",
+              "starts_at": "2026-12-30T00:43:28+00:00",
+              "starts_at_time": "00:43",
+              "ends_at": "2026-12-30T11:43:28+00:00",
+              "buffs": [
+                "+10% Hunt Efficiency",
+                "+10% Fishing Efficiency",
+                "+10% Woodcutting Efficiency",
+                "+5% Mining Efficiency",
+                "+5% Construction Efficiency"
+              ]
+            },
+            {
+              "key": "FOG",
+              "icon": "fog",
+              "name": "Fog",
+              "window": "Wed 30 Dec, 11:43 to Wed 30 Dec, 22:43",
+              "starts_at": "2026-12-30T11:43:28+00:00",
+              "starts_at_time": "11:43",
+              "ends_at": "2026-12-30T22:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+20% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "FOG",
+              "icon": "fog",
+              "name": "Fog",
+              "window": "Wed 30 Dec, 22:43 to Thu 31 Dec, 08:43",
+              "starts_at": "2026-12-30T22:43:28+00:00",
+              "starts_at_time": "22:43",
+              "ends_at": "2026-12-31T08:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+20% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -625,54 +715,6 @@
       "x": 290,
       "y": 380,
       "forecast": [
-        {
-          "day_name": "Friday",
-          "date": "25 Dec",
-          "weathers": [
-            {
-              "key": "STORM",
-              "icon": "storm",
-              "name": "Storm",
-              "window": "Fri 25 Dec, 15:43 to Fri 25 Dec, 23:43",
-              "starts_at": "2026-12-25T15:43:28+00:00",
-              "starts_at_time": "15:43",
-              "ends_at": "2026-12-25T23:43:28+00:00",
-              "buffs": [
-                "-15% Hunt Efficiency",
-                "+35% Hunting Mastery EXP",
-                "-20% Fishing Efficiency",
-                "+40% Fishing EXP",
-                "-20% Woodcutting Efficiency",
-                "+40% Woodcutting EXP",
-                "-10% Mining Efficiency",
-                "+25% Mining EXP",
-                "-10% Construction Efficiency",
-                "+25% Construction EXP"
-              ]
-            },
-            {
-              "key": "RAIN",
-              "icon": "rain",
-              "name": "Rain",
-              "window": "Fri 25 Dec, 23:43 to Sat 26 Dec, 11:43",
-              "starts_at": "2026-12-25T23:43:28+00:00",
-              "starts_at_time": "23:43",
-              "ends_at": "2026-12-26T11:43:28+00:00",
-              "buffs": [
-                "-5% Hunt Efficiency",
-                "+10% Hunting Mastery EXP",
-                "-5% Fishing Efficiency",
-                "+10% Fishing EXP",
-                "-5% Woodcutting Efficiency",
-                "+10% Woodcutting EXP",
-                "-5% Mining Efficiency",
-                "+10% Mining EXP",
-                "-5% Construction Efficiency",
-                "+10% Construction EXP"
-              ]
-            }
-          ]
-        },
         {
           "day_name": "Saturday",
           "date": "26 Dec",
@@ -881,48 +923,50 @@
               "buffs": []
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": 4,
-      "name": "Crystal Caverns",
-      "key": "crystal-caverns",
-      "description": "A subterranean wonderland adorned with glittering crystals of various colors. The caves are home to luminescent creatures and rare minerals, creating a breathtaking sight.",
-      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/SSMYLSreVgzcGbJBcoxf640c41Wqwp-metaQ3J5c3RhbCBjYXZlcm5zLnBuZw==-.png",
-      "x": 650,
-      "y": 420,
-      "forecast": [
+        },
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
+          "day_name": "Wednesday",
+          "date": "30 Dec",
           "weathers": [
             {
-              "key": "WINDY",
-              "icon": "windy",
-              "name": "Windy",
-              "window": "Fri 25 Dec, 13:43 to Fri 25 Dec, 23:43",
-              "starts_at": "2026-12-25T13:43:28+00:00",
-              "starts_at_time": "13:43",
-              "ends_at": "2026-12-25T23:43:28+00:00",
+              "key": "OVERCAST",
+              "icon": "overcast",
+              "name": "Overcast",
+              "window": "Tue 29 Dec, 20:43 to Wed 30 Dec, 03:43",
+              "starts_at": "2026-12-29T20:43:28+00:00",
+              "starts_at_time": "20:43",
+              "ends_at": "2026-12-30T03:43:28+00:00",
+              "buffs": []
+            },
+            {
+              "key": "STORM",
+              "icon": "storm",
+              "name": "Storm",
+              "window": "Wed 30 Dec, 03:43 to Wed 30 Dec, 09:43",
+              "starts_at": "2026-12-30T03:43:28+00:00",
+              "starts_at_time": "03:43",
+              "ends_at": "2026-12-30T09:43:28+00:00",
               "buffs": [
-                "+15% Hunt Efficiency",
-                "-10% Fishing Efficiency",
-                "+20% Fishing EXP",
-                "-10% Woodcutting Efficiency",
-                "+25% Woodcutting EXP",
-                "-5% Construction Efficiency",
-                "+10% Construction EXP"
+                "-15% Hunt Efficiency",
+                "+35% Hunting Mastery EXP",
+                "-20% Fishing Efficiency",
+                "+40% Fishing EXP",
+                "-20% Woodcutting Efficiency",
+                "+40% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+25% Mining EXP",
+                "-10% Construction Efficiency",
+                "+25% Construction EXP"
               ]
             },
             {
               "key": "FOG",
               "icon": "fog",
               "name": "Fog",
-              "window": "Fri 25 Dec, 23:43 to Sat 26 Dec, 08:43",
-              "starts_at": "2026-12-25T23:43:28+00:00",
-              "starts_at_time": "23:43",
-              "ends_at": "2026-12-26T08:43:28+00:00",
+              "window": "Wed 30 Dec, 09:43 to Wed 30 Dec, 17:43",
+              "starts_at": "2026-12-30T09:43:28+00:00",
+              "starts_at_time": "09:43",
+              "ends_at": "2026-12-30T17:43:28+00:00",
               "buffs": [
                 "-10% Hunt Efficiency",
                 "+20% Hunting Mastery EXP",
@@ -935,9 +979,36 @@
                 "-5% Construction Efficiency",
                 "+10% Construction EXP"
               ]
+            },
+            {
+              "key": "CLEAR",
+              "icon": "clear",
+              "name": "Clear",
+              "window": "Wed 30 Dec, 17:43 to Thu 31 Dec, 04:43",
+              "starts_at": "2026-12-30T17:43:28+00:00",
+              "starts_at_time": "17:43",
+              "ends_at": "2026-12-31T04:43:28+00:00",
+              "buffs": [
+                "+10% Hunt Efficiency",
+                "+10% Fishing Efficiency",
+                "+10% Woodcutting Efficiency",
+                "+5% Mining Efficiency",
+                "+5% Construction Efficiency"
+              ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Crystal Caverns",
+      "key": "crystal-caverns",
+      "description": "A subterranean wonderland adorned with glittering crystals of various colors. The caves are home to luminescent creatures and rare minerals, creating a breathtaking sight.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/SSMYLSreVgzcGbJBcoxf640c41Wqwp-metaQ3J5c3RhbCBjYXZlcm5zLnBuZw==-.png",
+      "x": 650,
+      "y": 420,
+      "forecast": [
         {
           "day_name": "Saturday",
           "date": "26 Dec",
@@ -1248,30 +1319,40 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": 5,
-      "name": "Skyreach Peak",
-      "key": "skyreach-peak",
-      "description": "A towering mountain peak that scrapes the heavens. Climbing it is a challenge, but reaching the summit rewards the player with breathtaking views of the world below.",
-      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/WCZ3FCmF0VvI5OlivHWx9WR5dFfmYL-metac2t5cmVhY2ggcGVhay5wbmc=-.png",
-      "x": 800,
-      "y": 500,
-      "forecast": [
+        },
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
+          "day_name": "Wednesday",
+          "date": "30 Dec",
           "weathers": [
+            {
+              "key": "FOG",
+              "icon": "fog",
+              "name": "Fog",
+              "window": "Tue 29 Dec, 23:43 to Wed 30 Dec, 06:43",
+              "starts_at": "2026-12-29T23:43:28+00:00",
+              "starts_at_time": "23:43",
+              "ends_at": "2026-12-30T06:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+20% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
             {
               "key": "STORM",
               "icon": "storm",
               "name": "Storm",
-              "window": "Fri 25 Dec, 16:43 to Fri 25 Dec, 22:43",
-              "starts_at": "2026-12-25T16:43:28+00:00",
-              "starts_at_time": "16:43",
-              "ends_at": "2026-12-25T22:43:28+00:00",
+              "window": "Wed 30 Dec, 06:43 to Wed 30 Dec, 13:43",
+              "starts_at": "2026-12-30T06:43:28+00:00",
+              "starts_at_time": "06:43",
+              "ends_at": "2026-12-30T13:43:28+00:00",
               "buffs": [
                 "-15% Hunt Efficiency",
                 "+35% Hunting Mastery EXP",
@@ -1286,25 +1367,39 @@
               ]
             },
             {
-              "key": "WINDY",
-              "icon": "windy",
-              "name": "Windy",
-              "window": "Fri 25 Dec, 22:43 to Sat 26 Dec, 06:43",
-              "starts_at": "2026-12-25T22:43:28+00:00",
-              "starts_at_time": "22:43",
-              "ends_at": "2026-12-26T06:43:28+00:00",
+              "key": "RAIN",
+              "icon": "rain",
+              "name": "Rain",
+              "window": "Wed 30 Dec, 13:43 to Thu 31 Dec, 00:43",
+              "starts_at": "2026-12-30T13:43:28+00:00",
+              "starts_at_time": "13:43",
+              "ends_at": "2026-12-31T00:43:28+00:00",
               "buffs": [
-                "+15% Hunt Efficiency",
-                "-10% Fishing Efficiency",
-                "+20% Fishing EXP",
-                "-10% Woodcutting Efficiency",
-                "+25% Woodcutting EXP",
+                "-5% Hunt Efficiency",
+                "+10% Hunting Mastery EXP",
+                "-5% Fishing Efficiency",
+                "+10% Fishing EXP",
+                "-5% Woodcutting Efficiency",
+                "+10% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
                 "-5% Construction Efficiency",
                 "+10% Construction EXP"
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Skyreach Peak",
+      "key": "skyreach-peak",
+      "description": "A towering mountain peak that scrapes the heavens. Climbing it is a challenge, but reaching the summit rewards the player with breathtaking views of the world below.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/WCZ3FCmF0VvI5OlivHWx9WR5dFfmYL-metac2t5cmVhY2ggcGVhay5wbmc=-.png",
+      "x": 800,
+      "y": 500,
+      "forecast": [
         {
           "day_name": "Saturday",
           "date": "26 Dec",
@@ -1575,6 +1670,85 @@
               ]
             }
           ]
+        },
+        {
+          "day_name": "Wednesday",
+          "date": "30 Dec",
+          "weathers": [
+            {
+              "key": "SNOW",
+              "icon": "snow",
+              "name": "Snow",
+              "window": "Tue 29 Dec, 19:43 to Wed 30 Dec, 02:43",
+              "starts_at": "2026-12-29T19:43:28+00:00",
+              "starts_at_time": "19:43",
+              "ends_at": "2026-12-30T02:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-15% Fishing Efficiency",
+                "+30% Fishing EXP",
+                "-15% Woodcutting Efficiency",
+                "+30% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+20% Mining EXP",
+                "-10% Construction Efficiency",
+                "+20% Construction EXP"
+              ]
+            },
+            {
+              "key": "OVERCAST",
+              "icon": "overcast",
+              "name": "Overcast",
+              "window": "Wed 30 Dec, 02:43 to Wed 30 Dec, 09:43",
+              "starts_at": "2026-12-30T02:43:28+00:00",
+              "starts_at_time": "02:43",
+              "ends_at": "2026-12-30T09:43:28+00:00",
+              "buffs": []
+            },
+            {
+              "key": "SNOW",
+              "icon": "snow",
+              "name": "Snow",
+              "window": "Wed 30 Dec, 09:43 to Wed 30 Dec, 20:43",
+              "starts_at": "2026-12-30T09:43:28+00:00",
+              "starts_at_time": "09:43",
+              "ends_at": "2026-12-30T20:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-15% Fishing Efficiency",
+                "+30% Fishing EXP",
+                "-15% Woodcutting Efficiency",
+                "+30% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+20% Mining EXP",
+                "-10% Construction Efficiency",
+                "+20% Construction EXP"
+              ]
+            },
+            {
+              "key": "STORM",
+              "icon": "storm",
+              "name": "Storm",
+              "window": "Wed 30 Dec, 20:43 to Thu 31 Dec, 03:43",
+              "starts_at": "2026-12-30T20:43:28+00:00",
+              "starts_at_time": "20:43",
+              "ends_at": "2026-12-31T03:43:28+00:00",
+              "buffs": [
+                "-15% Hunt Efficiency",
+                "+35% Hunting Mastery EXP",
+                "-20% Fishing Efficiency",
+                "+40% Fishing EXP",
+                "-20% Woodcutting Efficiency",
+                "+40% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+25% Mining EXP",
+                "-10% Construction Efficiency",
+                "+25% Construction EXP"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1588,51 +1762,9 @@
       "y": 770,
       "forecast": [
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
-          "weathers": [
-            {
-              "key": "WINDY",
-              "icon": "windy",
-              "name": "Windy",
-              "window": "Fri 25 Dec, 18:43 to Sat 26 Dec, 00:43",
-              "starts_at": "2026-12-25T18:43:28+00:00",
-              "starts_at_time": "18:43",
-              "ends_at": "2026-12-26T00:43:28+00:00",
-              "buffs": [
-                "+15% Hunt Efficiency",
-                "-10% Fishing Efficiency",
-                "+20% Fishing EXP",
-                "-10% Woodcutting Efficiency",
-                "+25% Woodcutting EXP",
-                "-5% Construction Efficiency",
-                "+10% Construction EXP"
-              ]
-            }
-          ]
-        },
-        {
           "day_name": "Saturday",
           "date": "26 Dec",
           "weathers": [
-            {
-              "key": "WINDY",
-              "icon": "windy",
-              "name": "Windy",
-              "window": "Fri 25 Dec, 18:43 to Sat 26 Dec, 00:43",
-              "starts_at": "2026-12-25T18:43:28+00:00",
-              "starts_at_time": "18:43",
-              "ends_at": "2026-12-26T00:43:28+00:00",
-              "buffs": [
-                "+15% Hunt Efficiency",
-                "-10% Fishing Efficiency",
-                "+20% Fishing EXP",
-                "-10% Woodcutting Efficiency",
-                "+25% Woodcutting EXP",
-                "-5% Construction Efficiency",
-                "+10% Construction EXP"
-              ]
-            },
             {
               "key": "HEATWAVE",
               "icon": "heatwave",
@@ -1917,6 +2049,86 @@
               ]
             }
           ]
+        },
+        {
+          "day_name": "Wednesday",
+          "date": "30 Dec",
+          "weathers": [
+            {
+              "key": "RAIN",
+              "icon": "rain",
+              "name": "Rain",
+              "window": "Tue 29 Dec, 20:43 to Wed 30 Dec, 03:43",
+              "starts_at": "2026-12-29T20:43:28+00:00",
+              "starts_at_time": "20:43",
+              "ends_at": "2026-12-30T03:43:28+00:00",
+              "buffs": [
+                "-5% Hunt Efficiency",
+                "+10% Hunting Mastery EXP",
+                "-5% Fishing Efficiency",
+                "+10% Fishing EXP",
+                "-5% Woodcutting Efficiency",
+                "+10% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "CLEAR",
+              "icon": "clear",
+              "name": "Clear",
+              "window": "Wed 30 Dec, 03:43 to Wed 30 Dec, 12:43",
+              "starts_at": "2026-12-30T03:43:28+00:00",
+              "starts_at_time": "03:43",
+              "ends_at": "2026-12-30T12:43:28+00:00",
+              "buffs": [
+                "+10% Hunt Efficiency",
+                "+10% Fishing Efficiency",
+                "+10% Woodcutting Efficiency",
+                "+5% Mining Efficiency",
+                "+5% Construction Efficiency"
+              ]
+            },
+            {
+              "key": "CLEAR",
+              "icon": "clear",
+              "name": "Clear",
+              "window": "Wed 30 Dec, 12:43 to Wed 30 Dec, 20:43",
+              "starts_at": "2026-12-30T12:43:28+00:00",
+              "starts_at_time": "12:43",
+              "ends_at": "2026-12-30T20:43:28+00:00",
+              "buffs": [
+                "+10% Hunt Efficiency",
+                "+10% Fishing Efficiency",
+                "+10% Woodcutting Efficiency",
+                "+5% Mining Efficiency",
+                "+5% Construction Efficiency"
+              ]
+            },
+            {
+              "key": "STORM",
+              "icon": "storm",
+              "name": "Storm",
+              "window": "Wed 30 Dec, 20:43 to Thu 31 Dec, 06:43",
+              "starts_at": "2026-12-30T20:43:28+00:00",
+              "starts_at_time": "20:43",
+              "ends_at": "2026-12-31T06:43:28+00:00",
+              "buffs": [
+                "-15% Hunt Efficiency",
+                "+35% Hunting Mastery EXP",
+                "-20% Fishing Efficiency",
+                "+40% Fishing EXP",
+                "-20% Woodcutting Efficiency",
+                "+40% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+25% Mining EXP",
+                "-10% Construction Efficiency",
+                "+25% Construction EXP"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -1930,51 +2142,9 @@
       "y": 270,
       "forecast": [
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
-          "weathers": [
-            {
-              "key": "WINDY",
-              "icon": "windy",
-              "name": "Windy",
-              "window": "Fri 25 Dec, 14:43 to Sat 26 Dec, 01:43",
-              "starts_at": "2026-12-25T14:43:28+00:00",
-              "starts_at_time": "14:43",
-              "ends_at": "2026-12-26T01:43:28+00:00",
-              "buffs": [
-                "+15% Hunt Efficiency",
-                "-10% Fishing Efficiency",
-                "+20% Fishing EXP",
-                "-10% Woodcutting Efficiency",
-                "+25% Woodcutting EXP",
-                "-5% Construction Efficiency",
-                "+10% Construction EXP"
-              ]
-            }
-          ]
-        },
-        {
           "day_name": "Saturday",
           "date": "26 Dec",
           "weathers": [
-            {
-              "key": "WINDY",
-              "icon": "windy",
-              "name": "Windy",
-              "window": "Fri 25 Dec, 14:43 to Sat 26 Dec, 01:43",
-              "starts_at": "2026-12-25T14:43:28+00:00",
-              "starts_at_time": "14:43",
-              "ends_at": "2026-12-26T01:43:28+00:00",
-              "buffs": [
-                "+15% Hunt Efficiency",
-                "-10% Fishing Efficiency",
-                "+20% Fishing EXP",
-                "-10% Woodcutting Efficiency",
-                "+25% Woodcutting EXP",
-                "-5% Construction Efficiency",
-                "+10% Construction EXP"
-              ]
-            },
             {
               "key": "CLEAR",
               "icon": "clear",
@@ -2257,30 +2427,37 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": 8,
-      "name": "Celestial Observatory",
-      "key": "celestial-observatory",
-      "description": "A remote mountaintop observatory where the player can gaze into the cosmos. It offers a mesmerizing view of the stars, planets, and other celestial phenomena.",
-      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/V2WNALoiwiVIfOe3HiEFPNaZKTPsur-metaQ2VsZXN0aWFsIG9ic2VydmF0b3J5LnBuZw==-.png",
-      "x": 575,
-      "y": 710,
-      "forecast": [
+        },
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
+          "day_name": "Wednesday",
+          "date": "30 Dec",
           "weathers": [
             {
               "key": "WINDY",
               "icon": "windy",
               "name": "Windy",
-              "window": "Fri 25 Dec, 16:43 to Fri 25 Dec, 22:43",
-              "starts_at": "2026-12-25T16:43:28+00:00",
-              "starts_at_time": "16:43",
-              "ends_at": "2026-12-25T22:43:28+00:00",
+              "window": "Tue 29 Dec, 21:43 to Wed 30 Dec, 04:43",
+              "starts_at": "2026-12-29T21:43:28+00:00",
+              "starts_at_time": "21:43",
+              "ends_at": "2026-12-30T04:43:28+00:00",
+              "buffs": [
+                "+15% Hunt Efficiency",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+25% Woodcutting EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "WINDY",
+              "icon": "windy",
+              "name": "Windy",
+              "window": "Wed 30 Dec, 04:43 to Wed 30 Dec, 16:43",
+              "starts_at": "2026-12-30T04:43:28+00:00",
+              "starts_at_time": "04:43",
+              "ends_at": "2026-12-30T16:43:28+00:00",
               "buffs": [
                 "+15% Hunt Efficiency",
                 "-10% Fishing Efficiency",
@@ -2295,10 +2472,10 @@
               "key": "SNOW",
               "icon": "snow",
               "name": "Snow",
-              "window": "Fri 25 Dec, 22:43 to Sat 26 Dec, 04:43",
-              "starts_at": "2026-12-25T22:43:28+00:00",
-              "starts_at_time": "22:43",
-              "ends_at": "2026-12-26T04:43:28+00:00",
+              "window": "Wed 30 Dec, 16:43 to Thu 31 Dec, 01:43",
+              "starts_at": "2026-12-30T16:43:28+00:00",
+              "starts_at_time": "16:43",
+              "ends_at": "2026-12-31T01:43:28+00:00",
               "buffs": [
                 "-10% Hunt Efficiency",
                 "+20% Hunting Mastery EXP",
@@ -2313,7 +2490,18 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Celestial Observatory",
+      "key": "celestial-observatory",
+      "description": "A remote mountaintop observatory where the player can gaze into the cosmos. It offers a mesmerizing view of the stars, planets, and other celestial phenomena.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/V2WNALoiwiVIfOe3HiEFPNaZKTPsur-metaQ2VsZXN0aWFsIG9ic2VydmF0b3J5LnBuZw==-.png",
+      "x": 575,
+      "y": 710,
+      "forecast": [
         {
           "day_name": "Saturday",
           "date": "26 Dec",
@@ -2624,30 +2812,50 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": 9,
-      "name": "Isle of Whispers",
-      "key": "isle-of-whispers",
-      "description": "A mystical island enveloped in perpetual fog. Eerie whispers and strange apparitions can be encountered here, hinting at ancient secrets and hidden treasures.",
-      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/Cn7Ao8XuRSVGONfoi1hoVBf0b1YU9c-metaSXNsZSBvZiB3aGlzcGVycy5wbmc=-.png",
-      "x": 170,
-      "y": 470,
-      "forecast": [
+        },
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
+          "day_name": "Wednesday",
+          "date": "30 Dec",
           "weathers": [
             {
               "key": "FOG",
               "icon": "fog",
               "name": "Fog",
-              "window": "Fri 25 Dec, 17:43 to Sat 26 Dec, 02:43",
-              "starts_at": "2026-12-25T17:43:28+00:00",
-              "starts_at_time": "17:43",
-              "ends_at": "2026-12-26T02:43:28+00:00",
+              "window": "Tue 29 Dec, 21:43 to Wed 30 Dec, 08:43",
+              "starts_at": "2026-12-29T21:43:28+00:00",
+              "starts_at_time": "21:43",
+              "ends_at": "2026-12-30T08:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+20% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "OVERCAST",
+              "icon": "overcast",
+              "name": "Overcast",
+              "window": "Wed 30 Dec, 08:43 to Wed 30 Dec, 16:43",
+              "starts_at": "2026-12-30T08:43:28+00:00",
+              "starts_at_time": "08:43",
+              "ends_at": "2026-12-30T16:43:28+00:00",
+              "buffs": []
+            },
+            {
+              "key": "FOG",
+              "icon": "fog",
+              "name": "Fog",
+              "window": "Wed 30 Dec, 16:43 to Thu 31 Dec, 03:43",
+              "starts_at": "2026-12-30T16:43:28+00:00",
+              "starts_at_time": "16:43",
+              "ends_at": "2026-12-31T03:43:28+00:00",
               "buffs": [
                 "-10% Hunt Efficiency",
                 "+20% Hunting Mastery EXP",
@@ -2662,32 +2870,22 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Isle of Whispers",
+      "key": "isle-of-whispers",
+      "description": "A mystical island enveloped in perpetual fog. Eerie whispers and strange apparitions can be encountered here, hinting at ancient secrets and hidden treasures.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/Cn7Ao8XuRSVGONfoi1hoVBf0b1YU9c-metaSXNsZSBvZiB3aGlzcGVycy5wbmc=-.png",
+      "x": 170,
+      "y": 470,
+      "forecast": [
         {
           "day_name": "Saturday",
           "date": "26 Dec",
           "weathers": [
-            {
-              "key": "FOG",
-              "icon": "fog",
-              "name": "Fog",
-              "window": "Fri 25 Dec, 17:43 to Sat 26 Dec, 02:43",
-              "starts_at": "2026-12-25T17:43:28+00:00",
-              "starts_at_time": "17:43",
-              "ends_at": "2026-12-26T02:43:28+00:00",
-              "buffs": [
-                "-10% Hunt Efficiency",
-                "+20% Hunting Mastery EXP",
-                "-10% Fishing Efficiency",
-                "+20% Fishing EXP",
-                "-10% Woodcutting Efficiency",
-                "+20% Woodcutting EXP",
-                "-5% Mining Efficiency",
-                "+10% Mining EXP",
-                "-5% Construction Efficiency",
-                "+10% Construction EXP"
-              ]
-            },
             {
               "key": "FOG",
               "icon": "fog",
@@ -2987,30 +3185,79 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": 10,
-      "name": "The Citadel",
-      "key": "the-citadel",
-      "description": "An immense fortress floating high above the clouds, accessible only by airships or powerful magic. It serves as a seat of power for the realm's rulers and houses a repository of arcane knowledge.",
-      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/6XeJDSdtW0RI2bKGwSYULkBLwJUEEz-metaY2l0YWRlbC5wbmc=-.png",
-      "x": 810,
-      "y": 100,
-      "forecast": [
+        },
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
+          "day_name": "Wednesday",
+          "date": "30 Dec",
           "weathers": [
             {
               "key": "FOG",
               "icon": "fog",
               "name": "Fog",
-              "window": "Fri 25 Dec, 15:43 to Sat 26 Dec, 03:43",
-              "starts_at": "2026-12-25T15:43:28+00:00",
-              "starts_at_time": "15:43",
-              "ends_at": "2026-12-26T03:43:28+00:00",
+              "window": "Tue 29 Dec, 21:43 to Wed 30 Dec, 05:43",
+              "starts_at": "2026-12-29T21:43:28+00:00",
+              "starts_at_time": "21:43",
+              "ends_at": "2026-12-30T05:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+20% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "FOG",
+              "icon": "fog",
+              "name": "Fog",
+              "window": "Wed 30 Dec, 05:43 to Wed 30 Dec, 12:43",
+              "starts_at": "2026-12-30T05:43:28+00:00",
+              "starts_at_time": "05:43",
+              "ends_at": "2026-12-30T12:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+20% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "WINDY",
+              "icon": "windy",
+              "name": "Windy",
+              "window": "Wed 30 Dec, 12:43 to Wed 30 Dec, 22:43",
+              "starts_at": "2026-12-30T12:43:28+00:00",
+              "starts_at_time": "12:43",
+              "ends_at": "2026-12-30T22:43:28+00:00",
+              "buffs": [
+                "+15% Hunt Efficiency",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+25% Woodcutting EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "FOG",
+              "icon": "fog",
+              "name": "Fog",
+              "window": "Wed 30 Dec, 22:43 to Thu 31 Dec, 06:43",
+              "starts_at": "2026-12-30T22:43:28+00:00",
+              "starts_at_time": "22:43",
+              "ends_at": "2026-12-31T06:43:28+00:00",
               "buffs": [
                 "-10% Hunt Efficiency",
                 "+20% Hunting Mastery EXP",
@@ -3025,7 +3272,18 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "The Citadel",
+      "key": "the-citadel",
+      "description": "An immense fortress floating high above the clouds, accessible only by airships or powerful magic. It serves as a seat of power for the realm's rulers and houses a repository of arcane knowledge.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/6XeJDSdtW0RI2bKGwSYULkBLwJUEEz-metaY2l0YWRlbC5wbmc=-.png",
+      "x": 810,
+      "y": 100,
+      "forecast": [
         {
           "day_name": "Saturday",
           "date": "26 Dec",
@@ -3365,57 +3623,61 @@
               ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": 12,
-      "name": "Yulewood Glades",
-      "key": "yulewood-glades",
-      "description": "Nestled in a winter's embrace, Yulewood Glades is a serene wonderland blanketed in snow. Tall pines, dusted with frost, stand guard over peaceful clearings where soft, twinkling lights dance, creating a magical retreat for all who seek solace and joy.",
-      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/kE6uRPOTqCsK9MYA9kSPdHgCbLsPV0-metaYmFja2dyb3VuZDEucG5n-.png",
-      "x": 760,
-      "y": 680,
-      "forecast": [
+        },
         {
-          "day_name": "Friday",
-          "date": "25 Dec",
+          "day_name": "Wednesday",
+          "date": "30 Dec",
           "weathers": [
             {
-              "key": "FOG",
-              "icon": "fog",
-              "name": "Fog",
-              "window": "Fri 25 Dec, 17:43 to Sat 26 Dec, 02:43",
-              "starts_at": "2026-12-25T17:43:28+00:00",
-              "starts_at_time": "17:43",
-              "ends_at": "2026-12-26T02:43:28+00:00",
+              "key": "SNOW",
+              "icon": "snow",
+              "name": "Snow",
+              "window": "Tue 29 Dec, 19:43 to Wed 30 Dec, 02:43",
+              "starts_at": "2026-12-29T19:43:28+00:00",
+              "starts_at_time": "19:43",
+              "ends_at": "2026-12-30T02:43:28+00:00",
               "buffs": [
                 "-10% Hunt Efficiency",
                 "+20% Hunting Mastery EXP",
-                "-10% Fishing Efficiency",
-                "+20% Fishing EXP",
-                "-10% Woodcutting Efficiency",
-                "+20% Woodcutting EXP",
-                "-5% Mining Efficiency",
-                "+10% Mining EXP",
-                "-5% Construction Efficiency",
-                "+10% Construction EXP"
+                "-15% Fishing Efficiency",
+                "+30% Fishing EXP",
+                "-15% Woodcutting Efficiency",
+                "+30% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+20% Mining EXP",
+                "-10% Construction Efficiency",
+                "+20% Construction EXP"
               ]
-            }
-          ]
-        },
-        {
-          "day_name": "Saturday",
-          "date": "26 Dec",
-          "weathers": [
+            },
+            {
+              "key": "SNOW",
+              "icon": "snow",
+              "name": "Snow",
+              "window": "Wed 30 Dec, 02:43 to Wed 30 Dec, 10:43",
+              "starts_at": "2026-12-30T02:43:28+00:00",
+              "starts_at_time": "02:43",
+              "ends_at": "2026-12-30T10:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-15% Fishing Efficiency",
+                "+30% Fishing EXP",
+                "-15% Woodcutting Efficiency",
+                "+30% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+20% Mining EXP",
+                "-10% Construction Efficiency",
+                "+20% Construction EXP"
+              ]
+            },
             {
               "key": "FOG",
               "icon": "fog",
               "name": "Fog",
-              "window": "Fri 25 Dec, 17:43 to Sat 26 Dec, 02:43",
-              "starts_at": "2026-12-25T17:43:28+00:00",
-              "starts_at_time": "17:43",
-              "ends_at": "2026-12-26T02:43:28+00:00",
+              "window": "Wed 30 Dec, 10:43 to Wed 30 Dec, 20:43",
+              "starts_at": "2026-12-30T10:43:28+00:00",
+              "starts_at_time": "10:43",
+              "ends_at": "2026-12-30T20:43:28+00:00",
               "buffs": [
                 "-10% Hunt Efficiency",
                 "+20% Hunting Mastery EXP",
@@ -3429,6 +3691,33 @@
                 "+10% Construction EXP"
               ]
             },
+            {
+              "key": "OVERCAST",
+              "icon": "overcast",
+              "name": "Overcast",
+              "window": "Wed 30 Dec, 20:43 to Thu 31 Dec, 06:43",
+              "starts_at": "2026-12-30T20:43:28+00:00",
+              "starts_at_time": "20:43",
+              "ends_at": "2026-12-31T06:43:28+00:00",
+              "buffs": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Yulewood Glades",
+      "key": "yulewood-glades",
+      "description": "Nestled in a winter's embrace, Yulewood Glades is a serene wonderland blanketed in snow. Tall pines, dusted with frost, stand guard over peaceful clearings where soft, twinkling lights dance, creating a magical retreat for all who seek solace and joy.",
+      "image_url": "https://cdn.idle-mmo.com/uploaded/skins/kE6uRPOTqCsK9MYA9kSPdHgCbLsPV0-metaYmFja2dyb3VuZDEucG5n-.png",
+      "x": 760,
+      "y": 680,
+      "forecast": [
+        {
+          "day_name": "Saturday",
+          "date": "26 Dec",
+          "weathers": [
             {
               "key": "SNOW",
               "icon": "snow",
@@ -3686,6 +3975,85 @@
                 "+10% Mining EXP",
                 "-5% Construction Efficiency",
                 "+10% Construction EXP"
+              ]
+            }
+          ]
+        },
+        {
+          "day_name": "Wednesday",
+          "date": "30 Dec",
+          "weathers": [
+            {
+              "key": "FOG",
+              "icon": "fog",
+              "name": "Fog",
+              "window": "Tue 29 Dec, 12:43 to Wed 30 Dec, 00:43",
+              "starts_at": "2026-12-29T12:43:28+00:00",
+              "starts_at_time": "12:43",
+              "ends_at": "2026-12-30T00:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+20% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "FOG",
+              "icon": "fog",
+              "name": "Fog",
+              "window": "Wed 30 Dec, 00:43 to Wed 30 Dec, 10:43",
+              "starts_at": "2026-12-30T00:43:28+00:00",
+              "starts_at_time": "00:43",
+              "ends_at": "2026-12-30T10:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-10% Fishing Efficiency",
+                "+20% Fishing EXP",
+                "-10% Woodcutting Efficiency",
+                "+20% Woodcutting EXP",
+                "-5% Mining Efficiency",
+                "+10% Mining EXP",
+                "-5% Construction Efficiency",
+                "+10% Construction EXP"
+              ]
+            },
+            {
+              "key": "OVERCAST",
+              "icon": "overcast",
+              "name": "Overcast",
+              "window": "Wed 30 Dec, 10:43 to Wed 30 Dec, 19:43",
+              "starts_at": "2026-12-30T10:43:28+00:00",
+              "starts_at_time": "10:43",
+              "ends_at": "2026-12-30T19:43:28+00:00",
+              "buffs": []
+            },
+            {
+              "key": "SNOW",
+              "icon": "snow",
+              "name": "Snow",
+              "window": "Wed 30 Dec, 19:43 to Thu 31 Dec, 02:43",
+              "starts_at": "2026-12-30T19:43:28+00:00",
+              "starts_at_time": "19:43",
+              "ends_at": "2026-12-31T02:43:28+00:00",
+              "buffs": [
+                "-10% Hunt Efficiency",
+                "+20% Hunting Mastery EXP",
+                "-15% Fishing Efficiency",
+                "+30% Fishing EXP",
+                "-15% Woodcutting Efficiency",
+                "+30% Woodcutting EXP",
+                "-10% Mining Efficiency",
+                "+20% Mining EXP",
+                "-10% Construction Efficiency",
+                "+20% Construction EXP"
               ]
             }
           ]
