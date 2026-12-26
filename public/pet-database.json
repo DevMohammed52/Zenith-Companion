@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generatedAt": "2026-12-26T20:01:01.402Z",
+    "generatedAt": "2026-12-26T20:42:47.594Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
       "petsWithExchangeListings": 33,
-      "exchangeListings": 401,
+      "exchangeListings": 404,
       "exchangeSpecies": 40
     },
     "sources": [
@@ -77709,20 +77709,20 @@
       "valuation": null,
       "exchange": {
         "petId": 20,
-        "listingCount": 3,
+        "listingCount": 5,
         "minPrice": 5033,
         "maxPrice": 15000,
         "byQuality": {
           "STANDARD": {
-            "count": 3,
+            "count": 5,
             "min_price": 5033,
             "max_price": 15000,
-            "total_price": 25367,
-            "average_price": 8456
+            "total_price": 37287,
+            "average_price": 7457
           }
         },
-        "averagePrice": 8456,
-        "medianPrice": 5334,
+        "averagePrice": 7457,
+        "medianPrice": 5902,
         "sampleListings": [
           {
             "level": 5,
@@ -77733,6 +77733,16 @@
             "level": 21,
             "quality": "STANDARD",
             "price": 5334
+          },
+          {
+            "level": 55,
+            "quality": "STANDARD",
+            "price": 5902
+          },
+          {
+            "level": 62,
+            "quality": "STANDARD",
+            "price": 6018
           },
           {
             "level": 23,
@@ -80860,21 +80870,26 @@
       },
       "exchange": {
         "petId": 15,
-        "listingCount": 2,
-        "minPrice": 87549,
+        "listingCount": 3,
+        "minPrice": 60851,
         "maxPrice": 109999,
         "byQuality": {
           "PREMIUM": {
-            "count": 2,
-            "min_price": 87549,
+            "count": 3,
+            "min_price": 60851,
             "max_price": 109999,
-            "total_price": 197548,
-            "average_price": 98774
+            "total_price": 258399,
+            "average_price": 86133
           }
         },
-        "averagePrice": 98774,
-        "medianPrice": 98774,
+        "averagePrice": 86133,
+        "medianPrice": 87549,
         "sampleListings": [
+          {
+            "level": 66,
+            "quality": "PREMIUM",
+            "price": 60851
+          },
           {
             "level": 54,
             "quality": "PREMIUM",
@@ -99743,8 +99758,8 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-26T20:01:01.386Z",
-    "listingCount": 401,
+    "fetchedAt": "2026-12-26T20:42:47.571Z",
+    "listingCount": 404,
     "speciesCount": 40,
     "pageCount": 17
   }
