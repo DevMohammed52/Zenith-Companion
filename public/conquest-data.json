@@ -1,21 +1,21 @@
 {
   "meta": {
-    "generated_at": "2026-12-28T05:35:48.746Z",
-    "fetched_at": "2026-12-28T05:35:38.207Z",
+    "generated_at": "2026-12-28T07:51:41.704Z",
+    "fetched_at": "2026-12-28T07:51:30.667Z",
     "season_number": null,
-    "endpoint_updates_at": "2026-12-28T05:40:38+00:00",
+    "endpoint_updates_at": "2026-12-28T07:56:31+00:00",
     "rate_profile": "scraper",
     "delay_ms": 1000,
     "stats": {
       "completed": 11,
       "estimated_total": 11,
-      "elapsed_ms": 10539
+      "elapsed_ms": 11037
     },
     "totals": {
       "zones": 10,
       "active_assaults": 1,
-      "leaderboard_rows": 76,
-      "contribution_rows": 431,
+      "leaderboard_rows": 77,
+      "contribution_rows": 432,
       "guilds_observed": 34
     }
   },
@@ -302,7 +302,7 @@
           "character": {
             "hashed_id": "98bO5w1QPJyPaY3xkREV",
             "name": "Catnap",
-            "total_level": 1702,
+            "total_level": 1703,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JAG44D9PXDM8RKHWX3FM65JX.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/csQH8mJuAzgliVVx6Ynk3HpUNClNFT9hW8QvDTli.png"
           }
@@ -502,7 +502,7 @@
           "character": {
             "hashed_id": "jEaOeBkLagp27NlGwxVP",
             "name": "Chaossalia",
-            "total_level": 1898,
+            "total_level": 1899,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CK26WE54S8RRE1ND7JHXS.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg"
           }
@@ -782,7 +782,7 @@
           "character": {
             "hashed_id": "VrBKlPdNdxGwVNWG8xJe",
             "name": "Maranne",
-            "total_level": 1356,
+            "total_level": 1357,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JAG41RS4RMGM995SYRA1P2WR.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HP21YCEG40Q2FX8QSNY46DK1.png"
           }
@@ -1351,7 +1351,7 @@
           "character": {
             "hashed_id": "jEaOeBkLagp27NlGwxVP",
             "name": "Chaossalia",
-            "total_level": 1898,
+            "total_level": 1899,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CK26WE54S8RRE1ND7JHXS.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg"
           }
@@ -1365,13 +1365,27 @@
       "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=400,format=auto/uploaded/skins/q53DUrvYxv4t7KrMgP4Lao3Pc3A1Lw-metaYXJraGFuLnBuZw==-.png",
       "status": "DOMINATED",
       "colour": "#1383fb",
-      "kills": 705313,
-      "experience": 2608087,
-      "guilds_count": 6,
-      "active_assaults_count": 0,
-      "leaderboard_count": 6,
-      "contribution_count": 41,
-      "active_assaults": [],
+      "kills": 705314,
+      "experience": 2608092,
+      "guilds_count": 7,
+      "active_assaults_count": 1,
+      "leaderboard_count": 7,
+      "contribution_count": 42,
+      "active_assaults": [
+        {
+          "kills": 1,
+          "experience": 5,
+          "starts_at": "2026-12-28T07:44:00+00:00",
+          "ends_at": "2026-12-28T18:44:00+00:00",
+          "guild": {
+            "id": 161,
+            "name": "You Unyielding",
+            "tag": null,
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
+            "background_url": null
+          }
+        }
+      ],
       "guild_leaderboard": [
         {
           "id": 178477,
@@ -1455,6 +1469,20 @@
             "tag": null,
             "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK2K53M9ZPFSBFPS8WGV8P.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg"
+          }
+        },
+        {
+          "id": 183882,
+          "position": 7,
+          "kills": 1,
+          "experience": 5,
+          "contributions": null,
+          "guild": {
+            "id": 161,
+            "name": "You Unyielding",
+            "tag": null,
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/KKMmT6cHVHtBJRQEmhCjevv4TT0PwH-metaNS5wbmc=-.png"
           }
         }
       ],
@@ -1794,7 +1822,7 @@
           "character": {
             "hashed_id": "6aDoyRnLyE4O3LpV5AGX",
             "name": "Chaosgaia",
-            "total_level": 1943,
+            "total_level": 1944,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KCRP7KPMJSGVPXJMMA6SAZAM.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg"
           }
@@ -1834,7 +1862,7 @@
           "character": {
             "hashed_id": "3R0qXalLl0v4dLAbn8DB",
             "name": "Chaoslilith",
-            "total_level": 1738,
+            "total_level": 1739,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072QZGT6SNDXTGRM56HD8ZW.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KMKAPV3WKY3T2YEE89ZTQVC6.jpg"
           }
@@ -2074,7 +2102,7 @@
           "character": {
             "hashed_id": "jEaOeBkLagp27NlGwxVP",
             "name": "Chaossalia",
-            "total_level": 1898,
+            "total_level": 1899,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CK26WE54S8RRE1ND7JHXS.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg"
           }
@@ -2134,7 +2162,7 @@
           "character": {
             "hashed_id": "oyA279pNzOrWAYKRDEWm",
             "name": "Depegen",
-            "total_level": 1005,
+            "total_level": 1006,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CQWXNW8XM8QTRJHQFH66J.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWXFN8BMDZZKEFP3J5H46.jpg"
           }
@@ -2254,7 +2282,7 @@
           "character": {
             "hashed_id": "WGwnXPlY1aaryYJqekZ2",
             "name": "Yewman",
-            "total_level": 677,
+            "total_level": 678,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/2h65o3Ag4fa8xWGt1n4ik3xbe0nET7-metaRWltaXIgKHJlcGxhY2UgdGhlIG9sZCBvbmUpLnBuZw==-.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg"
           }
@@ -2274,9 +2302,29 @@
           "character": {
             "hashed_id": "3R0qXalLlllnjLAbn8DB",
             "name": "Altiman",
-            "total_level": 775,
+            "total_level": 776,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/UVCyDOy6OLahGlxUtwjz9oMiV1NatZ-metaUm9jbHVzIChyZXBsYWNlIG9sZCBvbmUpLnBuZw==-.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/te6SzhXRNb8rJDyRoMmLepZZ1gWr6D-metaMy5wbmc=-.png"
+          }
+        },
+        {
+          "id": 184099,
+          "guild_conquest_progress_id": 183882,
+          "kills": 1,
+          "experience": 5,
+          "guild": {
+            "id": 161,
+            "name": "You Unyielding",
+            "tag": null,
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/KKMmT6cHVHtBJRQEmhCjevv4TT0PwH-metaNS5wbmc=-.png"
+          },
+          "character": {
+            "hashed_id": "rz9RZnWN7exP2LKAp0Md",
+            "name": "Littlechozy",
+            "total_level": 2071,
+            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JRG6NJGPFS1MS7A187XQJ9RQ.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01J305RMSBRAVGVFD51CK509PE.jpg"
           }
         }
       ]
@@ -2288,27 +2336,13 @@
       "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=400,format=auto/uploaded/skins/SSMYLSreVgzcGbJBcoxf640c41Wqwp-metaQ3J5c3RhbCBjYXZlcm5zLnBuZw==-.png",
       "status": "DOMINATED",
       "colour": null,
-      "kills": 881359,
-      "experience": 4230172,
+      "kills": 882136,
+      "experience": 4230949,
       "guilds_count": 7,
-      "active_assaults_count": 1,
+      "active_assaults_count": 0,
       "leaderboard_count": 7,
       "contribution_count": 40,
-      "active_assaults": [
-        {
-          "kills": 3,
-          "experience": 3,
-          "starts_at": "2026-12-28T05:27:00+00:00",
-          "ends_at": "2026-12-28T06:27:00+00:00",
-          "guild": {
-            "id": 922,
-            "name": "Australia",
-            "tag": "AUS",
-            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
-            "background_url": null
-          }
-        }
-      ],
+      "active_assaults": [],
       "guild_leaderboard": [
         {
           "id": 175300,
@@ -2355,8 +2389,8 @@
         {
           "id": 181292,
           "position": 4,
-          "kills": 21411,
-          "experience": 21411,
+          "kills": 22188,
+          "experience": 22188,
           "contributions": null,
           "guild": {
             "id": 922,
@@ -2653,8 +2687,8 @@
         {
           "id": 181509,
           "guild_conquest_progress_id": 181292,
-          "kills": 20851,
-          "experience": 20851,
+          "kills": 21628,
+          "experience": 21628,
           "guild": {
             "id": 922,
             "name": "Australia",
@@ -2785,7 +2819,7 @@
           "character": {
             "hashed_id": "VrBKlPdNdP7zNWG8xJe9",
             "name": "Siolisfus",
-            "total_level": 1952,
+            "total_level": 1953,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HP221ZTCDN3HBQVR766G9XTX.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/0u0ve05bgPPuH2omPfkQ5XtAmeHgDn-metaaGFsbG93ZWVuLnBuZw==-.png"
           }
@@ -2825,7 +2859,7 @@
           "character": {
             "hashed_id": "gBq1boWYelmJzNkJ3rXa",
             "name": "OwlRendXXII",
-            "total_level": 1030,
+            "total_level": 1031,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/GiqemTOLcJXbW7zRSFyDydbtrQWp86-metaVmVsb3IgKHJlcGxhY2UgdGhlIG9sZCBvbmUpLnBuZw==-.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg"
           }
@@ -2845,7 +2879,7 @@
           "character": {
             "hashed_id": "oyA279pNzOrWAYKRDEWm",
             "name": "Depegen",
-            "total_level": 1005,
+            "total_level": 1006,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CQWXNW8XM8QTRJHQFH66J.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWXFN8BMDZZKEFP3J5H46.jpg"
           }
@@ -2905,7 +2939,7 @@
           "character": {
             "hashed_id": "jEaOeBkLagp27NlGwxVP",
             "name": "Chaossalia",
-            "total_level": 1898,
+            "total_level": 1899,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CK26WE54S8RRE1ND7JHXS.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg"
           }
@@ -3105,7 +3139,7 @@
           "character": {
             "hashed_id": "jEaOeBkLaEonJLlGwxVP",
             "name": "SexyGiorgio",
-            "total_level": 901,
+            "total_level": 903,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01M46AQ739M4H6C63M89C37HAM.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/25iHkJqs9JDy4c0sElG6VbYMiLCBmmLkxXeYHoYP.png"
           }
@@ -3145,7 +3179,7 @@
           "character": {
             "hashed_id": "3R0qXalLlllnjLAbn8DB",
             "name": "Altiman",
-            "total_level": 775,
+            "total_level": 776,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/UVCyDOy6OLahGlxUtwjz9oMiV1NatZ-metaUm9jbHVzIChyZXBsYWNlIG9sZCBvbmUpLnBuZw==-.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/te6SzhXRNb8rJDyRoMmLepZZ1gWr6D-metaMy5wbmc=-.png"
           }
@@ -3450,7 +3484,7 @@
           "character": {
             "hashed_id": "VrBKlPdNdKMpgQWG8xJe",
             "name": "Endolen",
-            "total_level": 2092,
+            "total_level": 2093,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072W3Q2HZ3NJSHKFC3QANVR.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg"
           }
@@ -4350,7 +4384,7 @@
           "character": {
             "hashed_id": "vjoJW96Y8eB6KL3RaAyl",
             "name": "Merethyuu",
-            "total_level": 1932,
+            "total_level": 1933,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JAG43SHXB7AXE9TMA2365TTN.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EF2B7W1ZSSV9W0A9CZKKP.jpg"
           }
@@ -4515,7 +4549,7 @@
           "character": {
             "hashed_id": "aJydnOmQW6DbvLbgRe5M",
             "name": "LeeLongQua",
-            "total_level": 2209,
+            "total_level": 2210,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072SMTQJM4XSXJFX6WM87XY.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/25iHkJqs9JDy4c0sElG6VbYMiLCBmmLkxXeYHoYP.png"
           }
@@ -4835,7 +4869,7 @@
           "character": {
             "hashed_id": "Zwey82VNAeyA0ND0dXM3",
             "name": "LordofPan",
-            "total_level": 1643,
+            "total_level": 1644,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/lb79QuuUiECB0wTmozF4HxkivCqFBIsTGDWyS6hf.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/NXKsQKU0gJIHEUWoTwWLDZpjwyIPiD-metaYmFja2dyb3VuZDMucG5n-.png"
           }
@@ -4935,7 +4969,7 @@
           "character": {
             "hashed_id": "WGwnXPlY1vkBdLJqekZ2",
             "name": "MyChef",
-            "total_level": 1111,
+            "total_level": 1112,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XNPH2XRCQ1X4E21ZW767N.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/O4jZzzcWEHDL00je9WgysYWhrc0ySr-metadm9sY2Fuby0xLmpwZw==-.jpg"
           }
@@ -4975,7 +5009,7 @@
           "character": {
             "hashed_id": "AB1E9poQq708kYnakeJj",
             "name": "VThunder",
-            "total_level": 1893,
+            "total_level": 1894,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KMKAFWEEXP7GZKMYMHQ0PX60.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG90BR3FWZWW9VFQ29NH0X.jpg"
           }
@@ -5015,7 +5049,7 @@
           "character": {
             "hashed_id": "7gw0k38L4vyp5NWevJxy",
             "name": "PartaDude",
-            "total_level": 1594,
+            "total_level": 1596,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KCRP3FQVKKM9TV56JEQX77W3.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01J30AEB2JT331ZXDBZJR2JJG5.jpg"
           }
@@ -5255,7 +5289,7 @@
           "character": {
             "hashed_id": "joPWKDkLXAjpBQ06ZOX7",
             "name": "Alienation",
-            "total_level": 1562,
+            "total_level": 1564,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K7PA8ZQDV6RWB9801VKQDA77.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/skins/backgrounds/default.jpg"
           }
@@ -5796,7 +5830,7 @@
           "character": {
             "hashed_id": "jVDJez3LDO4goYKWO08G",
             "name": "Ativa",
-            "total_level": 1951,
+            "total_level": 1952,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HYZXFCAJHGAK1ZN715ZMWRC4.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/25iHkJqs9JDy4c0sElG6VbYMiLCBmmLkxXeYHoYP.png"
           }
@@ -6016,7 +6050,7 @@
           "character": {
             "hashed_id": "98bO5w1QP1rV9N3xkREV",
             "name": "ITIEE",
-            "total_level": 1453,
+            "total_level": 1454,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EYZWT4RJFBTDY90V89CV5.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/csQH8mJuAzgliVVx6Ynk3HpUNClNFT9hW8QvDTli.png"
           }
@@ -6116,7 +6150,7 @@
           "character": {
             "hashed_id": "yeZRGx9YjA6B2NB80gWl",
             "name": "Kippax",
-            "total_level": 1987,
+            "total_level": 1988,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/E49DbpZa7OiATj0IUfcDRSjmZBGgx4-metaYnJvbm4ucG5n-.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/5p1aFSRbwd5k1xOvqpa2ksIQOxH2i0-metac3Vuc2V0LTEuanBn-.jpg"
           }
@@ -6256,7 +6290,7 @@
           "character": {
             "hashed_id": "VrBKlPdNdKMpgQWG8xJe",
             "name": "Endolen",
-            "total_level": 2092,
+            "total_level": 2093,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072W3Q2HZ3NJSHKFC3QANVR.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg"
           }
@@ -6875,7 +6909,7 @@
           "character": {
             "hashed_id": "aJydnOmQW6DbvLbgRe5M",
             "name": "LeeLongQua",
-            "total_level": 2209,
+            "total_level": 2210,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072SMTQJM4XSXJFX6WM87XY.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/25iHkJqs9JDy4c0sElG6VbYMiLCBmmLkxXeYHoYP.png"
           }
@@ -7175,7 +7209,7 @@
           "character": {
             "hashed_id": "joPWKDkLX1a33Q06ZOX7",
             "name": "Chilleane",
-            "total_level": 2072,
+            "total_level": 2073,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KY9VAW0DV1HNNB0W0GVMTEYN.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/KKMmT6cHVHtBJRQEmhCjevv4TT0PwH-metaNS5wbmc=-.png"
           }
@@ -7215,7 +7249,7 @@
           "character": {
             "hashed_id": "7gw0k38L4vyp5NWevJxy",
             "name": "PartaDude",
-            "total_level": 1594,
+            "total_level": 1597,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KCRP3FQVKKM9TV56JEQX77W3.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01J30AEB2JT331ZXDBZJR2JJG5.jpg"
           }
@@ -7255,7 +7289,7 @@
           "character": {
             "hashed_id": "oyA279pNzvJwxNKRDEWm",
             "name": "Chillyne",
-            "total_level": 1528,
+            "total_level": 1529,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HP222B3P18PKEBS5TCQFF4AC.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01J30ADWZTQ5W4W9K1DYKF7EW7.jpg"
           }
@@ -7275,7 +7309,7 @@
           "character": {
             "hashed_id": "2xMjGdBN5Z7gWY9P1nyr",
             "name": "Chilline",
-            "total_level": 1497,
+            "total_level": 1498,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KY9VAW0DV1HNNB0W0GVMTEYN.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg"
           }
@@ -7335,7 +7369,7 @@
           "character": {
             "hashed_id": "1vlVrzjLrROZbLao8mGK",
             "name": "Chilly",
-            "total_level": 1265,
+            "total_level": 1266,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG5YS186XDBVA91SN2X6RJ.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png"
           }
@@ -7375,7 +7409,7 @@
           "character": {
             "hashed_id": "2WEpv54Nmmp7jNj1xJrX",
             "name": "Chillone",
-            "total_level": 1236,
+            "total_level": 1238,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG5YS186XDBVA91SN2X6RJ.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/FQA0KxPLa9IIBHfLFYuTkGDNHTloco-metacG9ydGFsLTEuanBn-.jpg"
           }
@@ -7515,7 +7549,7 @@
           "character": {
             "hashed_id": "98bO5w1QPJyPaY3xkREV",
             "name": "Catnap",
-            "total_level": 1702,
+            "total_level": 1703,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JAG44D9PXDM8RKHWX3FM65JX.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/csQH8mJuAzgliVVx6Ynk3HpUNClNFT9hW8QvDTli.png"
           }
@@ -7635,7 +7669,7 @@
           "character": {
             "hashed_id": "jEaOeBkLagp27NlGwxVP",
             "name": "Chaossalia",
-            "total_level": 1898,
+            "total_level": 1899,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CK26WE54S8RRE1ND7JHXS.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg"
           }
@@ -8558,7 +8592,7 @@
           "character": {
             "hashed_id": "VrBKlPdNdKMpgQWG8xJe",
             "name": "Endolen",
-            "total_level": 2092,
+            "total_level": 2093,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072W3Q2HZ3NJSHKFC3QANVR.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg"
           }
@@ -8812,8 +8846,8 @@
       "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=400,format=auto/uploaded/skins/6XeJDSdtW0RI2bKGwSYULkBLwJUEEz-metaY2l0YWRlbC5wbmc=-.png",
       "status": "DOMINATED",
       "colour": "#00ff00",
-      "kills": 2052835,
-      "experience": 14174545,
+      "kills": 2058368,
+      "experience": 14208911,
       "guilds_count": 6,
       "active_assaults_count": 0,
       "leaderboard_count": 6,
@@ -8837,8 +8871,8 @@
         {
           "id": 173623,
           "position": 2,
-          "kills": 611750,
-          "experience": 4166211,
+          "kills": 617283,
+          "experience": 4200577,
           "contributions": null,
           "guild": {
             "id": 113,
@@ -8981,7 +9015,7 @@
           "character": {
             "hashed_id": "7gw0k38L4ovawYWevJxy",
             "name": "Timesto",
-            "total_level": 2140,
+            "total_level": 2141,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JRG6MT64RG23VXV7M39438GA.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg"
           }
@@ -9301,7 +9335,7 @@
           "character": {
             "hashed_id": "ElzPeorXNVDjLaW0kv53",
             "name": "Drogon",
-            "total_level": 2398,
+            "total_level": 2399,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/nkFfsddO9ZH4kd2G7pt90HO9u4ED7dqCoX2B1yx2.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01J305RMSBRAVGVFD51CK509PE.jpg"
           }
@@ -9347,6 +9381,26 @@
           }
         },
         {
+          "id": 173893,
+          "guild_conquest_progress_id": 173623,
+          "kills": 35666,
+          "experience": 239544,
+          "guild": {
+            "id": 113,
+            "name": "Forgotten",
+            "tag": "FGN",
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK3P8VBF5WH6Z7WKVKX2KF.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg"
+          },
+          "character": {
+            "hashed_id": "2xMjGdBN513GRN9P1nyr",
+            "name": "CMEN",
+            "total_level": 2096,
+            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JY1MJQS2J9RHH6CN5DYY8SP8.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG90BR3FWZWW9VFQ29NH0X.jpg"
+          }
+        },
+        {
           "id": 174068,
           "guild_conquest_progress_id": 173623,
           "kills": 52036,
@@ -9364,26 +9418,6 @@
             "total_level": 1880,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01KY9V9XKB94GPWE6DQS2TKH0Q.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg"
-          }
-        },
-        {
-          "id": 173893,
-          "guild_conquest_progress_id": 173623,
-          "kills": 34793,
-          "experience": 237798,
-          "guild": {
-            "id": 113,
-            "name": "Forgotten",
-            "tag": "FGN",
-            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK3P8VBF5WH6Z7WKVKX2KF.png",
-            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg"
-          },
-          "character": {
-            "hashed_id": "2xMjGdBN513GRN9P1nyr",
-            "name": "CMEN",
-            "total_level": 2096,
-            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JY1MJQS2J9RHH6CN5DYY8SP8.png",
-            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG90BR3FWZWW9VFQ29NH0X.jpg"
           }
         },
         {
@@ -9647,6 +9681,26 @@
           }
         },
         {
+          "id": 173862,
+          "guild_conquest_progress_id": 173623,
+          "kills": 24626,
+          "experience": 167821,
+          "guild": {
+            "id": 113,
+            "name": "Forgotten",
+            "tag": "FGN",
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK3P8VBF5WH6Z7WKVKX2KF.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg"
+          },
+          "character": {
+            "hashed_id": "qEegBydNwnOaoQkA59J6",
+            "name": "FantomTheBot",
+            "total_level": 1847,
+            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XPFXF560XSDQCKXX53PT4.png",
+            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CNHFWJ4FQFNTWGPMPQTS0.png"
+          }
+        },
+        {
           "id": 174073,
           "guild_conquest_progress_id": 173623,
           "kills": 24004,
@@ -9744,26 +9798,6 @@
             "total_level": 2409,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG4V1T8K10N91E4THYWSPK.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HXVG90BR3FWZWW9VFQ29NH0X.jpg"
-          }
-        },
-        {
-          "id": 173862,
-          "guild_conquest_progress_id": 173623,
-          "kills": 19966,
-          "experience": 135201,
-          "guild": {
-            "id": 113,
-            "name": "Forgotten",
-            "tag": "FGN",
-            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK3P8VBF5WH6Z7WKVKX2KF.png",
-            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=500,height=500,format=auto/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg"
-          },
-          "character": {
-            "hashed_id": "qEegBydNwnOaoQkA59J6",
-            "name": "FantomTheBot",
-            "total_level": 1846,
-            "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XPFXF560XSDQCKXX53PT4.png",
-            "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CNHFWJ4FQFNTWGPMPQTS0.png"
           }
         },
         {
@@ -10275,7 +10309,7 @@
       "character": {
         "hashed_id": "jVDJez3LDO4goYKWO08G",
         "name": "Ativa",
-        "total_level": 1951,
+        "total_level": 1952,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HYZXFCAJHGAK1ZN715ZMWRC4.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/25iHkJqs9JDy4c0sElG6VbYMiLCBmmLkxXeYHoYP.png"
       },
@@ -10675,7 +10709,7 @@
       "character": {
         "hashed_id": "aJydnOmQW6DbvLbgRe5M",
         "name": "LeeLongQua",
-        "total_level": 2209,
+        "total_level": 2210,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072SMTQJM4XSXJFX6WM87XY.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/25iHkJqs9JDy4c0sElG6VbYMiLCBmmLkxXeYHoYP.png"
       },
@@ -10800,7 +10834,7 @@
       "character": {
         "hashed_id": "aJydnOmQW6DbvLbgRe5M",
         "name": "LeeLongQua",
-        "total_level": 2209,
+        "total_level": 2210,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01K072SMTQJM4XSXJFX6WM87XY.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/25iHkJqs9JDy4c0sElG6VbYMiLCBmmLkxXeYHoYP.png"
       },
@@ -11000,7 +11034,7 @@
       "character": {
         "hashed_id": "7gw0k38L4ovawYWevJxy",
         "name": "Timesto",
-        "total_level": 2140,
+        "total_level": 2141,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JRG6MT64RG23VXV7M39438GA.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg"
       },
@@ -11225,7 +11259,7 @@
       "character": {
         "hashed_id": "98bO5w1QP1rV9N3xkREV",
         "name": "ITIEE",
-        "total_level": 1453,
+        "total_level": 1454,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EYZWT4RJFBTDY90V89CV5.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/csQH8mJuAzgliVVx6Ynk3HpUNClNFT9hW8QvDTli.png"
       },
@@ -11550,7 +11584,7 @@
       "character": {
         "hashed_id": "yeZRGx9YjA6B2NB80gWl",
         "name": "Kippax",
-        "total_level": 1987,
+        "total_level": 1988,
         "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/E49DbpZa7OiATj0IUfcDRSjmZBGgx4-metaYnJvbm4ucG5n-.png",
         "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/5p1aFSRbwd5k1xOvqpa2ksIQOxH2i0-metac3Vuc2V0LTEuanBn-.jpg"
       },
