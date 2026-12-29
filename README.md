@@ -12,7 +12,7 @@
   </p>
 </div>
 
-Zenith Companion is an open-source companion site I built for IdleMMO. It brings market prices, item drops, pet stats, guild activity, and your character stats into one place so you can plan skilling routes, check gear upgrades, and time world bosses without guessing in spreadsheets.
+Zenith Companion is a free, unofficial companion site I built for IdleMMO. It brings market prices, item drops, pet stats, guild activity, and your character stats into one place so you can plan skilling routes, check gear upgrades, and time world bosses without guessing in spreadsheets.
 
 <p align="center">
   <img src="public/readme/dashboard-desktop.jpg" alt="Zenith Companion dashboard showing active character summary, Top Gold Routes, live World Boss timer, and current zone weather" width="100%" />
@@ -67,18 +67,9 @@ Zenith Companion is an open-source companion site I built for IdleMMO. It brings
 * Profiles, custom item prices, and crafting queues stay stored locally in your browser unless you export a backup file.
 * You never need to paste an IdleMMO API key into the site. Importing a character uses your public character hash.
 
-## Running it locally
+## About this repository
 
-If you want to run or modify a copy on your own machine (`Node.js 24+`):
-
-```bash
-git clone https://github.com/DevMohammed52/Zenith-Companion.git
-cd Zenith-Companion
-npm install
-npm run dev
-```
-
-Add `IDLEMMO_API_KEY` to `.env` only if you plan to run the data update scripts yourself (`npm run scrape` or `npm run idlemmo:discover`). Run checks with `npm run test:unit` and `npm run typecheck`.
+Zenith Companion is currently source-visible for automated data updates only and is **not** open source. All rights reserved (see [LICENSE](LICENSE)). Please do not re-host, redistribute, or reuse the source code without permission.
 
 ## Notes
 

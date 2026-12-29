@@ -30,9 +30,9 @@ interface BisUpgradesTabProps {
 
 const BUDGET_PRESETS = [
   { id: "all", label: "Any budget" },
-  { id: "500k", label: "<= 500K" },
-  { id: "2m", label: "<= 2M" },
-  { id: "5m", label: "<= 5M" },
+  { id: "500k", label: "≤ 500K" },
+  { id: "2m", label: "≤ 2M" },
+  { id: "5m", label: "≤ 5M" },
   { id: "custom", label: "Custom" },
 ];
 
