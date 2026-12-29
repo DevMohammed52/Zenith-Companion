@@ -1,19 +1,19 @@
 {
   "meta": {
-    "generated_at": "2026-12-29T02:52:33.678Z",
-    "fetched_at": "2026-12-29T02:52:22.584Z",
+    "generated_at": "2026-12-29T03:32:55.345Z",
+    "fetched_at": "2026-12-29T03:32:44.284Z",
     "season_number": null,
-    "endpoint_updates_at": "2026-12-29T02:57:23+00:00",
+    "endpoint_updates_at": "2026-12-29T03:37:45+00:00",
     "rate_profile": "scraper",
     "delay_ms": 1000,
     "stats": {
       "completed": 11,
       "estimated_total": 11,
-      "elapsed_ms": 11094
+      "elapsed_ms": 11061
     },
     "totals": {
       "zones": 10,
-      "active_assaults": 0,
+      "active_assaults": 2,
       "leaderboard_rows": 78,
       "contribution_rows": 434,
       "guilds_observed": 35
@@ -2188,7 +2188,7 @@
           "character": {
             "hashed_id": "oyA279pNzOrWAYKRDEWm",
             "name": "Depegen",
-            "total_level": 1013,
+            "total_level": 1018,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CQWXNW8XM8QTRJHQFH66J.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWXFN8BMDZZKEFP3J5H46.jpg"
           }
@@ -2308,7 +2308,7 @@
           "character": {
             "hashed_id": "WGwnXPlY1aaryYJqekZ2",
             "name": "Yewman",
-            "total_level": 696,
+            "total_level": 697,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/2h65o3Ag4fa8xWGt1n4ik3xbe0nET7-metaRWltaXIgKHJlcGxhY2UgdGhlIG9sZCBvbmUpLnBuZw==-.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg"
           }
@@ -2328,7 +2328,7 @@
           "character": {
             "hashed_id": "3R0qXalLlllnjLAbn8DB",
             "name": "Altiman",
-            "total_level": 779,
+            "total_level": 780,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/UVCyDOy6OLahGlxUtwjz9oMiV1NatZ-metaUm9jbHVzIChyZXBsYWNlIG9sZCBvbmUpLnBuZw==-.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/te6SzhXRNb8rJDyRoMmLepZZ1gWr6D-metaMy5wbmc=-.png"
           }
@@ -2345,10 +2345,24 @@
       "kills": 906254,
       "experience": 4445361,
       "guilds_count": 7,
-      "active_assaults_count": 0,
+      "active_assaults_count": 1,
       "leaderboard_count": 7,
       "contribution_count": 40,
-      "active_assaults": [],
+      "active_assaults": [
+        {
+          "kills": 0,
+          "experience": 0,
+          "starts_at": "2026-12-29T03:04:00+00:00",
+          "ends_at": "2026-12-29T04:04:00+00:00",
+          "guild": {
+            "id": 922,
+            "name": "Australia",
+            "tag": "AUS",
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
+            "background_url": null
+          }
+        }
+      ],
       "guild_leaderboard": [
         {
           "id": 175300,
@@ -2885,7 +2899,7 @@
           "character": {
             "hashed_id": "oyA279pNzOrWAYKRDEWm",
             "name": "Depegen",
-            "total_level": 1013,
+            "total_level": 1018,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HT2CQWXNW8XM8QTRJHQFH66J.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01JK5XWXFN8BMDZZKEFP3J5H46.jpg"
           }
@@ -3185,7 +3199,7 @@
           "character": {
             "hashed_id": "3R0qXalLlllnjLAbn8DB",
             "name": "Altiman",
-            "total_level": 779,
+            "total_level": 780,
             "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/UVCyDOy6OLahGlxUtwjz9oMiV1NatZ-metaUm9jbHVzIChyZXBsYWNlIG9sZCBvbmUpLnBuZw==-.png",
             "background_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/te6SzhXRNb8rJDyRoMmLepZZ1gWr6D-metaMy5wbmc=-.png"
           }
@@ -3262,10 +3276,24 @@
       "kills": 2004872,
       "experience": 6623138,
       "guilds_count": 9,
-      "active_assaults_count": 0,
+      "active_assaults_count": 1,
       "leaderboard_count": 9,
       "contribution_count": 50,
-      "active_assaults": [],
+      "active_assaults": [
+        {
+          "kills": 0,
+          "experience": 0,
+          "starts_at": "2026-12-29T02:55:00+00:00",
+          "ends_at": "2026-12-29T14:55:00+00:00",
+          "guild": {
+            "id": 1797,
+            "name": "Arohan",
+            "tag": null,
+            "icon_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=100,height=100,format=auto/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
+            "background_url": null
+          }
+        }
+      ],
       "guild_leaderboard": [
         {
           "id": 171882,
@@ -7783,8 +7811,8 @@
       "image_url": "https://cdn.idle-mmo.com/cdn-cgi/image/width=400,format=auto/uploaded/skins/Cn7Ao8XuRSVGONfoi1hoVBf0b1YU9c-metaSXNsZSBvZiB3aGlzcGVycy5wbmc=-.png",
       "status": "DOMINATED",
       "colour": "#710909",
-      "kills": 5055390,
-      "experience": 24323826,
+      "kills": 5062112,
+      "experience": 24340052,
       "guilds_count": 6,
       "active_assaults_count": 0,
       "leaderboard_count": 6,
@@ -7794,8 +7822,8 @@
         {
           "id": 171865,
           "position": 1,
-          "kills": 4295940,
-          "experience": 20369616,
+          "kills": 4302662,
+          "experience": 20385842,
           "contributions": null,
           "guild": {
             "id": 1080,
@@ -8220,8 +8248,8 @@
         {
           "id": 173353,
           "guild_conquest_progress_id": 171865,
-          "kills": 149817,
-          "experience": 472246,
+          "kills": 152599,
+          "experience": 480592,
           "guild": {
             "id": 1080,
             "name": "Buffalo Grill",
@@ -8360,8 +8388,8 @@
         {
           "id": 174829,
           "guild_conquest_progress_id": 171865,
-          "kills": 79776,
-          "experience": 159552,
+          "kills": 83716,
+          "experience": 167432,
           "guild": {
             "id": 1080,
             "name": "Buffalo Grill",
@@ -11537,8 +11565,8 @@
     {
       "id": 173353,
       "guild_conquest_progress_id": 171865,
-      "kills": 149817,
-      "experience": 472246,
+      "kills": 152599,
+      "experience": 480592,
       "guild": {
         "id": 1080,
         "name": "Buffalo Grill",
