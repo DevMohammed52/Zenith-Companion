@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generatedAt": "2026-12-29T21:07:49.533Z",
+    "generatedAt": "2026-12-29T22:07:12.301Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
       "petsWithExchangeListings": 34,
-      "exchangeListings": 397,
+      "exchangeListings": 395,
       "exchangeSpecies": 40
     },
     "sources": [
@@ -10342,30 +10342,25 @@
       },
       "exchange": {
         "petId": 5,
-        "listingCount": 2,
+        "listingCount": 1,
         "minPrice": 311000,
-        "maxPrice": 377000,
+        "maxPrice": 311000,
         "byQuality": {
           "EPIC": {
-            "count": 2,
+            "count": 1,
             "min_price": 311000,
-            "max_price": 377000,
-            "total_price": 688000,
-            "average_price": 344000
+            "max_price": 311000,
+            "total_price": 311000,
+            "average_price": 311000
           }
         },
-        "averagePrice": 344000,
-        "medianPrice": 344000,
+        "averagePrice": 311000,
+        "medianPrice": 311000,
         "sampleListings": [
           {
             "level": 51,
             "quality": "EPIC",
             "price": 311000
-          },
-          {
-            "level": 80,
-            "quality": "EPIC",
-            "price": 377000
           }
         ]
       },
@@ -22491,19 +22486,19 @@
       "valuation": null,
       "exchange": {
         "petId": 9,
-        "listingCount": 21,
+        "listingCount": 20,
         "minPrice": 5000,
         "maxPrice": 15000,
         "byQuality": {
           "STANDARD": {
-            "count": 21,
+            "count": 20,
             "min_price": 5000,
             "max_price": 15000,
-            "total_price": 116819,
-            "average_price": 5563
+            "total_price": 111335,
+            "average_price": 5567
           }
         },
-        "averagePrice": 5563,
+        "averagePrice": 5567,
         "medianPrice": 5050,
         "sampleListings": [
           {
@@ -99721,8 +99716,8 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-29T21:07:49.511Z",
-    "listingCount": 397,
+    "fetchedAt": "2026-12-29T22:07:12.278Z",
+    "listingCount": 395,
     "speciesCount": 40,
     "pageCount": 16
   }
