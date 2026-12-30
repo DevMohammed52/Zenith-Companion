@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generatedAt": "2026-12-30T18:20:35.244Z",
+    "generatedAt": "2026-12-30T21:56:43.094Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
       "petsWithExchangeListings": 36,
-      "exchangeListings": 411,
+      "exchangeListings": 406,
       "exchangeSpecies": 42
     },
     "sources": [
@@ -3893,20 +3893,20 @@
       "valuation": null,
       "exchange": {
         "petId": 1,
-        "listingCount": 31,
+        "listingCount": 29,
         "minPrice": 45000,
         "maxPrice": 56119,
         "byQuality": {
           "REFINED": {
-            "count": 31,
+            "count": 29,
             "min_price": 45000,
             "max_price": 56119,
-            "total_price": 1548408,
-            "average_price": 49949
+            "total_price": 1446688,
+            "average_price": 49886
           }
         },
-        "averagePrice": 49949,
-        "medianPrice": 50559,
+        "averagePrice": 49886,
+        "medianPrice": 48306,
         "sampleListings": [
           {
             "level": 1,
@@ -4062,19 +4062,19 @@
       "valuation": null,
       "exchange": {
         "petId": 2,
-        "listingCount": 17,
+        "listingCount": 16,
         "minPrice": 5000,
         "maxPrice": 15000,
         "byQuality": {
           "STANDARD": {
-            "count": 17,
+            "count": 16,
             "min_price": 5000,
             "max_price": 15000,
-            "total_price": 96350,
-            "average_price": 5668
+            "total_price": 91267,
+            "average_price": 5704
           }
         },
-        "averagePrice": 5668,
+        "averagePrice": 5704,
         "medianPrice": 5000,
         "sampleListings": [
           {
@@ -22491,20 +22491,20 @@
       "valuation": null,
       "exchange": {
         "petId": 9,
-        "listingCount": 20,
+        "listingCount": 17,
         "minPrice": 5000,
         "maxPrice": 15000,
         "byQuality": {
           "STANDARD": {
-            "count": 20,
+            "count": 17,
             "min_price": 5000,
             "max_price": 15000,
-            "total_price": 111335,
-            "average_price": 5567
+            "total_price": 96152,
+            "average_price": 5656
           }
         },
-        "averagePrice": 5567,
-        "medianPrice": 5050,
+        "averagePrice": 5656,
+        "medianPrice": 5000,
         "sampleListings": [
           {
             "level": 1,
@@ -22557,14 +22557,14 @@
             "price": 5050
           },
           {
-            "level": 6,
+            "level": 5,
             "quality": "STANDARD",
-            "price": 5050
+            "price": 5067
           },
           {
-            "level": 6,
+            "level": 5,
             "quality": "STANDARD",
-            "price": 5050
+            "price": 5067
           }
         ]
       },
@@ -56183,26 +56183,21 @@
       "valuation": null,
       "exchange": {
         "petId": 25,
-        "listingCount": 7,
-        "minPrice": 10267,
+        "listingCount": 6,
+        "minPrice": 10434,
         "maxPrice": 37113,
         "byQuality": {
           "REFINED": {
-            "count": 7,
-            "min_price": 10267,
+            "count": 6,
+            "min_price": 10434,
             "max_price": 37113,
-            "total_price": 197950,
-            "average_price": 28279
+            "total_price": 187683,
+            "average_price": 31281
           }
         },
-        "averagePrice": 28279,
+        "averagePrice": 31281,
         "medianPrice": 34608,
         "sampleListings": [
-          {
-            "level": 10,
-            "quality": "REFINED",
-            "price": 10267
-          },
           {
             "level": 15,
             "quality": "REFINED",
@@ -99767,8 +99762,8 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-30T18:20:35.230Z",
-    "listingCount": 411,
+    "fetchedAt": "2026-12-30T21:56:43.080Z",
+    "listingCount": 406,
     "speciesCount": 42,
     "pageCount": 17
   }
