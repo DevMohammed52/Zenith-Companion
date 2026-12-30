@@ -13,6 +13,7 @@ import {
   Tabs,
 } from "@/components/ui";
 import { Icon } from "@/components/ui/Icon";
+import { ProfileSetupHint } from "@/components/ProfileSetupHint";
 import { useBisState } from "./hooks/useBisState";
 import { BisTableTab } from "./components/BisTableTab";
 import { BisUpgradesTab } from "./components/BisUpgradesTab";
@@ -79,6 +80,11 @@ export default function BisPage() {
           <strong>{state.activeStyleLabel}</strong> ({state.equippedTotals.filledCount}/{state.equippedTotals.totalSlots} equipped)
         </span>
       </div>
+
+      <ProfileSetupHint
+        hintKey="bis"
+        message="Comparing against default combat levels."
+      />
 
       {state.fallbackError && state.combatItems.length === 0 && (
         <Banner variant="error">

@@ -61,6 +61,14 @@ export function ProfileImportProgress({
   onReset,
 }: ProfileImportProgressProps) {
   if (!isTerminalError && !isRateLimited && !isActiveProgress && !isComplete) {
+    if (liveImportError) {
+      return (
+        <div id={LIVE_IMPORT_STATUS_ID} className={styles.stepperIdle} role="alert" aria-live="assertive">
+          <Icon name="warning" size="xs" aria-hidden="true" />
+          <span id={LIVE_IMPORT_ERROR_ID} className={styles.stepperErrorCopy}>{liveImportError}</span>
+        </div>
+      );
+    }
     return (
       <div id={LIVE_IMPORT_STATUS_ID} className={styles.stepperIdle} role="status" aria-live="polite">
         <Icon name="info" size="xs" aria-hidden="true" />

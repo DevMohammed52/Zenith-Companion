@@ -1,6 +1,7 @@
 "use client";
 
 import { BackToTop } from "@/components/ui";
+import { ProfileSetupHint } from "@/components/ProfileSetupHint";
 import { SeasonalGiftSpot } from "@/components/seasonal";
 import { useForgeLessons } from "../hooks/useForgeLessons";
 import { ForgeHeader } from "../components/ForgeHeader";
@@ -15,6 +16,10 @@ export default function ForgeLessonsPage() {
     <main className={`container ${styles.page}`} aria-labelledby="forge-page-title">
       <ForgeHeader lessons={lessons} activeTab="lessons" />
       <SeasonalGiftSpot page="/forge/lessons" slot="header" />
+      <ProfileSetupHint
+        hintKey="forge-lessons"
+        message="Using guest Forge defaults."
+      />
       <ForgeTabs activeTab="lessons" />
       <SeasonalGiftSpot page="/forge/lessons" slot="middle" />
 

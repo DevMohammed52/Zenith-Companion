@@ -18,7 +18,7 @@ import {
   IMPORT_CACHE_EVENT,
 } from "@/lib/profile-import-cache";
 import {
-  CHARACTER_HASH_PATTERN,
+  CHARACTER_HASH_PATTERN, extractCharacterHashInput,
   LIVE_IMPORT_CHANNEL,
   LIVE_IMPORT_ERROR_ID,
   LIVE_IMPORT_HASH_HELP_ID,
@@ -63,7 +63,7 @@ import {
 } from "@/lib/use-turnstile";
 
 export {
-  CHARACTER_HASH_PATTERN, LIVE_IMPORT_CHANNEL, LIVE_IMPORT_ERROR_ID, LIVE_IMPORT_HASH_HELP_ID,
+  CHARACTER_HASH_PATTERN, extractCharacterHashInput, LIVE_IMPORT_CHANNEL, LIVE_IMPORT_ERROR_ID, LIVE_IMPORT_HASH_HELP_ID,
   LIVE_IMPORT_LEASE_KEY, LIVE_IMPORT_LEASE_MS, LIVE_IMPORT_STATUS_ID, LIVE_IMPORT_STEPS,
   LIVE_IMPORT_STORAGE_KEY, PROFILE_IMPORT_API_URL, TURNSTILE_SCRIPT_ID, TURNSTILE_SCRIPT_SRC,
   TURNSTILE_SITE_KEY, formatWaitTime, getLiveImportErrorMessage, getPollAfterMs, getRetryAfterMs,
@@ -530,11 +530,8 @@ export function useLiveProfileImport({
 
   const handleStartLiveProfileImport = async () => {
     if (!profile) return;
-    const characterHash = liveImportHash.trim();
-    if (!CHARACTER_HASH_PATTERN.test(characterHash)) {
-      setLiveImportError("Paste only the character hashed ID, not a full profile URL.");
-      return;
-    }
+    const parsed = extractCharacterHashInput(liveImportHash); if (!parsed.ok) { setLiveImportError(parsed.error); return; }
+    const characterHash = parsed.hash; if (parsed.extractedFromUrl) setLiveImportHash(characterHash);
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
       setLiveImportError("Complete the quick check before starting the import.");
       return;

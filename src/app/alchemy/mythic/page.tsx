@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { BackToTop, Skeleton, Tab, TabList, Tabs } from "@/components/ui";
+import { ProfileSetupHint } from "@/components/ProfileSetupHint";
 import { MythicCatalogPanel } from "./components/MythicCatalogPanel";
 import { MythicHeader } from "./components/MythicHeader";
 import { MythicLoadoutDrawer } from "./components/MythicLoadoutDrawer";
@@ -38,6 +39,7 @@ function MythicAlchemyContent() {
         onOpenItem={state.openItemByName}
       />
 
+      <ProfileSetupHint hintKey="mythic" message="Using default 15% tax and 0 Bartering." />
       <Tabs
         value={state.activeTab}
         onValueChange={(val) => state.switchTab(val as MythicWorkspaceTab)}

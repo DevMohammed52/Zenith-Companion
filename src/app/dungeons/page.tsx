@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui";
 import { useDungeonState } from "./hooks/useDungeonState";
+import { ProfileSetupHint } from "@/components/ProfileSetupHint";
 import { DungeonHeader } from "./components/DungeonHeader";
 import { DungeonCard, DungeonTableRow } from "./components/DungeonCard";
 import { DungeonDetailsModal } from "./components/DungeonDetailsModal";
@@ -84,7 +85,7 @@ function DungeonsContent() {
   return (
     <main className={`container ${styles.page}`}>
       <DungeonHeader state={state} />
-
+      <ProfileSetupHint hintKey="dungeons" message="Using default stats and 0 Magic Find." />
       <div className={styles.viewport} style={{ minHeight: "520px", contain: "layout" }}>
         {isLoading ? (
           <DungeonsLoadingSkeleton showHeader={false} />

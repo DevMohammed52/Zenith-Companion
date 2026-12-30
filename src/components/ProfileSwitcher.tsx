@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { DEFAULT_PROFILE_BACKGROUND_IMAGE_URL, type CharacterProfile, useProfiles } from "@/lib/profiles";
+import { DEFAULT_PROFILE_BACKGROUND_IMAGE_URL, isStarterProfile, type CharacterProfile, useProfiles } from "@/lib/profiles";
+import {
+  LIVE_IMPORT_STORAGE_KEY,
+  QUICK_IMPORT_OPEN_EVENT,
+  isLiveImportTerminal,
+  parseLiveImportSnapshot,
+} from "@/lib/live-import-storage";
 import {
   formatProfileSyncAge,
   getSyncCooldownRemainingMs,
@@ -10,6 +16,7 @@ import {
 } from "@/lib/profile-sync-model";
 import { Avatar, Icon, Popover, PopoverContent, PopoverTrigger } from "@/components/ui";
 import ProfileQuickSyncModal from "@/components/ProfileQuickSyncModal";
+import QuickImportModal from "@/components/QuickImportModal";
 import styles from "./ProfileSwitcher.module.css";
 
 type ProfileSwitcherProps = {
@@ -24,6 +31,8 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
   const { state, activeProfile, setActiveProfile } = useProfiles();
   const [open, setOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [hasActiveImport, setHasActiveImport] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const idPrefix = useId().replace(/:/g, "");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -33,12 +42,39 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
     return () => window.clearInterval(id);
   }, []);
 
-  const activeLabel = activeProfile?.name || "No profile";
-  const activeMeta = activeProfile
-    ? `${activeProfile.kind === "main" ? "Main" : "Alt"} - TL ${activeProfile.levels.totalLevel || 0}`
-    : "Create a profile";
-  const isStale = isProfileSyncStale(activeProfile, nowMs);
-  const cooldownMs = getSyncCooldownRemainingMs(activeProfile, nowMs);
+  useEffect(() => {
+    const handleOpenImport = () => {
+      setOpen(false);
+      setImportOpen(true);
+    };
+    const checkImportStatus = () => {
+      try {
+        const snap = parseLiveImportSnapshot(window.localStorage.getItem(LIVE_IMPORT_STORAGE_KEY));
+        setHasActiveImport(Boolean(snap && !isLiveImportTerminal(snap.status)));
+      } catch {
+        setHasActiveImport(false);
+      }
+    };
+    checkImportStatus();
+    const pollId = window.setInterval(checkImportStatus, 4000);
+    window.addEventListener(QUICK_IMPORT_OPEN_EVENT, handleOpenImport);
+    window.addEventListener("zenith-live-import-updated", checkImportStatus);
+    window.addEventListener("storage", checkImportStatus);
+    return () => {
+      window.clearInterval(pollId);
+      window.removeEventListener(QUICK_IMPORT_OPEN_EVENT, handleOpenImport);
+      window.removeEventListener("zenith-live-import-updated", checkImportStatus);
+      window.removeEventListener("storage", checkImportStatus);
+    };
+  }, []);
+
+  const isGuest = !activeProfile || isStarterProfile(activeProfile);
+  const activeLabel = isGuest ? "Guest" : activeProfile.name || "Unnamed";
+  const activeMeta = isGuest
+    ? (hasActiveImport ? "Importing..." : "Import or set up")
+    : `${activeProfile.kind === "main" ? "Main" : "Alt"} - TL ${activeProfile.levels.totalLevel || 0}`;
+  const isStale = !isGuest && isProfileSyncStale(activeProfile, nowMs);
+  const cooldownMs = isGuest ? 0 : getSyncCooldownRemainingMs(activeProfile, nowMs);
   const cooldownMins = Math.ceil(cooldownMs / 60_000);
   const lastSyncTs =
     activeProfile?.synced?.syncedAt ||
@@ -48,13 +84,15 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
   const hasSavedHash = Boolean(
     activeProfile?.importSource?.characterHash || activeProfile?.synced?.characterHash,
   );
-  const syncTooltip = !hasSavedHash
-    ? "Link a character hash on Profiles to enable one-click sync"
-    : cooldownMs > 0
-      ? `Synced ${syncAge} | Next sync in ${cooldownMins}m`
-      : isStale
-        ? `Synced ${syncAge} | Refresh recommended`
-        : `Sync ${activeLabel} (${syncAge})`;
+  const syncTooltip = isGuest
+    ? (hasActiveImport ? "Import running in background" : "Import character from IdleMMO")
+    : !hasSavedHash
+      ? "Import character to enable one-click sync"
+      : cooldownMs > 0
+        ? `Synced ${syncAge} | Next sync in ${cooldownMins}m`
+        : isStale
+          ? `Synced ${syncAge} | Refresh recommended`
+          : `Sync ${activeLabel} (${syncAge})`;
 
   const triggerId = `${idPrefix}-profile-switcher-trigger`;
 
@@ -66,10 +104,10 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
           className={styles.syncDesktopBtn}
           aria-label={syncTooltip}
           title={syncTooltip}
-          onClick={() => setSyncOpen(true)}
+          onClick={() => (isGuest || !hasSavedHash ? setImportOpen(true) : setSyncOpen(true))}
         >
-          <Icon name="refresh" size={15} />
-          {isStale && <span className={styles.staleDot} aria-hidden="true" />}
+          <Icon name={isGuest || !hasSavedHash ? "upload" : "refresh"} size={15} />
+          {(isStale || hasActiveImport) && <span className={styles.staleDot} aria-hidden="true" />}
         </button>
       )}
       <Popover open={open} onOpenChange={setOpen} placement="bottom-end" offset={8}>
@@ -83,13 +121,13 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
           >
             <span className={styles.avatarWrap}>
               <Avatar
-                src={activeProfile?.imageUrl}
+                src={isGuest ? undefined : activeProfile?.imageUrl}
                 alt={activeLabel}
                 size="sm"
                 shape="rounded"
-                fallback={activeProfile ? profileInitial(activeProfile) : <Icon name="profile" size={16} />}
+                fallback={isGuest ? <Icon name="profile" size={16} /> : profileInitial(activeProfile)}
               />
-              {isStale && <span className={styles.mobileStaleDot} aria-hidden="true" />}
+              {(isStale || hasActiveImport) && <span className={styles.mobileStaleDot} aria-hidden="true" />}
             </span>
             <span className={`${styles.triggerText} profile-switcher-text`}>
               <strong className={styles.name}>{activeLabel}</strong>
@@ -192,21 +230,24 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
                 className={styles.syncMenuButton}
                 onClick={() => {
                   setOpen(false);
-                  setSyncOpen(true);
+                  if (isGuest || !hasSavedHash) setImportOpen(true);
+                  else setSyncOpen(true);
                 }}
               >
                 <span className={styles.syncMenuLeft}>
-                  <Icon name="refresh" size={14} />
-                  <span>{hasSavedHash ? `Sync ${activeProfile.name || "profile"}` : "Set up sync"}</span>
+                  <Icon name={isGuest || !hasSavedHash ? "upload" : "refresh"} size={14} />
+                  <span>{isGuest || !hasSavedHash ? "Import character" : `Sync ${activeProfile.name || "profile"}`}</span>
                 </span>
                 <span className={styles.syncMenuMeta}>
-                  {cooldownMs > 0
-                    ? `In ${cooldownMins}m`
-                    : isStale
-                      ? "Due"
-                      : lastSyncTs
-                        ? syncAge
-                        : "Link ID"}
+                  {hasActiveImport
+                    ? "Running"
+                    : isGuest || !hasSavedHash
+                      ? "1 field"
+                      : cooldownMs > 0
+                        ? `In ${cooldownMins}m`
+                        : isStale
+                          ? "Due"
+                          : syncAge}
                 </span>
               </button>
             )}
@@ -221,13 +262,17 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
           </div>
         </PopoverContent>
       </Popover>
-      {activeProfile && (
+      {activeProfile && !isGuest && (
         <ProfileQuickSyncModal
           isOpen={syncOpen}
           onClose={() => setSyncOpen(false)}
           profile={activeProfile}
         />
       )}
+      <QuickImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+      />
     </div>
   );
 }

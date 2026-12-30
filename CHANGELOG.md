@@ -6,14 +6,18 @@ Updates are organized chronologically by release date.
 ## [2026-12-30]
 
 ### Added
+- **[2026-12-30 21:28] Quick Character Import (Header, Dashboard)**: Added a one-field Import character popup accessible from the header and the Dashboard Guest strip so you can load your stats from any page without leaving what you are checking. Paste either your public character ID or a full IdleMMO profile link and Zenith pulls out the ID automatically.
+- **[2026-12-30 21:28] Guest Setup Hints (Dashboard, Calculators)**: Added compact, dismissible Guest hints below the header on Alchemy Profit, Mythic Lab, Forge Lessons, Best-in-Slot Gear, Dungeon Planner, and World Bosses noting when default tax, Bartering, combat, or Magic Find values are active, with a direct button to import your character.
 - **[2026-12-30 20:26] One-Click Roster Sync & Quick Sync Button (`/profiles`, Header)**: Added a refresh button next to your character icon in the header with a stale dot after 24 hours and a 10-minute cooldown between forced live refreshes. Quick Sync reuses recent 30-minute cached results when available and shows a Fetch live now button when you want fresh data immediately. Full imports match existing profiles automatically, sort main first and alts by creation order, show live step progress, and create or update your roster in one click.
 - **[2026-12-30 20:26] Activity Metrics & Skill XP Progress (`/profiles`)**: Added the Activity Metrics panel on the Levels tab with skilling time, XP earned, enemies defeated, dungeon runs, world bosses, gold and shard totals (including Forge Lessons and Shrine donations), and change deltas since your last sync. Primary skill cards now show XP progress bars toward the next level.
 
 ### Changed
+- **[2026-12-30 21:28] Clearer Guest Mode State (Header, Dashboard, Best-in-Slot Gear)**: Unconfigured starter profiles now label as Guest in the header, Dashboard setup strip, and Best-in-Slot Gear summary instead of showing a fake Main Character profile. The IdleMMO import tab also accepts profile links directly alongside hashed IDs.
 - **[2026-12-30 20:26] Safer Manual Edits & Faster Syncs (`/profiles`)**: Manual edits are stored as separate overrides with one-click reset back to synced game values, so future syncs update unchanged stats without overwriting your edits. Syncs check Museum page 1 first and reuse your saved Museum items when nothing changed, cutting sync time and repeat API calls. Active scraper windows also allow faster character syncs.
 - **[2026-12-30 20:26] Cleaner Profiles Layout (`/profiles`)**: Reorganized Profiles with a compact horizontal character roster strip, underline tabs, balanced stat grids, dot source markers, joined XP bars, and copy buttons for character name and ID.
 
 ### Fixed
+- **[2026-12-30 21:28] Import Validation Feedback (`/profiles`)**: Fixed invalid character IDs and unsupported profile links not displaying an error message before starting an import.
 - **[2026-12-30 20:26] Per-Character Isolation Across Profiles & Calculators**: Fixed cases where switching characters or duplicating a profile could display another character's Activity Metrics or mix saved planner settings and What-If loadouts across Alchemy, Mythic Lab, Forge, BiS, Dungeons, World Bosses, Housing, and Skill Profit. Previously mismatched alt Activity Metrics clear automatically on load or fresh import.
 - **[2026-12-30 20:26] Profile Import, Pet & Reset Fixes (`/profiles`)**: Fixed deleting another profile changing your active slot, pet picks locking imported pet lists, paired Bartering edits losing sync or failing to reset cleanly, and scheduled import cleanup stalling on an internal error.
 

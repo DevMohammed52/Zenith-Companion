@@ -16,6 +16,7 @@ import {
     TableRow,
 } from "@/components/ui";
 import { useBossState } from "./hooks/useBossState";
+import { ProfileSetupHint } from "@/components/ProfileSetupHint";
 import { BossHeader } from "./components/BossHeader";
 import { BossCard, BossTableRow } from "./components/BossCard";
 import { BossDetailsModal } from "./components/BossDetailsModal";
@@ -73,7 +74,7 @@ function BossesContent() {
     return (
         <main className={`container ${styles.page}`}>
             <BossHeader state={state} />
-
+            <ProfileSetupHint hintKey="bosses" message="Using default travel speed and 0 Magic Find." />
             <div className={styles.viewport} style={{ minHeight: "520px", contain: "layout" }}>
                 {isLoading ? (
                     <BossesLoadingFallback showHeader={false} />

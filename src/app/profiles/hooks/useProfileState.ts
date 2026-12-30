@@ -53,7 +53,7 @@ import {
 import { useModalA11y } from "@/lib/use-modal-a11y";
 import { PROFILE_BACKUP_HASH, PROFILE_SECTION_IDS, type ProfileSectionId } from "../types";
 import type { PetPickerValue } from "../components/ProfilePetSection";
-import { CHARACTER_HASH_PATTERN } from "./useLiveProfileImport";
+import { extractCharacterHashInput } from "@/lib/live-import-storage";
 
 export { currentUtcResetDate, daysBetweenUtcDates, updateMagicFindFromStreak };
 
@@ -633,15 +633,16 @@ export function useProfileState(): UseProfileStateReturn {
   }, [deleteProfile, profile]);
 
   const handleCreateProfileFromHash = useCallback(() => {
-    const hash = profileHashDraft.trim();
+    const parsed = extractCharacterHashInput(profileHashDraft);
     if (state.profiles.length >= MAX_PROFILES) {
       setToast("Profile limit reached.");
       return;
     }
-    if (!CHARACTER_HASH_PATTERN.test(hash)) {
-      setToast("Enter a valid character hash first.");
+    if (!parsed.ok) {
+      setToast(parsed.error);
       return;
     }
+    const hash = parsed.hash;
     const created = {
       ...createDefaultProfile(`Character ${state.profiles.length + 1}`),
       kind: "alt" as const,

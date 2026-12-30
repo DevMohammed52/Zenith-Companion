@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useCatalogData } from "@/context/DataContext";
 import { useItemModal } from "@/context/ItemModalContext";
-import { useProfiles } from "@/lib/profiles";
+import { isStarterProfile, useProfiles } from "@/lib/profiles";
 import { useToast } from "@/components/ui/Toast";
 import { getQualityRank } from "@/lib/quality";
 import {
@@ -706,7 +706,7 @@ export function useBisState() {
     searchInputRef,
 
     activeProfile,
-    activeProfileName: activeProfile?.name || "Guest Profile",
+    activeProfileName: !activeProfile || isStarterProfile(activeProfile) ? "Guest" : activeProfile.name || "Unnamed",
     activeCombatStyle,
     setCombatStyle: (style: CombatStyle) => {
       userPickedSlotRef.current = false;

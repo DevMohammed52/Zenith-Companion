@@ -2,6 +2,36 @@ import type { ImportedProfileDraft, ImportedProfileMergeResult } from "@/lib/pro
 
 export const PROFILE_IMPORT_API_URL = "/api";
 export const CHARACTER_HASH_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
+export const QUICK_IMPORT_OPEN_EVENT = "zenith-open-quick-import";
+const IDLEMMO_PROFILE_URL_PATTERN = /^https?:\/\/(?:web\.)?idle-mmo\.com\/(?:profile|character)\/([A-Za-z0-9_-]{8,100})(?:[/?#].*)?$/i;
+
+export type CharacterHashParseResult =
+  | { ok: true; hash: string; extractedFromUrl: boolean }
+  | { ok: false; error: string };
+
+export function extractCharacterHashInput(raw: string): CharacterHashParseResult {
+  const cleaned = raw.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+  if (!cleaned) {
+    return { ok: false, error: "Paste your IdleMMO character ID or profile link." };
+  }
+  const urlMatch = cleaned.match(IDLEMMO_PROFILE_URL_PATTERN);
+  if (urlMatch?.[1] && CHARACTER_HASH_PATTERN.test(urlMatch[1])) {
+    return { ok: true, hash: urlMatch[1], extractedFromUrl: true };
+  }
+  if (/^https?:\/\//i.test(cleaned) || cleaned.includes("/")) {
+    return { ok: false, error: "That link does not contain a valid IdleMMO character ID." };
+  }
+  if (!CHARACTER_HASH_PATTERN.test(cleaned)) {
+    return { ok: false, error: "Character IDs use 8 to 100 letters, numbers, dashes, or underscores." };
+  }
+  return { ok: true, hash: cleaned, extractedFromUrl: false };
+}
+
+export function openQuickImportModal(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(QUICK_IMPORT_OPEN_EVENT));
+  }
+}
 export const LIVE_IMPORT_STORAGE_KEY = "zenith.profileImport.active.v1";
 export const LIVE_IMPORT_CHANNEL = "zenith-profile-import";
 export const LIVE_IMPORT_LEASE_KEY = "zenith.profileImport.pollLease.v1";

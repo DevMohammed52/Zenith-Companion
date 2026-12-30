@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { BackToTop, Pagination, Skeleton } from "@/components/ui";
+import { ProfileSetupHint } from "@/components/ProfileSetupHint";
 import { useAlchemyState } from "./hooks/useAlchemyState";
 import { AlchemyHeader } from "./components/AlchemyHeader";
 import { AlchemyToolbar } from "./components/AlchemyToolbar";
@@ -38,6 +39,11 @@ function AlchemyContent() {
         dataAgeMinutes={state.dataAgeMinutes}
         onOpenDrawer={() => state.setDrawerOpen(true)}
         onSelectRow={state.openStrategyRow}
+      />
+
+      <ProfileSetupHint
+        hintKey="alchemy"
+        message="Using default 15% tax and 0 Bartering."
       />
 
       <AlchemyToolbar

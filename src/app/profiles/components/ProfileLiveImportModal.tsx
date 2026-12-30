@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Icon } from "@/components/ui/Icon";
+import { CharacterIdHelp } from "@/components/CharacterIdHelp";
 import { TextInput } from "@/components/ui/TextInput";
 import styles from "../Profiles.module.css";
 import {
@@ -135,7 +136,7 @@ export function ProfileLiveImportModal({
 
           <div className={styles.importForm}>
             <TextInput
-              label="Character hashed ID"
+              label="Character ID or profile link"
               value={liveImportHash}
               aria-describedby={`${LIVE_IMPORT_HASH_HELP_ID} ${LIVE_IMPORT_STATUS_ID}${
                 liveImportError ? ` ${LIVE_IMPORT_ERROR_ID}` : ""
@@ -145,7 +146,7 @@ export function ProfileLiveImportModal({
                 setLiveImportHash(event.target.value);
                 setLiveImportError("");
               }}
-              placeholder="Paste hashed character ID..."
+              placeholder="Paste character ID or profile link..."
               autoComplete="off"
             />
 
@@ -164,9 +165,12 @@ export function ProfileLiveImportModal({
             </Button>
           </div>
 
-          <small id={LIVE_IMPORT_HASH_HELP_ID} className={styles.importHint}>
-            Paste only the character hashed ID (never a full profile URL or API key). Typical fetch takes {liveImportWaitText || "1-2 min"}.
-          </small>
+          <div id={LIVE_IMPORT_HASH_HELP_ID} className={styles.importHint}>
+            <CharacterIdHelp
+              showToggle={false}
+              privacyText={`Public ID only. No API key or password. Typical fetch takes ${liveImportWaitText || "1-2 min"}.`}
+            />
+          </div>
 
           {TURNSTILE_SITE_KEY ? (
             <div className={`${styles.turnstileCard} profile-turnstile`} aria-label="Import safety check">
