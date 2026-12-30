@@ -1,4 +1,5 @@
 import type { CharacterProfile } from "@/lib/profiles";
+import { isProfileFieldOverridden } from "@/lib/profile-sync-model";
 import { calculatePetStatValue, type PetStatKey } from "@/lib/pet-stats";
 
 export type ProfileItemRecord = {
@@ -523,7 +524,7 @@ export function deriveProfileWritePatch(
     );
     const nextPetStats = { ...basePet.stats };
     for (const key of PROFILE_PET_STAT_FIELDS) {
-      if (profile.fieldSources[`pet.stats.${key}`]?.source === "manual") continue;
+      if (isProfileFieldOverridden(profile, `pet.stats.${key}`)) continue;
       nextPetStats[key] = computedPet[key];
       calculatedFieldPaths.push(`pet.stats.${key}`);
     }
@@ -553,7 +554,7 @@ export function deriveProfileWritePatch(
       const computedSecondary = calculateProfileSecondaryStats(candidateProfile, context.itemByName);
       const nextSecondary = { ...profile.secondaryStats };
       for (const key of PROFILE_SECONDARY_STAT_FIELDS) {
-        if (profile.fieldSources[`secondaryStats.${key}`]?.source === "manual") continue;
+        if (isProfileFieldOverridden(profile, `secondaryStats.${key}`)) continue;
         nextSecondary[key] = computedSecondary[key];
         calculatedFieldPaths.push(`secondaryStats.${key}`);
       }

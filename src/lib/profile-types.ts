@@ -8,6 +8,9 @@ export type ProfileImportSourceMode = "manual" | "imported" | "mixed";
 
 export type ProfileImportSource = {
   mode: ProfileImportSourceMode;
+  characterId?: number;
+  characterCreatedAt?: string;
+  characterHash?: string;
   characterHashTail?: string;
   characterHashDigest?: string;
   importedAt?: string;
@@ -15,6 +18,21 @@ export type ProfileImportSource = {
   importedSections: string[];
   missingOrPrivate: string[];
   notes: string;
+};
+
+export type ProfileOverrideEntry = {
+  value: unknown;
+  updatedAt: string;
+};
+
+export type ProfileSyncedSnapshot = {
+  syncedAt?: string;
+  characterHash?: string;
+  characterHashTail?: string;
+  characterHashDigest?: string;
+  values: Record<string, unknown>;
+  metricsSnapshot?: ProfileMetricsSnapshot;
+  previousMetricsSnapshot?: ProfileMetricsSnapshot;
 };
 
 export type ProfileFieldSourceKind = "manual" | "imported" | "calculated";
@@ -46,6 +64,9 @@ export type ProfileGuildSummary = {
 export type ProfileMetricsSnapshot = {
   importedAt?: string;
   endpointUpdatedAt?: string;
+  sourceCharacterId?: number;
+  sourceHashTail?: string;
+  sourceHashDigest?: string;
   categories: Record<string, Record<string, number>>;
 };
 
@@ -100,7 +121,7 @@ export type ProfileOwnedPet = {
 };
 
 export type CharacterProfile = {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   id: string;
   name: string;
   kind: ProfileKind;
@@ -169,13 +190,15 @@ export type CharacterProfile = {
   housing: ProfileHousing;
   importSource: ProfileImportSource;
   fieldSources: Record<string, ProfileFieldSource>;
+  synced?: ProfileSyncedSnapshot;
+  overrides?: Record<string, ProfileOverrideEntry>;
   museum?: ProfileMuseumSnapshot;
   createdAt: string;
   updatedAt: string;
 };
 
 export type ProfilesState = {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   activeProfileId: string | null;
   profiles: CharacterProfile[];
 };

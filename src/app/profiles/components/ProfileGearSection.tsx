@@ -232,7 +232,7 @@ export function ProfileGearSection({
           <h2>Gear & Tools</h2>
           <p>Click any equipment or tool slot to search the item database in full view.</p>
         </div>
-        <div style={{ display: "grid", gap: "0.3rem", minWidth: "min(22rem, 100%)" }}>
+        <div className={styles.weaponStyleWrap}>
           <SegmentedControl<CombatStyle>
             ariaLabel="Weapon setup"
             value={profile.combatStyle}
@@ -244,16 +244,16 @@ export function ProfileGearSection({
             }))}
           />
           {activeStyleOption && (
-            <small style={{ color: "var(--text-muted)", fontSize: "0.75rem", textAlign: "right" }}>
+            <small className={styles.weaponStyleHint}>
               {activeStyleOption.hint}
             </small>
           )}
         </div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
+      <div className={styles.gearHeadingWrap}>
         <Icon name="slotChestplate" size="sm" aria-hidden="true" />
-        <h3 style={{ margin: 0, fontSize: "0.96rem", fontWeight: 800 }}>Combat Equipment</h3>
+        <h3>Combat Equipment</h3>
       </div>
 
       <div className={styles.gridGear}>

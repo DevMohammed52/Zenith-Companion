@@ -1,0 +1,143 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.summaryCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.summaryCopy strong {
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.summaryCopy span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.turnstileWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.1rem 0;
+}
+
+.turnstileHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.turnstileHead strong {
+  color: var(--text-main);
+}
+
+.turnstileHead span {
+  color: var(--text-muted);
+}
+
+.turnstileWidget {
+  min-height: 65px;
+}
+
+.errorText {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-danger);
+  line-height: 1.4;
+}
+
+.statusBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.statusHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.statusHeader strong {
+  font-size: 0.86rem;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusDetail {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.footerRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 150ms ease, transform 100ms ease;
+}
+
+.linkButton:hover {
+  opacity: 0.92;
+}
+
+.linkButton:active {
+  transform: scale(0.97);
+}
+
+.linkButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linkButton {
+    transition: none;
+  }
+  .linkButton:active {
+    transform: none;
+  }
+}

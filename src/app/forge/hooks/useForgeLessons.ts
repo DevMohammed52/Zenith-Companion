@@ -130,6 +130,12 @@ export function useForgeLessons() {
   );
   const configuredProfile = baseLoadout.configuredProfile;
   const activeProfileId = activeProfile?.id;
+  const activeProfileRef = useRef(activeProfile);
+  activeProfileRef.current = activeProfile;
+  const buffsStorageKey = useMemo(
+    () => getProfileStorageKey(FORGE_LESSON_BUFFS_STORAGE_KEY, activeProfileId),
+    [activeProfileId],
+  );
 
   // 1. Level detection with profile sync and local storage persistence
   const [forgeLevel, setForgeLevelState] = useState<number>(() => {
@@ -158,21 +164,27 @@ export function useForgeLessons() {
     }
 
     if (configuredProfile && typeof updateProfile === "function") {
+      const targetProfileId = configuredProfile.id;
+      const targetSkills = configuredProfile.skills;
       profileSyncTimerRef.current = setTimeout(() => {
         try {
-          updateProfile(activeProfile.id, {
-            skills: {
-              ...activeProfile.skills,
-              forge: {
-                ...(activeProfile.skills?.forge || { experience: 0 }),
-                level: clamped,
+          updateProfile(
+            targetProfileId,
+            {
+              skills: {
+                ...targetSkills,
+                forge: {
+                  ...(targetSkills?.forge || { experience: 0 }),
+                  level: clamped,
+                },
               },
             },
-          });
+            { fieldPaths: ["skills.forge.level"] },
+          );
         } catch {}
       }, 400);
     }
-  }, [activeProfile, updateProfile]);
+  }, [activeProfile?.id, configuredProfile, updateProfile]);
 
   const setTargetGoalLevel = useCallback((lvl: number) => {
     const clamped = Math.max(1, Math.min(100, Math.floor(lvl)));
@@ -232,7 +244,7 @@ export function useForgeLessons() {
   }, [activeProfile]);
 
   // 2. Buff toggles & Skill-Profit-aligned Loadout inputs (SSR-safe hydration, load persisted overrides in useEffect)
-  const [buffsHydrated, setBuffsHydrated] = useState(false);
+  const [buffsLoadedKey, setBuffsLoadedKey] = useState<string | null>(null);
 
   const membershipFromPrefs = Boolean(preferences?.membership);
   const [hasMembershipBuff, setHasMembershipBuff] = useState<boolean>(membershipFromPrefs);
@@ -265,7 +277,7 @@ export function useForgeLessons() {
       hasDailyBlessing?: boolean;
       extraExpBuffPercent?: number;
       extraEffBuffPercent?: number;
-    }>(FORGE_LESSON_BUFFS_STORAGE_KEY, activeProfile, {});
+    }>(FORGE_LESSON_BUFFS_STORAGE_KEY, activeProfileRef.current, {});
     setConquestRank(nextSaved.conquestRank ?? baseLoadout.profileConquestRank);
     setEnergizingPoolExp(Number(nextSaved.energizingPoolExp) || 0);
     setAscensionBuffIds(Array.isArray(nextSaved.ascensionBuffIds) ? nextSaved.ascensionBuffIds.slice(0, 5) : []);
@@ -274,16 +286,15 @@ export function useForgeLessons() {
     setHasDailyBlessing(Boolean(nextSaved.hasDailyBlessing));
     setExtraExpBuffPercent(Number(nextSaved.extraExpBuffPercent) || 0);
     setExtraEffBuffPercent(Number(nextSaved.extraEffBuffPercent) || 0);
-    setBuffsHydrated(true);
-  }, [activeProfileId, activeProfile, baseLoadout.profileConquestRank]);
+    setBuffsLoadedKey(buffsStorageKey);
+  }, [activeProfileId, buffsStorageKey, baseLoadout.profileConquestRank]);
 
   // Persist Forge buff loadout per active profile after hydration load completes
   useEffect(() => {
-    if (!buffsHydrated || typeof window === "undefined") return;
+    if (buffsLoadedKey !== buffsStorageKey || typeof window === "undefined") return;
     try {
-      const key = getProfileStorageKey(FORGE_LESSON_BUFFS_STORAGE_KEY, activeProfileId);
       localStorage.setItem(
-        key,
+        buffsStorageKey,
         JSON.stringify({
           conquestRank,
           energizingPoolExp,
@@ -297,8 +308,8 @@ export function useForgeLessons() {
       );
     } catch {}
   }, [
-    buffsHydrated,
-    activeProfileId,
+    buffsLoadedKey,
+    buffsStorageKey,
     conquestRank,
     energizingPoolExp,
     ascensionBuffIds,
@@ -483,7 +494,7 @@ export function useForgeLessons() {
 
   // 5. Owned inventory state (with profile-scoped localStorage persistence)
   const [ownedMaterials, setOwnedMaterials] = useState<Record<string, number>>(() => {
-    return readScopedStorage<Record<string, number>>(FORGE_OWNED_STORAGE_KEY, activeProfile?.id, {});
+    return readScopedStorage<Record<string, number>>(FORGE_OWNED_STORAGE_KEY, activeProfile, {});
   });
 
   const updateOwnedMaterial = useCallback((name: string, quantity: number) => {
@@ -554,17 +565,25 @@ export function useForgeLessons() {
     setLastReplacedQueue(null);
   }, [lastReplacedQueue, persistQueue]);
 
+  const getInitialDurationRef = useRef(getInitialDuration);
+  getInitialDurationRef.current = getInitialDuration;
+
   // Profile switch synchronization: cleanly swap all local states to the active profile
   useEffect(() => {
-    const newLevel = readScopedLevel(activeProfile);
+    if (profileSyncTimerRef.current) {
+      clearTimeout(profileSyncTimerRef.current);
+      profileSyncTimerRef.current = null;
+    }
+    const currentProfile = activeProfileRef.current;
+    const newLevel = readScopedLevel(currentProfile);
     setForgeLevelState(newLevel);
 
-    const newGoal = readScopedGoal(activeProfile, newLevel);
+    const newGoal = readScopedGoal(currentProfile, newLevel);
     setTargetGoalLevelState(newGoal);
 
     const profileQueue = readScopedStorage<Record<string, number>>(
       FORGE_LESSON_QUEUE_STORAGE_KEY,
-      activeProfile,
+      currentProfile,
       {}
     );
     setLessonQueue(profileQueue);
@@ -572,15 +591,15 @@ export function useForgeLessons() {
 
     const profileOwned = readScopedStorage<Record<string, number>>(
       FORGE_OWNED_STORAGE_KEY,
-      activeProfile,
+      currentProfile,
       {}
     );
     setOwnedMaterials(profileOwned);
 
-    const dur = getInitialDuration();
+    const dur = getInitialDurationRef.current();
     setTargetHoursState(dur.hours);
     setTargetMinutesState(dur.minutes);
-  }, [activeProfileId, activeProfile, getInitialDuration]);
+  }, [activeProfileId]);
 
   // Cross-tab storage and in-memory event synchronization
   useEffect(() => {

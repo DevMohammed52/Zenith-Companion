@@ -120,6 +120,12 @@ export function useForgeState(): ForgeState {
     [allItemsDb, draft.lines, draft.ownedMaterials, marketData, preferences.customPrices, preferences.membership, profileBarteringBoost, recipes],
   );
 
+  const storageKey = useMemo(
+    () => getProfileStorageKey(FORGE_PLANNER_STORAGE_KEY, activeProfile?.id),
+    [activeProfile?.id],
+  );
+  const [loadedStorageKey, setLoadedStorageKey] = useState<string | null>(null);
+
   // Load profile-specific planner draft when activeProfile switches
   useEffect(() => {
     try {
@@ -135,8 +141,9 @@ export function useForgeState(): ForgeState {
       setDraft({ lines: [], ownedMaterials: {} });
     } finally {
       setHasLoaded(true);
+      setLoadedStorageKey(storageKey);
     }
-  }, [activeProfile, activeProfile?.id]);
+  }, [activeProfile, activeProfile?.id, storageKey]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -188,17 +195,16 @@ export function useForgeState(): ForgeState {
   }, [activeProfile?.id]);
 
   useEffect(() => {
-    if (!hasLoaded) return;
+    if (!hasLoaded || loadedStorageKey !== storageKey) return;
     try {
-      const profilePlannerKey = getProfileStorageKey(FORGE_PLANNER_STORAGE_KEY, activeProfile?.id);
-      localStorage.setItem(profilePlannerKey, JSON.stringify({
+      localStorage.setItem(storageKey, JSON.stringify({
         lines: sanitizeForgePlannerLines(draft.lines),
         ownedMaterials: sanitizeForgeOwnedMaterials(draft.ownedMaterials),
       }));
     } catch {
       // Storage quota exceeded or disabled in private browsing
     }
-  }, [draft, hasLoaded, activeProfile?.id]);
+  }, [draft, hasLoaded, loadedStorageKey, storageKey]);
 
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {

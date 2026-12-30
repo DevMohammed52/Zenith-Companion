@@ -51,7 +51,7 @@ export function ProfileCombatSection({
         </Badge>
       </div>
 
-      <div className={styles.statStrip} aria-label="Calculated combat stats">
+      <div className={`${styles.statStrip} ${styles.statStripCombat}`} aria-label="Calculated combat stats">
         {SECONDARY_FIELDS.map(([key, label]) => (
           <div key={key} className={styles.statCell}>
             <span>{label}</span>

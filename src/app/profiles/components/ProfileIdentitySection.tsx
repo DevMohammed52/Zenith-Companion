@@ -35,6 +35,8 @@ export interface ProfileIdentitySectionProps {
   patchActive: (patch: Partial<CharacterProfile>, options?: ProfileUpdateOptions) => void;
   handleCopyValue: (label: string, value: string) => Promise<void>;
   fieldSource: (path: string) => ProfileFieldSource | undefined;
+  overrideCount?: number;
+  onResetAllOverrides?: () => void;
   setToast: (message: string) => void;
 }
 
@@ -49,6 +51,8 @@ export function ProfileIdentitySection({
   patchActive,
   handleCopyValue,
   fieldSource,
+  overrideCount = 0,
+  onResetAllOverrides,
   setToast,
 }: ProfileIdentitySectionProps) {
   const selectedClassOption: PickerOption<string> = {
@@ -74,6 +78,16 @@ export function ProfileIdentitySection({
           <p>Core character details shared across all calculators and estimators.</p>
         </div>
         <div className={styles.inlineActions}>
+          {onResetAllOverrides && profile.synced && overrideCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Icon name="undo" size="sm" aria-hidden="true" />}
+              onClick={onResetAllOverrides}
+            >
+              Reset edits ({overrideCount})
+            </Button>
+          )}
           <Button
             variant="secondary"
             size="sm"
@@ -136,8 +150,11 @@ export function ProfileIdentitySection({
               )}
             </div>
             <div className={styles.heroSubline}>
-              {profile.className} | Total Lv. {(profile.levels.totalLevel || 0).toLocaleString()} |{" "}
-              {profile.location?.name || "No location imported"}
+              <span>{profile.className}</span>
+              <span className={styles.heroSubDivider} aria-hidden="true" />
+              <span>Total Lv. {(profile.levels.totalLevel || 0).toLocaleString()}</span>
+              <span className={styles.heroSubDivider} aria-hidden="true" />
+              <span>{profile.location?.name || "No location imported"}</span>
             </div>
           </div>
         </div>
@@ -157,7 +174,7 @@ export function ProfileIdentitySection({
             icon={<Icon name="copy" size="xs" aria-hidden="true" />}
             onClick={() => handleCopyValue("Profile name", profile.name || "")}
           >
-            Name
+            Copy name
           </Button>
           {profile.importSource.characterHashTail && (
             <Button
@@ -168,7 +185,7 @@ export function ProfileIdentitySection({
                 handleCopyValue("Character hash tail", profile.importSource.characterHashTail || "")
               }
             >
-              Hash
+              Copy ID
             </Button>
           )}
         </div>
@@ -252,30 +269,24 @@ export function ProfileIdentitySection({
               ))}
             </div>
           )}
-          <div style={{ display: "grid", gap: "0.25rem", marginTop: "0.25rem" }}>
+          <div className={styles.talentList}>
             {classInfo.talents.length ? (
               classInfo.talents.map((talent) => {
                 const active = Number(profile.levels.combat || 0) >= talent.level;
                 return (
                   <small
                     key={talent.name}
-                    style={{
-                      color: active ? "var(--text-accent)" : "var(--text-muted)",
-                      fontWeight: active ? 600 : 400,
-                      fontSize: "0.81rem",
-                    }}
+                    className={`${styles.talentRow} ${active ? styles.talentRowActive : ""}`}
                   >
                     {talent.name} (Combat Lv.{talent.level}): {talent.description}
                   </small>
                 );
               })
-            ) : (
-              <small style={{ color: "var(--text-muted)", fontSize: "0.81rem" }}>
-                No battle talents.
-              </small>
-            )}
+            ) : !classInfo.notes.some((note) => note.toLowerCase().includes("no battle talents")) ? (
+              <small className={styles.talentRow}>No battle talents.</small>
+            ) : null}
             {classInfo.notes.map((note) => (
-              <small key={note} style={{ color: "var(--text-muted)", fontSize: "0.78rem" }}>
+              <small key={note} className={styles.talentNote}>
                 {note}
               </small>
             ))}

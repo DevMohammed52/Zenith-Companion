@@ -1,26 +1,15 @@
-import type { ImportedProfileDraft } from "@/lib/profile-import";
 import { sanitizeAltMuseumSnapshot } from "@/lib/profiles";
+import type {
+  LiveProfileImportCharacter,
+  LiveProfileImportResult,
+} from "@/lib/live-import-storage";
 
 export const IMPORT_CACHE_STORAGE_KEY = "zenith.profileImport.cache.v1";
 export const IMPORT_CACHE_EVENT = "zenith-import-cache-updated";
 export const IMPORT_CACHE_MAX_ENTRIES = 5;
 export const IMPORT_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-export type LiveProfileImportCharacter = {
-  role?: "root" | "visible_alt";
-  draft?: ImportedProfileDraft;
-  characterId?: number;
-  name?: string;
-  className?: string;
-};
-
-export type LiveProfileImportResult = {
-  rootHashTail?: string;
-  requestCount?: number;
-  durationMs?: number;
-  characters?: LiveProfileImportCharacter[];
-  warnings?: string[];
-};
+export type { LiveProfileImportCharacter, LiveProfileImportResult };
 
 export type CachedProfileImportEntry = {
   characterHash: string;
@@ -48,9 +37,10 @@ function notifyCacheUpdate() {
 
 function sanitizeCachedEntryResult(result: LiveProfileImportResult, rootHashTail?: string): LiveProfileImportResult {
   if (!result || !Array.isArray(result.characters)) return result;
-  const rootTail = rootHashTail || result.characters[0]?.draft?.importSource?.characterHashTail;
-  const characters = result.characters.map((char, index) => {
-    if (index === 0 || !char?.draft) return char;
+  const rootEntry = result.characters.find((c) => c?.role === "root") || result.characters[0];
+  const rootTail = rootHashTail || result.rootHashTail || rootEntry?.draft?.importSource?.characterHashTail;
+  const characters = result.characters.map((char) => {
+    if (char === rootEntry || !char?.draft) return char;
     return {
       ...char,
       draft: sanitizeAltMuseumSnapshot(char.draft, { rootHashTail: rootTail }),
@@ -109,8 +99,12 @@ export function saveCachedProfileImport(characterHash: string, result: LiveProfi
   const characters = result.characters.filter((c) => isRecord(c) && isRecord(c.draft));
   if (characters.length === 0) return false;
 
-  const sanitizedResult: LiveProfileImportResult = sanitizeCachedEntryResult({ characters }, cleanHash.slice(-12));
-  const mainName = characters[0]?.draft?.name || characters[0]?.name || "Character";
+  const sanitizedResult: LiveProfileImportResult = sanitizeCachedEntryResult(
+    { ...result, characters },
+    result.rootHashTail || cleanHash.slice(-12),
+  );
+  const rootEntry = characters.find((c) => c?.role === "root") || characters[0];
+  const mainName = rootEntry?.draft?.name || rootEntry?.name || "Character";
   const classes = characters
     .map((c) => c.draft?.className || c.className || "")
     .filter((c): c is string => Boolean(c) && typeof c === "string");
@@ -140,15 +134,7 @@ export function getCachedProfileImport(characterHash: string): CachedProfileImpo
   if (!cleanHash) return null;
 
   const entries = readStoredEntries();
-  const match = entries.find((e) => e.characterHash.toLowerCase() === cleanHash.toLowerCase());
-  if (!match) return null;
-
-  if (Date.now() - match.timestamp > IMPORT_CACHE_TTL_MS) {
-    deleteCachedProfileImport(cleanHash);
-    return null;
-  }
-
-  return match;
+  return entries.find((e) => e.characterHash.toLowerCase() === cleanHash.toLowerCase()) || null;
 }
 
 /**

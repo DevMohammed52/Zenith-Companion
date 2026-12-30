@@ -8,6 +8,7 @@ import {
   getEssenceOptionsForSkill,
   isEssenceSupportedSkill,
 } from "@/lib/essences";
+import { resolveConfiguredProfile } from "@/lib/loadout";
 import { usePreferences } from "@/lib/preferences";
 import { useProfiles } from "@/lib/profiles";
 import { getProfileBarteringBoost, getProfileConquestRank } from "@/lib/profile-calculations";
@@ -59,6 +60,7 @@ import {
 
 export function useHousingState() {
   const { activeProfile, loaded, updateProfile } = useProfiles();
+  const configuredProfile = useMemo(() => resolveConfiguredProfile(activeProfile), [activeProfile]);
   const { marketData, allItemsDb, itemRegistry, catalogIndexes } = useCatalogData();
   const { preferences } = usePreferences();
   const [search, setSearch] = useState("");
@@ -316,27 +318,37 @@ export function useHousingState() {
     [allItemsDb, plannerSkill, profitPlannerEssence, selectedEssenceHasPrice],
   );
 
+  useEffect(() => {
+    setOpenPicker(null);
+    setDraftTiers({});
+    setConditionDrafts({});
+    setConditionSliderDrafts({});
+    setUndoHousing(null);
+    setProfitPlannerRoute("");
+    setProfitPlannerEssence("");
+  }, [activeProfile?.id]);
+
   const baseSkillProfitSettings = useMemo<SkillProfitSettings>(() => ({
     membership: preferences.membership,
-    classBonus: activeProfile ? false : preferences.skillClassBonus,
-    profileClassName: activeProfile?.className || undefined,
+    classBonus: configuredProfile ? false : preferences.skillClassBonus,
+    profileClassName: configuredProfile?.className || undefined,
     energizingPoolExp: 0,
-    assaultRank: activeProfile ? getProfileConquestRank(activeProfile) : preferences.assaultRank,
+    assaultRank: configuredProfile ? getProfileConquestRank(configuredProfile) : preferences.assaultRank,
     ascensionBuffIds: [],
-    tools: activeProfile
+    tools: configuredProfile
       ? {
-          Woodcutting: activeProfile.tools.woodcutting ?? "",
-          Mining: activeProfile.tools.mining ?? "",
-          Fishing: activeProfile.tools.fishing ?? "",
+          Woodcutting: configuredProfile.tools.woodcutting ?? "",
+          Mining: configuredProfile.tools.mining ?? "",
+          Fishing: configuredProfile.tools.fishing ?? "",
         }
       : {
           ...DEFAULT_TOOL_SELECTIONS,
           ...preferences.skillTools,
         },
     customPrices: preferences.customPrices,
-    barteringBoost: activeProfile ? getProfileBarteringBoost(activeProfile) : 0,
+    barteringBoost: configuredProfile ? getProfileBarteringBoost(configuredProfile) : 0,
   }), [
-    activeProfile,
+    configuredProfile,
     preferences.assaultRank,
     preferences.customPrices,
     preferences.membership,
@@ -530,12 +542,19 @@ export function useHousingState() {
   const saveHousing = (patch: Partial<typeof housing>) => {
     if (!activeProfile) return;
     const next = sanitizeHousing({ ...housing, ...patch });
+    const fieldPaths = new Set(Object.keys(patch).map((key) => `housing.${key}`));
     if (next.foundationBuilt) {
-      next.selectedComponents = getSlottedComponents(next.selectedComponents, 1 + next.extraSlots);
+      const slotted = getSlottedComponents(next.selectedComponents, 1 + next.extraSlots);
+      if (slotted.length !== next.selectedComponents.length || slotted.some((id, idx) => id !== next.selectedComponents[idx])) {
+        fieldPaths.add("housing.selectedComponents");
+      }
+      next.selectedComponents = slotted;
     }
-    updateProfile(activeProfile.id, {
-      housing: next,
-    });
+    updateProfile(
+      activeProfile.id,
+      { housing: next },
+      { fieldPaths: Array.from(fieldPaths) },
+    );
   };
 
   const queueHousingUndo = (label: string) => {
@@ -545,7 +564,11 @@ export function useHousingState() {
 
   const restoreHousingUndo = () => {
     if (!activeProfile || !undoHousing || undoHousing.profileId !== activeProfile.id) return;
-    updateProfile(activeProfile.id, { housing: undoHousing.housing });
+    updateProfile(
+      activeProfile.id,
+      { housing: undoHousing.housing },
+      { fieldPaths: Object.keys(undoHousing.housing).map((key) => `housing.${key}`) },
+    );
     setUndoHousing(null);
   };
 

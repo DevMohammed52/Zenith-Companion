@@ -88,55 +88,58 @@ export function useAlchemyState() {
   const [conquestOverride, setConquestOverride] = useState<AssaultRank | "profile">("profile");
   const [barteringOverride, setBarteringOverride] = useState<number | "">("");
   const [customSessionHours, setCustomSessionHours] = useState<number | "">("");
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [loadedSettingsKey, setLoadedSettingsKey] = useState<string | null>(null);
 
   const initialLoadout = useMemo(
     () => resolveEffectiveLoadout({ activeProfile, preferences }),
     [activeProfile, preferences],
   );
   const configuredProfile = initialLoadout.configuredProfile;
-  const activeProfileId = configuredProfile?.id || null;
+  const configuredProfileRef = useRef(configuredProfile);
+  configuredProfileRef.current = configuredProfile;
+  const storageScopeId = activeProfile?.id || undefined;
 
+  const settingsStorageKey = useMemo(
+    () => getProfileStorageKey(ALCHEMY_SETTINGS_STORAGE_KEY, storageScopeId),
+    [storageScopeId],
+  );
   const ownedStorageKey = useMemo(
-    () => getProfileStorageKey(OWNED_STORAGE_KEY, activeProfileId || undefined),
-    [activeProfileId],
+    () => getProfileStorageKey(OWNED_STORAGE_KEY, storageScopeId),
+    [storageScopeId],
   );
   const ownedModeStorageKey = useMemo(
-    () => getProfileStorageKey(OWNED_MODE_STORAGE_KEY, activeProfileId || undefined),
-    [activeProfileId],
+    () => getProfileStorageKey(OWNED_MODE_STORAGE_KEY, storageScopeId),
+    [storageScopeId],
   );
 
   // Load saved preferences and per-profile owned stock
   useEffect(() => {
-    setSettingsLoaded(false);
-    const saved = readAlchemySettings();
-    if (saved.minLevel !== undefined) setMinLevel(saved.minLevel);
-    if (saved.maxLevel !== undefined) setMaxLevel(saved.maxLevel);
-    if (saved.minProfit !== undefined) setMinProfit(saved.minProfit);
-    if (saved.minVolume !== undefined) setMinVolume(saved.minVolume);
-    if (isAlchemyLiquidityFilter(saved.liquidityFilter)) setLiquidityFilter(saved.liquidityFilter);
-    if (isAlchemyCategory(saved.activeCategory)) setActiveCategory(saved.activeCategory);
-    if (typeof saved.onlyProfitable === "boolean") setOnlyProfitable(saved.onlyProfitable);
-    if (typeof saved.hideAboveLevel === "boolean") setHideAboveLevel(saved.hideAboveLevel);
-    if (typeof saved.hideMissing === "boolean") setHideMissing(saved.hideMissing);
-    if (saved.viewMode === "table" || saved.viewMode === "cards") setViewMode(saved.viewMode);
-    if (saved.rateMode === "hourly" || saved.rateMode === "session") setRateMode(saved.rateMode);
+    const profileForFallback = configuredProfileRef.current;
+    const allowLegacy = shouldUseLegacyProfileStorageFallback(profileForFallback);
+    const saved = readAlchemySettings(settingsStorageKey, allowLegacy ? ALCHEMY_SETTINGS_STORAGE_KEY : undefined);
+    setMinLevel(saved.minLevel ?? 1);
+    setMaxLevel(saved.maxLevel ?? 89);
+    setMinProfit(saved.minProfit ?? 0);
+    setMinVolume(saved.minVolume ?? 0);
+    setLiquidityFilter(isAlchemyLiquidityFilter(saved.liquidityFilter) ? saved.liquidityFilter : "ALL");
+    setActiveCategory(isAlchemyCategory(saved.activeCategory) ? saved.activeCategory : "all");
+    setOnlyProfitable(typeof saved.onlyProfitable === "boolean" ? saved.onlyProfitable : false);
+    setHideAboveLevel(typeof saved.hideAboveLevel === "boolean" ? saved.hideAboveLevel : false);
+    setHideMissing(typeof saved.hideMissing === "boolean" ? saved.hideMissing : false);
+    setViewMode(saved.viewMode === "table" || saved.viewMode === "cards" ? saved.viewMode : "table");
+    setRateMode(saved.rateMode === "hourly" || saved.rateMode === "session" ? saved.rateMode : "hourly");
     if (saved.sortCol === "roi") setSortCol("profitPerHour");
     else if (saved.sortCol === "dailyProfit") setSortCol("sessionProfit");
-    else if (isAlchemySortKey(saved.sortCol)) setSortCol(saved.sortCol);
-    if (typeof saved.sortDesc === "boolean") setSortDesc(saved.sortDesc);
-    if (typeof saved.pageSize === "number" && [15, 25, 51].includes(saved.pageSize)) {
-      setPageSize(saved.pageSize);
-    }
-    if (Array.isArray(saved.ascensionBuffIds)) {
-      setAscensionBuffIds(saved.ascensionBuffIds.slice(0, 5));
-    }
-    if (typeof saved.energizingPoolExp === "number" && Number.isFinite(saved.energizingPoolExp)) {
-      setEnergizingPoolExp(Math.max(0, Math.min(50, saved.energizingPoolExp)));
-    }
-    if (saved.membershipOverride === null || typeof saved.membershipOverride === "boolean") {
-      setMembershipOverride(saved.membershipOverride);
-    }
+    else setSortCol(isAlchemySortKey(saved.sortCol) ? saved.sortCol : "profitPerHour");
+    setSortDesc(typeof saved.sortDesc === "boolean" ? saved.sortDesc : true);
+    setPageSize(typeof saved.pageSize === "number" && [15, 25, 51].includes(saved.pageSize) ? saved.pageSize : DEFAULT_ALCHEMY_PAGE_SIZE);
+    setAscensionBuffIds(Array.isArray(saved.ascensionBuffIds) ? saved.ascensionBuffIds.slice(0, 5) : []);
+    setEnergizingPoolExp(
+      typeof saved.energizingPoolExp === "number" && Number.isFinite(saved.energizingPoolExp)
+        ? Math.max(0, Math.min(50, saved.energizingPoolExp))
+        : 0,
+    );
+    setMembershipOverride(saved.membershipOverride === null || typeof saved.membershipOverride === "boolean" ? saved.membershipOverride : null);
     if (
       saved.classOverride === "profile" ||
       saved.classOverride === "alchemist" ||
@@ -148,20 +151,20 @@ export function useAlchemyState() {
       setClassOverride("penalty");
     } else if (saved.manualAlchemistClass) {
       setClassOverride("alchemist");
+    } else {
+      setClassOverride("profile");
     }
     if (typeof saved.conquestOverride === "string") {
       setConquestOverride(saved.conquestOverride as AssaultRank | "profile");
     } else if (typeof saved.manualConquestRank === "string") {
       setConquestOverride(
-        activeProfileId ? "profile" : (saved.manualConquestRank as AssaultRank),
+        profileForFallback ? "profile" : (saved.manualConquestRank as AssaultRank),
       );
+    } else {
+      setConquestOverride("profile");
     }
-    if (saved.barteringOverride !== undefined) {
-      setBarteringOverride(saved.barteringOverride);
-    }
-    if (saved.customSessionHours !== undefined) {
-      setCustomSessionHours(saved.customSessionHours);
-    }
+    setBarteringOverride(saved.barteringOverride !== undefined ? saved.barteringOverride : "");
+    setCustomSessionHours(saved.customSessionHours !== undefined ? saved.customSessionHours : "");
 
     const urlTab = searchParams.get("tab");
     if (isAlchemyCategory(urlTab)) {
@@ -176,23 +179,23 @@ export function useAlchemyState() {
     setOwnedMaterials(
       readOwnedMaterials(
         ownedStorageKey,
-        shouldUseLegacyProfileStorageFallback(configuredProfile) ? OWNED_STORAGE_KEY : undefined,
+        allowLegacy ? OWNED_STORAGE_KEY : undefined,
       ),
     );
-    const storedOwnedMode = readProfileScopedStorage(OWNED_MODE_STORAGE_KEY, configuredProfile);
+    const storedOwnedMode = readProfileScopedStorage(OWNED_MODE_STORAGE_KEY, profileForFallback);
     const savedOwnedMode =
       storedOwnedMode !== null
         ? storedOwnedMode === "true"
         : Boolean(saved.ownedCostMode);
     setOwnedCostMode(savedOwnedMode);
-    setSettingsLoaded(true);
+    setLoadedSettingsKey(settingsStorageKey);
     // Intentionally omit preferences.assaultRank & searchParams after hydration so manual edits hold
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProfileId, configuredProfile, ownedModeStorageKey, ownedStorageKey]);
+  }, [storageScopeId, ownedModeStorageKey, ownedStorageKey, settingsStorageKey]);
 
   // Persist user filter and loadout choices
   useEffect(() => {
-    if (!settingsLoaded) return;
+    if (loadedSettingsKey !== settingsStorageKey) return;
     const next: PersistedAlchemySettings = {
       minLevel,
       maxLevel,
@@ -216,7 +219,7 @@ export function useAlchemyState() {
       barteringOverride,
       customSessionHours,
     };
-    localStorage.setItem(ALCHEMY_SETTINGS_STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(settingsStorageKey, JSON.stringify(next));
   }, [
     activeCategory,
     ascensionBuffIds,
@@ -228,6 +231,7 @@ export function useAlchemyState() {
     hideAboveLevel,
     hideMissing,
     liquidityFilter,
+    loadedSettingsKey,
     maxLevel,
     membershipOverride,
     minLevel,
@@ -236,7 +240,7 @@ export function useAlchemyState() {
     onlyProfitable,
     pageSize,
     rateMode,
-    settingsLoaded,
+    settingsStorageKey,
     sortCol,
     sortDesc,
     viewMode,

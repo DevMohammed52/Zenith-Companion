@@ -68,9 +68,9 @@ export const isNestedNumberRecord = (
   !Array.isArray(value) &&
   Object.values(value as Record<string, unknown>).every(isNumberRecord);
 
-export function readMythicLoadoutSettings(key: string): PersistedMythicLoadout {
+export function readMythicLoadoutSettings(key: string, legacyKey?: string): PersistedMythicLoadout {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(key) ?? (legacyKey ? localStorage.getItem(legacyKey) : null);
     if (!raw) return DEFAULT_MYTHIC_LOADOUT;
     const parsed = JSON.parse(raw) as Partial<PersistedMythicLoadout>;
     return {

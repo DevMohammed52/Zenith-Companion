@@ -1,6 +1,7 @@
+import { CHARACTER_HASH_PATTERN } from "@/lib/live-import-storage";
+
 const PROFILE_IMPORT_PROXY_TIMEOUT_MS = 15_000;
 const PROFILE_IMPORT_START_BODY_LIMIT = 8 * 1024;
-const CHARACTER_HASH_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._-]{8,64}$/;
 
 export const JOB_ID_PATTERN = /^imp_[A-Za-z0-9_-]{20,80}$/;

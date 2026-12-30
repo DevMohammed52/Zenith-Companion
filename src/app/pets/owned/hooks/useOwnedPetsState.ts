@@ -261,9 +261,12 @@ export function useOwnedPetsState() {
     return { databasePet, power, bestBattle };
   };
 
+  const activeProfileRef = useRef(activeProfile);
+  activeProfileRef.current = activeProfile;
+
   const updateOwnedPets = (nextPets: ProfileOwnedPet[]) => {
     if (!activeProfile) return;
-    updateProfile(activeProfile.id, { ownedPets: nextPets }, { source: "manual", fieldPaths: ["ownedPets"] });
+    updateProfile(activeProfile.id, { ownedPets: nextPets });
   };
 
   const addCurrentPet = () => {
@@ -285,6 +288,7 @@ export function useOwnedPetsState() {
   const removePet = (ownedPet: ProfileOwnedPet) => {
     const index = ownedPets.findIndex((pet) => pet.id === ownedPet.id);
     if (index < 0) return;
+    const removedProfileId = activeProfile?.id;
     const petLabel = ownedPet.nickname || ownedPet.species;
     updateOwnedPets(ownedPets.filter((pet) => pet.id !== ownedPet.id));
     setSelectedCompareIds((current) => current.filter((id) => id !== ownedPet.id));
@@ -294,10 +298,13 @@ export function useOwnedPetsState() {
       action: {
         label: "Undo",
         onClick: () => {
-          if (!activeProfile) return;
-          const nextPets = [...ownedPets];
+          const latestProfile = activeProfileRef.current;
+          if (!latestProfile || latestProfile.id !== removedProfileId) return;
+          const currentPets = latestProfile.ownedPets || [];
+          if (currentPets.some((pet) => pet.id === ownedPet.id)) return;
+          const nextPets = [...currentPets];
           nextPets.splice(Math.min(index, nextPets.length), 0, ownedPet);
-          updateProfile(activeProfile.id, { ownedPets: nextPets }, { source: "manual", fieldPaths: ["ownedPets"] });
+          updateProfile(latestProfile.id, { ownedPets: nextPets });
           toast.success(`${petLabel} restored.`);
         },
       },

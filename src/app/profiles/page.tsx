@@ -7,6 +7,7 @@ import styles from "./Profiles.module.css";
 import { ProfileHeader, ProfileListPanel, ProfileSectionNav } from "./components/ProfileHeader";
 import { ProfileIdentitySection } from "./components/ProfileIdentitySection";
 import { ProfileLevelsSection } from "./components/ProfileLevelsSection";
+import { ProfileMetricsPanel } from "./components/ProfileMetricsPanel";
 import { ProfileSkillsSection } from "./components/ProfileSkillsSection";
 import { ProfileCombatSection } from "./components/ProfileCombatSection";
 import { ProfileMagicSection } from "./components/ProfileMagicSection";
@@ -82,32 +83,30 @@ export default function ProfilesPage() {
         <div className={`${styles.editor} profile-editor`} style={{ minHeight: "560px", contain: "layout" }}>
           {ps.activeProfileSection === "identity" && (
             <ProfileIdentitySection
-              profile={profile}
-              profilesCount={state.profiles.length}
-              classInfo={ps.classInfo}
-              openPicker={ps.openPicker}
-              setOpenPicker={ps.setOpenPicker}
-              duplicateProfile={ps.duplicateProfile}
-              handleDeleteProfile={ps.handleDeleteProfile}
-              patchActive={ps.patchActive}
-              handleCopyValue={ps.handleCopyValue}
-              fieldSource={ps.fieldSource}
-              setToast={ps.setToast}
+              profile={profile} profilesCount={state.profiles.length} classInfo={ps.classInfo}
+              openPicker={ps.openPicker} setOpenPicker={ps.setOpenPicker}
+              duplicateProfile={ps.duplicateProfile} handleDeleteProfile={ps.handleDeleteProfile}
+              patchActive={ps.patchActive} handleCopyValue={ps.handleCopyValue} fieldSource={ps.fieldSource}
+              overrideCount={ps.overrideCount} onResetAllOverrides={ps.resetAllOverrides} setToast={ps.setToast}
             />
           )}
 
           {ps.activeProfileSection === "levels" && (
             <section id="profile-levels" className={styles.panel} tabIndex={-1}>
               <ProfileLevelsSection
-                levels={profile.levels}
-                onChangeLevel={(key, value) => ps.updateNested("levels", key, value)}
-                fieldSource={ps.fieldSource}
+                levels={profile.levels} onChangeLevel={(key, value) => ps.updateNested("levels", key, value)}
+                fieldSource={ps.fieldSource} isFieldOverridden={ps.isFieldOverridden}
+                getFieldSyncedValue={ps.getFieldSyncedValue} onResetField={ps.resetField}
               />
               <ProfileSkillsSection
-                skills={profile.skills}
-                getSkillInputLevel={ps.getSkillInputLevel}
-                onUpdateSkill={ps.updateSkillLevel}
-                fieldSource={ps.fieldSource}
+                skills={profile.skills} getSkillInputLevel={ps.getSkillInputLevel}
+                onUpdateSkill={ps.updateSkillLevel} fieldSource={ps.fieldSource}
+                isFieldOverridden={ps.isFieldOverridden} getFieldSyncedValue={ps.getFieldSyncedValue} onResetField={ps.resetField}
+              />
+              <ProfileMetricsPanel
+                key={profile.id}
+                metricsSnapshot={profile.metricsSnapshot}
+                previousMetricsSnapshot={profile.synced?.previousMetricsSnapshot}
               />
             </section>
           )}
@@ -132,6 +131,9 @@ export default function ProfilesPage() {
               updateNested={ps.updateNested}
               updateDailyStreak={ps.updateDailyStreak}
               fieldSource={ps.fieldSource}
+              isFieldOverridden={ps.isFieldOverridden}
+              getFieldSyncedValue={ps.getFieldSyncedValue}
+              onResetField={ps.resetField}
             />
           )}
 

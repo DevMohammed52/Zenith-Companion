@@ -122,9 +122,14 @@ export function readOwnedMaterials(
   }
 }
 
-export function readAlchemySettings(): Partial<PersistedAlchemySettings> {
+export function readAlchemySettings(
+  storageKey = ALCHEMY_SETTINGS_STORAGE_KEY,
+  legacyKey?: string,
+): Partial<PersistedAlchemySettings> {
   try {
-    const stored = localStorage.getItem(ALCHEMY_SETTINGS_STORAGE_KEY);
+    const stored =
+      localStorage.getItem(storageKey) ??
+      (legacyKey ? localStorage.getItem(legacyKey) : null);
     if (!stored) return {};
     const parsed = JSON.parse(stored);
     return parsed && typeof parsed === "object" ? parsed : {};

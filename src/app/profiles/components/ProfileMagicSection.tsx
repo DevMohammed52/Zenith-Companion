@@ -21,6 +21,9 @@ export interface ProfileMagicSectionProps {
   ) => void;
   updateDailyStreak: (value: number | "") => void;
   fieldSource: (path: string) => ProfileFieldSource | undefined;
+  isFieldOverridden?: (path: string) => boolean;
+  getFieldSyncedValue?: (path: string) => { found: boolean; value: unknown };
+  onResetField?: (path: string) => void;
 }
 
 export function ProfileMagicSection({
@@ -32,7 +35,13 @@ export function ProfileMagicSection({
   updateNested,
   updateDailyStreak,
   fieldSource,
+  isFieldOverridden,
+  getFieldSyncedValue,
+  onResetField,
 }: ProfileMagicSectionProps) {
+  const barteringOverridden = isFieldOverridden?.("boosts.barteringLevel") ?? false;
+  const barteringSynced = getFieldSyncedValue?.("boosts.barteringLevel");
+  const canResetBartering = Boolean(onResetField && barteringOverridden && barteringSynced?.found);
   return (
     <section id="profile-magic" className={styles.panel} tabIndex={-1}>
       <div className={styles.panelHeading}>
@@ -82,6 +91,9 @@ export function ProfileMagicSection({
           hint="+1% MF per 10 days (max +10%)."
           source={fieldSource("magicFind.dailyStreak")}
         />
+      </div>
+
+      <div className={`${styles.gridThree} ${styles.fieldRowDivider}`}>
         <ProfileNumberField
           label="Hunting Efficiency"
           value={profile.efficiency.hunting}
@@ -153,8 +165,10 @@ export function ProfileMagicSection({
             )
           }
           badge={barteringPercent ? `+${barteringPercent}% vendor` : undefined}
-          hint="Caps at Lv. 100 (+20% vendor sell value)."
+          hint="Caps at Lv. 100 (+20% vendor sell value). Synced with Primary Skilling."
           source={fieldSource("boosts.barteringLevel")}
+          onReset={canResetBartering ? () => onResetField?.("boosts.barteringLevel") : undefined}
+          syncedValueLabel={canResetBartering ? String(barteringSynced?.value ?? "") : undefined}
         />
       </div>
     </section>

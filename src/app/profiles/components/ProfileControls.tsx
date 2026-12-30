@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import React, { useId, useMemo, useState, type ReactNode } from "react";
 import type { CharacterProfile, ProfileFieldSource } from "@/lib/profiles";
 import { GameImage } from "@/components/GameImage";
 import { Icon } from "@/components/ui/Icon";
@@ -40,23 +40,6 @@ export function FieldSourceChip({ source }: FieldSourceChipProps) {
   );
 }
 
-export interface ToastProps {
-  message: string;
-  onClose: () => void;
-}
-
-export function Toast({ message, onClose }: ToastProps) {
-  if (!message) return null;
-  return (
-    <div className="profile-toast" role="status">
-      <span>{message}</span>
-      <button type="button" onClick={onClose} aria-label="Dismiss notification">
-        <Icon name="close" size="xs" aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
-
 export function buildProfileCopySummary(profile: CharacterProfile): string {
   return [
     `${profile.name || "Unnamed Character"} (${profile.kind === "main" ? "main" : "alt"})`,
@@ -80,7 +63,10 @@ export interface ProfileNumberFieldProps {
   max?: number;
   badge?: string;
   hint?: ReactNode;
+  footer?: ReactNode;
   source?: ProfileFieldSource;
+  onReset?: () => void;
+  syncedValueLabel?: string;
 }
 
 export function ProfileNumberField({
@@ -93,7 +79,10 @@ export function ProfileNumberField({
   max,
   badge,
   hint,
+  footer,
   source,
+  onReset,
+  syncedValueLabel,
 }: ProfileNumberFieldProps) {
   const inputId = useId();
   const isDecimal = step !== "1" && step.includes(".");
@@ -107,11 +96,22 @@ export function ProfileNumberField({
         <span className={styles.labelMetaGroup}>
           {badge && <span className={styles.ascChip}>{badge}</span>}
           <FieldSourceChip source={source} />
+          {onReset && (
+            <button
+              type="button"
+              className={styles.resetChipBtn}
+              onClick={onReset}
+              title={syncedValueLabel ? `Reset to synced (${syncedValueLabel})` : "Reset to synced value"}
+              aria-label={syncedValueLabel ? `Reset ${label} to synced value ${syncedValueLabel}` : `Reset ${label} to synced value`}
+            >
+              <Icon name="undo" size="xs" aria-hidden="true" />
+            </button>
+          )}
         </span>
       </div>
       <input
         id={inputId}
-        className={styles.numberInput}
+        className={`${styles.numberInput} ${footer ? styles.numberInputJoined : ""}`}
         type="number"
         inputMode={isDecimal ? "decimal" : "numeric"}
         step={step}
@@ -121,6 +121,7 @@ export function ProfileNumberField({
         onChange={(event) => onChange(numberFromInput(event.target.value))}
         onBlur={onBlur}
       />
+      {footer}
       {hint && <p className={styles.fieldHint}>{hint}</p>}
     </div>
   );
@@ -132,6 +133,8 @@ export interface ProfileTextFieldProps {
   onChange: (value: string) => void;
   placeholder?: string;
   source?: ProfileFieldSource;
+  onReset?: () => void;
+  syncedValueLabel?: string;
 }
 
 export function ProfileTextField({
@@ -140,6 +143,8 @@ export function ProfileTextField({
   onChange,
   placeholder,
   source,
+  onReset,
+  syncedValueLabel,
 }: ProfileTextFieldProps) {
   const inputId = useId();
   return (
@@ -148,6 +153,17 @@ export function ProfileTextField({
         <label htmlFor={inputId} className={styles.labelText}>{label}</label>
         <span className={styles.labelMetaGroup}>
           <FieldSourceChip source={source} />
+          {onReset && (
+            <button
+              type="button"
+              className={styles.resetChipBtn}
+              onClick={onReset}
+              title={syncedValueLabel ? `Reset to synced (${syncedValueLabel})` : "Reset to synced value"}
+              aria-label={syncedValueLabel ? `Reset ${label} to synced value ${syncedValueLabel}` : `Reset ${label} to synced value`}
+            >
+              <Icon name="undo" size="xs" aria-hidden="true" />
+            </button>
+          )}
         </span>
       </div>
       <TextInput
@@ -201,7 +217,6 @@ export function ProfilePicker<T>({
 }: ProfilePickerProps<T>) {
   const [query, setQuery] = useState("");
   const open = openId === id;
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const hasVisualAssets = useMemo(
     () => Boolean(selected?.image || options.some((option) => Boolean(option.image))),
     [options, selected?.image],
@@ -234,7 +249,6 @@ export function ProfilePicker<T>({
 
       <button
         type="button"
-        ref={triggerRef}
         className={styles.pickerTrigger}
         aria-haspopup="dialog"
         aria-expanded={open}

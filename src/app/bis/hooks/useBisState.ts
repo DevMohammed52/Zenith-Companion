@@ -590,18 +590,21 @@ export function useBisState() {
       return;
     }
 
-    updateProfile(activeProfile.id, {
-      ...activeProfile,
-      combatStyle: activeCombatStyle,
-      gear: {
-        ...activeProfile.gear,
-        [slotKey]: item.name,
+    updateProfile(
+      activeProfile.id,
+      {
+        combatStyle: activeCombatStyle,
+        gear: {
+          ...activeProfile.gear,
+          [slotKey]: item.name,
+        },
+        gearTiers: {
+          ...activeProfile.gearTiers,
+          [slotKey]: safeTier,
+        },
       },
-      gearTiers: {
-        ...activeProfile.gearTiers,
-        [slotKey]: safeTier,
-      },
-    });
+      { fieldPaths: ["combatStyle", `gear.${slotKey}`, `gearTiers.${slotKey}`] },
+    );
     toast.success(
       isSameItem
         ? `Updated ${item.name} to T${safeTier} on ${activeProfile.name}.`
@@ -611,18 +614,21 @@ export function useBisState() {
 
   const unequipSlot = (slotKey: string, itemName?: string) => {
     if (!activeProfile || !slotKey) return;
-    updateProfile(activeProfile.id, {
-      ...activeProfile,
-      combatStyle: activeCombatStyle,
-      gear: {
-        ...activeProfile.gear,
-        [slotKey]: "",
+    updateProfile(
+      activeProfile.id,
+      {
+        combatStyle: activeCombatStyle,
+        gear: {
+          ...activeProfile.gear,
+          [slotKey]: "",
+        },
+        gearTiers: {
+          ...activeProfile.gearTiers,
+          [slotKey]: 1,
+        },
       },
-      gearTiers: {
-        ...activeProfile.gearTiers,
-        [slotKey]: 1,
-      },
-    });
+      { fieldPaths: ["combatStyle", `gear.${slotKey}`, `gearTiers.${slotKey}`] },
+    );
     toast.info(itemName ? `Removed ${itemName} from ${activeProfile.name}.` : `Cleared ${slotKey} slot.`);
   };
 

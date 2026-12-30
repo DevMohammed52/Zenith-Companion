@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useItemModal } from "@/context/ItemModalContext";
 import { formatCountdown } from "@/lib/format";
 import { usePreferences } from "@/lib/preferences";
-import { resolveEffectiveLoadout } from "@/lib/loadout";
+import { resolveConfiguredProfile, resolveEffectiveLoadout } from "@/lib/loadout";
 import { getProfileStorageKey, readProfileScopedStorage, useProfiles } from "@/lib/profiles";
 import {
     getItemEffectBonus,
@@ -66,7 +66,9 @@ export function useBossState() {
     // Routine Planner state
     const [routineBossKeys, setRoutineBossKeys] = useState<string[]>([]);
     const [routineInitialized, setRoutineInitialized] = useState(false);
-    const [routineSettingsLoaded, setRoutineSettingsLoaded] = useState(false);
+    const [routineLoadedKey, setRoutineLoadedKey] = useState<string | null>(null);
+    const [itemModifierLoadedKey, setItemModifierLoadedKey] = useState<string | null>(null);
+    const routineClassDiscountExplicitRef = useRef<string | null>(null);
     const [routineStartLocation, setRoutineStartLocation] = useState("The Citadel");
     const [routineTeleportLevel, setRoutineTeleportLevel] = useState<number | "">(DEFAULT_RELEVANT_TELEPORT_LEVEL);
     const [routineMovementSpeed, setRoutineMovementSpeed] = useState<number | "">(DEFAULT_MOVEMENT_SPEED);
@@ -101,31 +103,50 @@ export function useBossState() {
         return () => window.clearInterval(interval);
     }, []);
 
+    const activeProfileRef = useRef(activeProfile);
+    activeProfileRef.current = activeProfile;
+    const configuredProfile = useMemo(() => resolveConfiguredProfile(activeProfile), [activeProfile]);
+
     // Load routine planner profile settings
     useEffect(() => {
-        setRoutineSettingsLoaded(false);
+        routineClassDiscountExplicitRef.current = null;
         try {
-            const stored = readProfileScopedStorage(WORLD_BOSS_ROUTINE_STORAGE_KEY, activeProfile);
+            const stored = readProfileScopedStorage(WORLD_BOSS_ROUTINE_STORAGE_KEY, activeProfileRef.current);
             if (stored) {
                 const saved = JSON.parse(stored);
                 if (Array.isArray(saved.routineBossKeys)) {
                     setRoutineBossKeys(saved.routineBossKeys.map(String));
                     setRoutineInitialized(true);
+                } else {
+                    setRoutineBossKeys([]);
+                    setRoutineInitialized(false);
                 }
                 if (typeof saved.routineStartLocation === "string") setRoutineStartLocation(saved.routineStartLocation);
+                else setRoutineStartLocation("The Citadel");
                 if (saved.routineTeleportLevel === "") {
                     setRoutineTeleportLevel("");
                 } else if (Number.isFinite(Number(saved.routineTeleportLevel))) {
                     setRoutineTeleportLevel(clampNumber(Number(saved.routineTeleportLevel), 0, MAX_RELEVANT_TELEPORT_LEVEL));
+                } else {
+                    setRoutineTeleportLevel(DEFAULT_RELEVANT_TELEPORT_LEVEL);
                 }
                 if (saved.routineMovementSpeed === "") {
                     setRoutineMovementSpeed("");
                 } else if (Number.isFinite(Number(saved.routineMovementSpeed))) {
                     setRoutineMovementSpeed(clampNumber(Number(saved.routineMovementSpeed), 0.1, 500));
+                } else {
+                    setRoutineMovementSpeed(DEFAULT_MOVEMENT_SPEED);
                 }
-                if (typeof saved.routineClassDiscount === "boolean") setRoutineClassDiscount(saved.routineClassDiscount);
+                if (typeof saved.routineClassDiscount === "boolean") {
+                    setRoutineClassDiscount(saved.routineClassDiscount);
+                    routineClassDiscountExplicitRef.current = routineStorageKey;
+                } else {
+                    setRoutineClassDiscount(false);
+                }
                 if (saved.routineTravelMode === "teleport" || saved.routineTravelMode === "travel") {
                     setRoutineTravelMode(saved.routineTravelMode);
+                } else {
+                    setRoutineTravelMode("teleport");
                 }
             } else {
                 setRoutineBossKeys([]);
@@ -146,13 +167,13 @@ export function useBossState() {
             setRoutineClassDiscount(false);
             setRoutineTravelMode("teleport");
         } finally {
-            setRoutineSettingsLoaded(true);
+            setRoutineLoadedKey(routineStorageKey);
         }
-    }, [activeProfile, activeProfileId, routineStorageKey]);
+    }, [activeProfileId, routineStorageKey]);
 
     // Save routine planner settings
     useEffect(() => {
-        if (!routineSettingsLoaded) return;
+        if (routineLoadedKey !== routineStorageKey) return;
         try {
             localStorage.setItem(routineStorageKey, JSON.stringify({
                 routineBossKeys,
@@ -168,9 +189,9 @@ export function useBossState() {
     }, [
         routineBossKeys,
         routineClassDiscount,
+        routineLoadedKey,
         routineMovementSpeed,
         routineStorageKey,
-        routineSettingsLoaded,
         routineStartLocation,
         routineTeleportLevel,
         routineTravelMode,
@@ -179,21 +200,24 @@ export function useBossState() {
     // Load item modifier profile setting
     useEffect(() => {
         try {
-            const stored = readProfileScopedStorage(WORLD_BOSS_ITEM_MODIFIER_STORAGE_KEY, activeProfile);
+            const stored = readProfileScopedStorage(WORLD_BOSS_ITEM_MODIFIER_STORAGE_KEY, activeProfileRef.current);
             setWorldBossItemModifierName(typeof stored === "string" ? stored : "");
         } catch {
             setWorldBossItemModifierName("");
+        } finally {
+            setItemModifierLoadedKey(worldBossItemStorageKey);
         }
-    }, [activeProfile, activeProfileId, worldBossItemStorageKey]);
+    }, [activeProfileId, worldBossItemStorageKey]);
 
     // Save item modifier
     useEffect(() => {
+        if (itemModifierLoadedKey !== worldBossItemStorageKey) return;
         try {
             localStorage.setItem(worldBossItemStorageKey, worldBossItemModifierName);
         } catch {
             // Ignore storage write errors
         }
-    }, [worldBossItemModifierName, worldBossItemStorageKey]);
+    }, [itemModifierLoadedKey, worldBossItemModifierName, worldBossItemStorageKey]);
 
     // URL search param sync
     useEffect(() => {
@@ -249,21 +273,24 @@ export function useBossState() {
 
     // Apply profile default movement speed, economic teleport level, and class discount
     useEffect(() => {
-        if (!routineSettingsLoaded || !activeProfile || profileDefaultsAppliedRef.current === activeProfile.id) return;
-        if (activeProfile.secondaryStats.movementSpeed !== "" && Number(routineMovementSpeed) === DEFAULT_MOVEMENT_SPEED) {
-            setRoutineMovementSpeed(clampNumber(Number(activeProfile.secondaryStats.movementSpeed), 0.1, 500));
+        if (routineLoadedKey !== routineStorageKey || !configuredProfile || profileDefaultsAppliedRef.current === configuredProfile.id) return;
+        if (configuredProfile.secondaryStats.movementSpeed !== "" && Number(routineMovementSpeed) === DEFAULT_MOVEMENT_SPEED) {
+            setRoutineMovementSpeed(clampNumber(Number(configuredProfile.secondaryStats.movementSpeed), 0.1, 500));
         }
         if (routineTeleportLevel === DEFAULT_RELEVANT_TELEPORT_LEVEL || routineTeleportLevel === "") {
-            setRoutineTeleportLevel(getProfileEconomicTeleportLevel(activeProfile));
+            setRoutineTeleportLevel(getProfileEconomicTeleportLevel(configuredProfile));
         }
-        if (isTeleportDiscountClass(activeProfile.className)) {
+        if (
+            routineClassDiscountExplicitRef.current !== routineStorageKey &&
+            isTeleportDiscountClass(configuredProfile.className)
+        ) {
             setRoutineClassDiscount(true);
         }
-        profileDefaultsAppliedRef.current = activeProfile.id;
-    }, [activeProfile, routineMovementSpeed, routineSettingsLoaded, routineTeleportLevel]);
+        profileDefaultsAppliedRef.current = configuredProfile.id;
+    }, [configuredProfile, routineLoadedKey, routineMovementSpeed, routineStorageKey, routineTeleportLevel]);
 
-    const profileWorldBossMagicFindInput = activeProfile
-        ? activeProfile.magicFind.worldBoss
+    const profileWorldBossMagicFindInput = configuredProfile
+        ? configuredProfile.magicFind.worldBoss
         : preferences.worldBossMagicFind;
     const displayedWorldBossMagicFind = worldBossMagicFindEditing
         ? worldBossMagicFindDraft
@@ -276,8 +303,12 @@ export function useBossState() {
 
     const commitWorldBossMagicFind = (value: string) => {
         const next = value === "" ? "" : clampNumber(Number(value) || 0, 0, 500);
-        if (activeProfile) {
-            updateProfile(activeProfile.id, { magicFind: { ...activeProfile.magicFind, worldBoss: next } });
+        if (configuredProfile) {
+            updateProfile(
+                configuredProfile.id,
+                { magicFind: { ...configuredProfile.magicFind, worldBoss: next } },
+                { fieldPaths: ["magicFind.worldBoss"] },
+            );
         } else {
             setPreferences({ worldBossMagicFind: next });
         }
@@ -370,11 +401,11 @@ export function useBossState() {
         return valuedRows;
     }, [
         allItemsDb,
+        loadout.effectiveBarteringBoost,
+        loadout.taxMultiplier,
         magicFind,
         marketData,
-        activeProfile,
         preferences.customPrices,
-        preferences.membership,
         staticData,
     ]);
 

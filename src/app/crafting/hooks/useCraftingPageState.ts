@@ -58,10 +58,9 @@ export function useCraftingPageState(): UseCraftingPageStateReturn {
     [activeProfile, preferences],
   );
   const configuredProfile = loadout.configuredProfile;
-  const activeProfileId = configuredProfile?.id || null;
   const checkedStorageKey = useMemo(
-    () => getProfileStorageKey(CHECKED_NEEDS_STORAGE_KEY, activeProfileId ?? undefined),
-    [activeProfileId],
+    () => getProfileStorageKey(CHECKED_NEEDS_STORAGE_KEY, activeProfile?.id),
+    [activeProfile?.id],
   );
 
   const [checkedNeedNames, setCheckedNeedNames] = useState<Record<string, boolean>>({});

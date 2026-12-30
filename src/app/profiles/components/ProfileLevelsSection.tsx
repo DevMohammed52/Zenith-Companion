@@ -28,12 +28,18 @@ export interface ProfileLevelsSectionProps {
   levels: CharacterProfile["levels"];
   onChangeLevel: (key: keyof CharacterProfile["levels"], value: number | "") => void;
   fieldSource: (path: string) => ProfileFieldSource | undefined;
+  isFieldOverridden?: (path: string) => boolean;
+  getFieldSyncedValue?: (path: string) => { found: boolean; value: unknown };
+  onResetField?: (path: string) => void;
 }
 
 export function ProfileLevelsSection({
   levels,
   onChangeLevel,
   fieldSource,
+  isFieldOverridden,
+  getFieldSyncedValue,
+  onResetField,
 }: ProfileLevelsSectionProps) {
   return (
     <>
@@ -44,9 +50,13 @@ export function ProfileLevelsSection({
         </div>
       </div>
 
-      <div className={styles.gridFour}>
+      <div className={styles.gridThree}>
         {LEVEL_FIELDS.map(([key, label, limits]) => {
           const asc = ASCENSION_LEVEL_FIELDS.has(key) ? ascensionLevel(levels[key]) : 0;
+          const path = `levels.${key}`;
+          const overridden = isFieldOverridden?.(path) ?? false;
+          const synced = getFieldSyncedValue?.(path);
+          const canReset = Boolean(onResetField && overridden && synced?.found);
           return (
             <ProfileNumberField
               key={key}
@@ -56,7 +66,9 @@ export function ProfileLevelsSection({
               max={limits.max}
               onChange={(value) => onChangeLevel(key, value)}
               badge={asc ? `Asc. ${asc}` : undefined}
-              source={fieldSource(`levels.${key}`)}
+              source={fieldSource(path)}
+              onReset={canReset ? () => onResetField?.(path) : undefined}
+              syncedValueLabel={canReset ? String(synced?.value ?? "") : undefined}
             />
           );
         })}

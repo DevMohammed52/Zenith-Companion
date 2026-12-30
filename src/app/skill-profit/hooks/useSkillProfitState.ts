@@ -75,10 +75,11 @@ export function useSkillProfitState(): UseSkillProfitStateReturn {
   const [activeDropdownLayer, setActiveDropdownLayer] = useState<DropdownLayer | null>(null);
   const loadedStorageKeyRef = useRef<string | null>(null);
 
-  const activeProfileId = configuredProfile?.id || null;
+  const storageScopeId = activeProfile?.id || null;
+  const activeProfileId = storageScopeId;
   const storageKey = useMemo(
-    () => getProfileStorageKey(STORAGE_KEY, activeProfileId),
-    [activeProfileId],
+    () => getProfileStorageKey(STORAGE_KEY, storageScopeId),
+    [storageScopeId],
   );
 
   const deferredSearchTerm = useDeferredValue(searchTerm);

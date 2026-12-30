@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { DEFAULT_PROFILE_BACKGROUND_IMAGE_URL, type CharacterProfile, useProfiles } from "@/lib/profiles";
+import {
+  formatProfileSyncAge,
+  getSyncCooldownRemainingMs,
+  isProfileSyncStale,
+} from "@/lib/profile-sync-model";
 import { Avatar, Icon, Popover, PopoverContent, PopoverTrigger } from "@/components/ui";
+import ProfileQuickSyncModal from "@/components/ProfileQuickSyncModal";
 import styles from "./ProfileSwitcher.module.css";
 
 type ProfileSwitcherProps = {
@@ -17,18 +23,55 @@ function profileInitial(profile?: Pick<CharacterProfile, "name"> | null) {
 export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProps) {
   const { state, activeProfile, setActiveProfile } = useProfiles();
   const [open, setOpen] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const idPrefix = useId().replace(/:/g, "");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const activeLabel = activeProfile?.name || "No profile";
   const activeMeta = activeProfile
     ? `${activeProfile.kind === "main" ? "Main" : "Alt"} - TL ${activeProfile.levels.totalLevel || 0}`
     : "Create a profile";
+  const isStale = isProfileSyncStale(activeProfile, nowMs);
+  const cooldownMs = getSyncCooldownRemainingMs(activeProfile, nowMs);
+  const cooldownMins = Math.ceil(cooldownMs / 60_000);
+  const lastSyncTs =
+    activeProfile?.synced?.syncedAt ||
+    activeProfile?.importSource?.refreshedAt ||
+    activeProfile?.importSource?.importedAt;
+  const syncAge = formatProfileSyncAge(lastSyncTs, nowMs);
+  const hasSavedHash = Boolean(
+    activeProfile?.importSource?.characterHash || activeProfile?.synced?.characterHash,
+  );
+  const syncTooltip = !hasSavedHash
+    ? "Link a character hash on Profiles to enable one-click sync"
+    : cooldownMs > 0
+      ? `Synced ${syncAge} | Next sync in ${cooldownMins}m`
+      : isStale
+        ? `Synced ${syncAge} | Refresh recommended`
+        : `Sync ${activeLabel} (${syncAge})`;
 
   const triggerId = `${idPrefix}-profile-switcher-trigger`;
 
   return (
     <div className={`${styles.wrapper} profile-switcher ${compact ? "compact" : ""}`}>
+      {activeProfile && (
+        <button
+          type="button"
+          className={styles.syncDesktopBtn}
+          aria-label={syncTooltip}
+          title={syncTooltip}
+          onClick={() => setSyncOpen(true)}
+        >
+          <Icon name="refresh" size={15} />
+          {isStale && <span className={styles.staleDot} aria-hidden="true" />}
+        </button>
+      )}
       <Popover open={open} onOpenChange={setOpen} placement="bottom-end" offset={8}>
         <PopoverTrigger>
           <button
@@ -38,13 +81,16 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
             className={`${styles.trigger} profile-switcher-trigger`}
             aria-label={`Switch active profile. Current profile: ${activeLabel}`}
           >
-            <Avatar
-              src={activeProfile?.imageUrl}
-              alt={activeLabel}
-              size="sm"
-              shape="rounded"
-              fallback={activeProfile ? profileInitial(activeProfile) : <Icon name="profile" size={16} />}
-            />
+            <span className={styles.avatarWrap}>
+              <Avatar
+                src={activeProfile?.imageUrl}
+                alt={activeLabel}
+                size="sm"
+                shape="rounded"
+                fallback={activeProfile ? profileInitial(activeProfile) : <Icon name="profile" size={16} />}
+              />
+              {isStale && <span className={styles.mobileStaleDot} aria-hidden="true" />}
+            </span>
             <span className={`${styles.triggerText} profile-switcher-text`}>
               <strong className={styles.name}>{activeLabel}</strong>
               <small className={`${styles.meta} profile-switcher-meta`}>{activeMeta}</small>
@@ -140,6 +186,30 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
           </div>
 
           <div className={styles.menuFooter}>
+            {activeProfile && (
+              <button
+                type="button"
+                className={styles.syncMenuButton}
+                onClick={() => {
+                  setOpen(false);
+                  setSyncOpen(true);
+                }}
+              >
+                <span className={styles.syncMenuLeft}>
+                  <Icon name="refresh" size={14} />
+                  <span>{hasSavedHash ? `Sync ${activeProfile.name || "profile"}` : "Set up sync"}</span>
+                </span>
+                <span className={styles.syncMenuMeta}>
+                  {cooldownMs > 0
+                    ? `In ${cooldownMins}m`
+                    : isStale
+                      ? "Due"
+                      : lastSyncTs
+                        ? syncAge
+                        : "Link ID"}
+                </span>
+              </button>
+            )}
             <Link
               href="/profiles"
               className={styles.manageLink}
@@ -151,6 +221,13 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
           </div>
         </PopoverContent>
       </Popover>
+      {activeProfile && (
+        <ProfileQuickSyncModal
+          isOpen={syncOpen}
+          onClose={() => setSyncOpen(false)}
+          profile={activeProfile}
+        />
+      )}
     </div>
   );
 }

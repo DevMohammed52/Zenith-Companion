@@ -36,10 +36,10 @@ export function ProfilesLoadingShell() {
             <Skeleton width={140} height={20} />
           </div>
           <div className={styles.profileList}>
-            {Array.from({ length: 3 }).map((_, index) => (
+            {Array.from({ length: 2 }).map((_, index) => (
               <div className={styles.profileListItem} key={index}>
-                <Skeleton width={40} height={40} />
-                <div style={{ display: "grid", gap: "0.35rem" }}>
+                <Skeleton width={36} height={36} />
+                <div style={{ display: "grid", gap: "0.3rem" }}>
                   <Skeleton variant="text" width="80%" height={14} />
                   <Skeleton variant="text" width="60%" height={12} />
                 </div>

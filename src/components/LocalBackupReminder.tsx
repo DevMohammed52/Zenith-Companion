@@ -9,7 +9,7 @@ import {
   isProfileBackupDue,
 } from "@/lib/local-backup";
 import { usePreferences } from "@/lib/preferences";
-import { useProfiles } from "@/lib/profiles";
+import { isStarterProfile, useProfiles } from "@/lib/profiles";
 
 const BACKUP_REMINDER_KEY = "zenith.localBackupReminder.lastShown.v1";
 const BACKUP_REMINDER_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -22,7 +22,8 @@ export default function LocalBackupReminder() {
 
   useEffect(() => {
     const profileCount = state.profiles.length;
-    if (!loaded || !preferencesLoaded || !preferences.inAppNotifications || profileCount === 0) return;
+    const hasConfiguredProfile = state.profiles.some((p) => !isStarterProfile(p));
+    if (!loaded || !preferencesLoaded || !preferences.inAppNotifications || !hasConfiguredProfile) return;
     if (!isProfileBackupDue(profileCount)) return;
     let stored: string | null = null;
     try {

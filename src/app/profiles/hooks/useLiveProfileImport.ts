@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { CharacterProfile, ProfilesState } from "@/lib/profiles";
-import { createDefaultProfile, MAX_PROFILES } from "@/lib/profiles";
+import { createDefaultProfile, isStarterProfile, MAX_PROFILES } from "@/lib/profiles";
+import { buildKnownMuseumsPayload, hydrateCharactersWithKnownMuseums } from "@/lib/museum";
+import { mergeImportedProfileDraft, type ImportedProfileDraft } from "@/lib/profile-import";
 import {
-  mergeImportedProfileDraft,
-  type ImportedProfileDraft,
-  type ImportedProfileMergeResult,
-} from "@/lib/profile-import";
+  applyBulkProfileImportPlan,
+  planBulkProfileImport,
+  type RosterSyncPlan,
+} from "@/lib/profile-roster-sync";
 import {
   getCachedProfileImport,
   getRecentCachedProfileImports,
@@ -15,282 +17,63 @@ import {
   type CachedProfileImportEntry,
   IMPORT_CACHE_EVENT,
 } from "@/lib/profile-import-cache";
+import {
+  CHARACTER_HASH_PATTERN,
+  LIVE_IMPORT_CHANNEL,
+  LIVE_IMPORT_ERROR_ID,
+  LIVE_IMPORT_HASH_HELP_ID,
+  LIVE_IMPORT_LEASE_KEY,
+  LIVE_IMPORT_LEASE_MS,
+  LIVE_IMPORT_STATUS_ID,
+  LIVE_IMPORT_STEPS,
+  LIVE_IMPORT_STORAGE_KEY,
+  PROFILE_IMPORT_API_URL,
+  buildMergedLiveImportSnapshot,
+  deriveSavedDraftIndexes,
+  formatWaitTime,
+  getImportedCharacterIdentityKey,
+  getLiveImportErrorMessage,
+  getPollAfterMs,
+  getRetryAfterMs,
+  isLiveImportTerminal,
+  isRecord,
+  normalizeCompletedImportResult,
+  parseLiveImportLease,
+  parseLiveImportSnapshot,
+  profileDraftDisplayName,
+  resolveLiveImportStep,
+  sortImportedCharacters,
+  type LiveProfileImportCharacter,
+  type LiveProfileImportLease,
+  type LiveProfileImportProgress,
+  type LiveProfileImportResult,
+  type LiveProfileImportSnapshot,
+  type LiveProfileImportStatus,
+  type LiveProfileImportStepConfig,
+  type LiveProfileImportStepKey,
+  type ProfileImportReview,
+  type ResolvedLiveImportStep,
+} from "@/lib/live-import-storage";
+import {
+  TURNSTILE_SCRIPT_ID,
+  TURNSTILE_SCRIPT_SRC,
+  TURNSTILE_SITE_KEY,
+  useTurnstile,
+  type TurnstileApi,
+} from "@/lib/use-turnstile";
 
-export const PROFILE_IMPORT_API_URL = "/api";
-export const CHARACTER_HASH_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
-export const LIVE_IMPORT_STORAGE_KEY = "zenith.profileImport.active.v1";
-export const LIVE_IMPORT_CHANNEL = "zenith-profile-import";
-export const LIVE_IMPORT_LEASE_KEY = "zenith.profileImport.pollLease.v1";
-export const LIVE_IMPORT_LEASE_MS = 18000;
-export const LIVE_IMPORT_HASH_HELP_ID = "profile-live-import-hash-help";
-export const LIVE_IMPORT_STATUS_ID = "profile-live-import-status";
-export const LIVE_IMPORT_ERROR_ID = "profile-live-import-error";
-export const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_DISABLE_TURNSTILE === "1"
-  ? ""
-  : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
-export const TURNSTILE_SCRIPT_ID = "cloudflare-turnstile-script";
-export const TURNSTILE_SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-
-export type TurnstileApi = {
-  render: (
-    container: HTMLElement,
-    options: {
-      sitekey: string;
-      theme?: "light" | "dark" | "auto";
-      callback?: (token: string) => void;
-      "expired-callback"?: () => void;
-      "error-callback"?: () => void;
-    },
-  ) => string;
-  reset: (widgetId?: string) => void;
-  remove: (widgetId?: string) => void;
+export {
+  CHARACTER_HASH_PATTERN, LIVE_IMPORT_CHANNEL, LIVE_IMPORT_ERROR_ID, LIVE_IMPORT_HASH_HELP_ID,
+  LIVE_IMPORT_LEASE_KEY, LIVE_IMPORT_LEASE_MS, LIVE_IMPORT_STATUS_ID, LIVE_IMPORT_STEPS,
+  LIVE_IMPORT_STORAGE_KEY, PROFILE_IMPORT_API_URL, TURNSTILE_SCRIPT_ID, TURNSTILE_SCRIPT_SRC,
+  TURNSTILE_SITE_KEY, formatWaitTime, getLiveImportErrorMessage, getPollAfterMs, getRetryAfterMs,
+  isLiveImportTerminal, isRecord, parseLiveImportLease, parseLiveImportSnapshot,
+  profileDraftDisplayName, resolveLiveImportStep, sortImportedCharacters,
+  type LiveProfileImportCharacter, type LiveProfileImportLease, type LiveProfileImportProgress,
+  type LiveProfileImportResult, type LiveProfileImportSnapshot, type LiveProfileImportStatus,
+  type LiveProfileImportStepConfig, type LiveProfileImportStepKey, type ProfileImportReview,
+  type ResolvedLiveImportStep, type TurnstileApi,
 };
-
-declare global {
-  interface Window {
-    turnstile?: TurnstileApi;
-  }
-}
-
-export type LiveProfileImportStatus = "idle" | "queued" | "running" | "waiting_for_budget" | "done" | "error" | "expired";
-
-export type LiveProfileImportCharacter = {
-  role?: "root" | "visible_alt";
-  draft?: ImportedProfileDraft;
-};
-
-export type LiveProfileImportResult = {
-  rootHashTail?: string;
-  requestCount?: number;
-  durationMs?: number;
-  characters?: LiveProfileImportCharacter[];
-  warnings?: string[];
-};
-
-export type LiveProfileImportStepKey = "root_baseline" | "account_museum" | "alt_characters" | "final_assembly";
-
-export interface LiveProfileImportStepConfig {
-  key: LiveProfileImportStepKey;
-  index: number;
-  defaultLabel: string;
-  gamerCopy: string;
-}
-
-export const LIVE_IMPORT_STEPS: readonly LiveProfileImportStepConfig[] = [
-  { key: "root_baseline", index: 1, defaultLabel: "Reading root character", gamerCopy: "Reading root character" },
-  { key: "account_museum", index: 2, defaultLabel: "Scanning museum", gamerCopy: "Scanning museum" },
-  { key: "alt_characters", index: 3, defaultLabel: "Importing alts", gamerCopy: "Importing Alt characters" },
-  { key: "final_assembly", index: 4, defaultLabel: "Assembling profile", gamerCopy: "Assembling profile" },
-] as const;
-
-export interface ResolvedLiveImportStep {
-  step: LiveProfileImportStepKey | string;
-  stepIndex: number;
-  stepTotal: number;
-  stepLabel: string;
-  badge: string;
-  detail: string;
-}
-
-export type LiveProfileImportProgress = {
-  current?: number;
-  total?: number;
-  label?: string;
-  estimatedRemainingMs?: number;
-  step?: LiveProfileImportStepKey | string;
-  stepIndex?: number;
-  stepTotal?: number;
-  stepLabel?: string;
-};
-
-export type LiveProfileImportSnapshot = {
-  version: 1;
-  jobId: string;
-  characterHash?: string;
-  characterHashTail?: string;
-  status: LiveProfileImportStatus;
-  progress?: LiveProfileImportProgress | null;
-  result?: LiveProfileImportResult | null;
-  selectedIndex?: number;
-  error?: string;
-  retryAfterMs?: number | null;
-  estimatedMs?: number | null;
-  startedAt: number;
-  updatedAt: number;
-};
-
-export type LiveProfileImportLease = {
-  tabId?: string;
-  until?: number;
-};
-
-export type ProfileImportReview = ImportedProfileMergeResult & {
-  draftName?: string;
-  importedSections: string[];
-  missingOrPrivate: string[];
-};
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
-}
-
-export function formatWaitTime(ms?: number): string {
-  if (!ms || !Number.isFinite(ms) || ms <= 0) return "";
-  const seconds = Math.ceil(ms / 1000);
-  if (seconds < 60) return `${seconds} sec`;
-  const minutes = Math.ceil(seconds / 60);
-  return `${minutes} min`;
-}
-
-export function getRetryAfterMs(payload: unknown): number | null {
-  if (!isRecord(payload)) return null;
-  if (typeof payload.retryAfterMs === "number" && Number.isFinite(payload.retryAfterMs) && payload.retryAfterMs > 0) {
-    return Math.round(payload.retryAfterMs);
-  }
-  return null;
-}
-
-export function getPollAfterMs(payload: unknown, defaultMs = 3500): number {
-  if (!isRecord(payload)) return defaultMs;
-  if (typeof payload.pollAfterMs === "number" && Number.isFinite(payload.pollAfterMs) && payload.pollAfterMs > 0) {
-    return Math.round(payload.pollAfterMs);
-  }
-  return defaultMs;
-}
-
-export function resolveLiveImportStep(progress: unknown, status?: LiveProfileImportStatus): ResolvedLiveImportStep {
-  const stepTotal = isRecord(progress) && typeof progress.stepTotal === "number" && progress.stepTotal > 0
-    ? progress.stepTotal
-    : 4;
-
-  let matchedConfig: LiveProfileImportStepConfig | undefined;
-
-  if (isRecord(progress)) {
-    if (typeof progress.stepIndex === "number" && Number.isFinite(progress.stepIndex) && progress.stepIndex >= 1) {
-      const clampedIndex = Math.min(stepTotal, Math.round(progress.stepIndex));
-      matchedConfig = LIVE_IMPORT_STEPS.find((s) => s.index === clampedIndex);
-    }
-    if (!matchedConfig && typeof progress.step === "string") {
-      matchedConfig = LIVE_IMPORT_STEPS.find((s) => s.key === progress.step);
-    }
-  }
-
-  if (!matchedConfig) {
-    if (status === "done") {
-      matchedConfig = LIVE_IMPORT_STEPS[3]; // final_assembly
-    } else {
-      matchedConfig = LIVE_IMPORT_STEPS[0]; // root_baseline
-    }
-  }
-
-  const stepLabel = (isRecord(progress) && typeof progress.stepLabel === "string" && progress.stepLabel.trim())
-    ? progress.stepLabel.trim()
-    : matchedConfig.defaultLabel;
-
-  const badge = `Step ${matchedConfig.index} of ${stepTotal}: ${stepLabel}`;
-
-  let detail = matchedConfig.gamerCopy;
-  if (isRecord(progress) && typeof progress.label === "string" && progress.label.trim()) {
-    detail = progress.label.trim();
-  } else if (status === "done") {
-    detail = "Profile assembled and ready to save.";
-  } else if (status === "waiting_for_budget") {
-    detail = "IdleMMO rate limit cooldown active. Resuming automatically.";
-  }
-
-  return {
-    step: matchedConfig.key,
-    stepIndex: matchedConfig.index,
-    stepTotal,
-    stepLabel,
-    badge,
-    detail,
-  };
-}
-
-export function isLiveImportTerminal(status: LiveProfileImportStatus): boolean {
-  return status === "done" || status === "error" || status === "expired";
-}
-
-export function parseLiveImportSnapshot(value: string | null): LiveProfileImportSnapshot | null {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(value);
-    if (!isRecord(parsed) || parsed.version !== 1 || typeof parsed.jobId !== "string" || !parsed.jobId) return null;
-    const status = typeof parsed.status === "string" ? parsed.status as LiveProfileImportStatus : "idle";
-    if (!["queued", "running", "waiting_for_budget", "done", "error", "expired"].includes(status)) return null;
-    const startedAt = typeof parsed.startedAt === "number" ? parsed.startedAt : Date.now();
-    const updatedAt = typeof parsed.updatedAt === "number" ? parsed.updatedAt : startedAt;
-    return {
-      version: 1,
-      jobId: parsed.jobId,
-      characterHash: typeof parsed.characterHash === "string" ? parsed.characterHash : undefined,
-      characterHashTail: typeof parsed.characterHashTail === "string" ? parsed.characterHashTail : undefined,
-      status,
-      progress: isRecord(parsed.progress) ? parsed.progress : null,
-      result: isRecord(parsed.result) ? parsed.result as LiveProfileImportResult : null,
-      selectedIndex: typeof parsed.selectedIndex === "number" ? parsed.selectedIndex : 0,
-      error: typeof parsed.error === "string" ? parsed.error : "",
-      retryAfterMs: typeof parsed.retryAfterMs === "number" ? parsed.retryAfterMs : null,
-      estimatedMs: typeof parsed.estimatedMs === "number" ? parsed.estimatedMs : null,
-      startedAt,
-      updatedAt,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function parseLiveImportLease(value: string | null): LiveProfileImportLease | null {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(value);
-    return isRecord(parsed) ? {
-      tabId: typeof parsed.tabId === "string" ? parsed.tabId : undefined,
-      until: typeof parsed.until === "number" ? parsed.until : undefined,
-    } : null;
-  } catch {
-    return null;
-  }
-}
-
-export function liveProfileImportStatusLabel(status: LiveProfileImportStatus, retryAfterMs?: number | null): string {
-  if (status === "queued") return "Queued";
-  if (status === "running") return "Importing";
-  if (status === "waiting_for_budget") return "Waiting for safe budget";
-  if (status === "done") return "Ready to save";
-  if (status === "error" && retryAfterMs) return "Import paused";
-  if (status === "error") return "Import failed";
-  if (status === "expired") return "Expired";
-  return "Not started";
-}
-
-export function liveProfileImportStatusCopy(status: LiveProfileImportStatus, retryAfterMs?: number | null): string {
-  if (status === "queued") return "Your import is queued. Zenith will restore it if you leave this page and come back.";
-  if (status === "running") return "Zenith is fetching visible character details. You can leave this page and return later.";
-  if (status === "waiting_for_budget") return "Another scraper or import is using the shared budget, so this job is waiting briefly.";
-  if (status === "done") return "Choose the character you want, check the summary, then save it to the active profile.";
-  if (status === "error" && retryAfterMs) return "Imports are busy right now. You can close this page and try again after the timer.";
-  if (status === "error") return "The import could not finish. Your local profile was not changed.";
-  if (status === "expired") return "This import result expired. Start a new import if you still need it.";
-  return "Paste a character hash to fetch visible IdleMMO profile details. Nothing is saved until you confirm.";
-}
-
-export function profileDraftDisplayName(draft?: ImportedProfileDraft): string {
-  return typeof draft?.name === "string" && draft.name.trim() ? draft.name.trim() : "Imported character";
-}
-
-export function getLiveImportErrorMessage(payload: unknown, fallback: string): string {
-  const retryAfterMs = getRetryAfterMs(payload);
-  const retryText = retryAfterMs ? formatWaitTime(retryAfterMs) : "";
-  if (isRecord(payload) && isRecord(payload.error) && typeof payload.error.message === "string") {
-    const message = payload.error.message.trim();
-    return retryText && !message.toLowerCase().includes("try again")
-      ? `${message} Try again in about ${retryText}.`
-      : message;
-  }
-  return retryText ? `${fallback} Try again in about ${retryText}.` : fallback;
-}
 
 export interface UseLiveProfileImportOptions {
   profile: CharacterProfile | null;
@@ -310,6 +93,7 @@ export interface UseLiveProfileImportReturn {
   liveImportProgress: LiveProfileImportProgress | null;
   liveImportResult: LiveProfileImportResult | null;
   liveImportSelectedIndex: number;
+  savedDraftIndexes: number[];
   liveImportError: string;
   setLiveImportError: (value: string) => void;
   liveImportRetryAfterMs: number | null;
@@ -333,14 +117,36 @@ export interface UseLiveProfileImportReturn {
   isRateLimited: boolean;
   isActiveProgress: boolean;
   isComplete: boolean;
+  targetProfileMismatch: boolean;
+  rosterPlan: RosterSyncPlan;
+  handleSwitchReviewTargetToActive: () => void;
   handleStartLiveProfileImport: () => Promise<void>;
   handleReviewLiveImportCharacter: (index: number) => void;
   handleRestoreCachedImport: (cached: CachedProfileImportEntry) => void;
   handleApplyProfileImport: () => void;
+  handleApplyAllImportedProfiles: () => void;
   handleCreateProfileFromSelectedImport: () => void;
   pollLiveImportJob: (jobId: string) => Promise<void>;
   resetLiveImportState: (broadcast?: boolean) => void;
-  clearLiveImportSnapshot: () => void;
+}
+
+function buildReviewForTarget(
+  target: CharacterProfile | null | undefined,
+  importedDraft: ImportedProfileDraft,
+  characterHash?: string,
+): ProfileImportReview | null {
+  if (!target) return null;
+  const result = mergeImportedProfileDraft(target, importedDraft, new Date().toISOString(), {
+    characterHash,
+  });
+  return {
+    ...result,
+    draftName: typeof importedDraft.name === "string" ? importedDraft.name : undefined,
+    targetProfileId: target.id,
+    targetProfileName: target.name || "Active profile",
+    importedSections: importedDraft.importSource?.importedSections || [],
+    missingOrPrivate: result.profile.importSource.missingOrPrivate || [],
+  };
 }
 
 export function useLiveProfileImport({
@@ -353,6 +159,7 @@ export function useLiveProfileImport({
   setTransferText,
 }: UseLiveProfileImportOptions): UseLiveProfileImportReturn {
   const [importReview, setImportReview] = useState<ProfileImportReview | null>(null);
+  const [reviewTargetProfileId, setReviewTargetProfileId] = useState<string | null>(null);
   const [liveImportHash, setLiveImportHash] = useState("");
   const [liveImportJobId, setLiveImportJobId] = useState("");
   const [liveImportStatus, setLiveImportStatus] = useState<LiveProfileImportStatus>("idle");
@@ -365,35 +172,82 @@ export function useLiveProfileImport({
   const [cachedImportMatch, setCachedImportMatch] = useState<CachedProfileImportEntry | null>(null);
   const [recentCachedImports, setRecentCachedImports] = useState<CachedProfileImportEntry[]>([]);
   const [forceRefreshScrape, setForceRefreshScrape] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState("");
-  const [turnstileReady, setTurnstileReady] = useState(!TURNSTILE_SITE_KEY);
-  const [turnstileError, setTurnstileError] = useState("");
+  const [savedDraftKeys, setSavedDraftKeys] = useState<string[]>([]);
   const [savedDraftIndexes, setSavedDraftIndexes] = useState<number[]>([]);
+
+  const {
+    turnstileToken,
+    turnstileReady,
+    turnstileError,
+    turnstileContainerRef,
+    resetTurnstile,
+  } = useTurnstile(activeProfileSection === "transfer");
 
   const liveImportPollRef = useRef<number | null>(null);
   const liveImportAbortRef = useRef<AbortController | null>(null);
+  const pollAbortRef = useRef<AbortController | null>(null);
+  const pollGenerationRef = useRef(0);
   const liveImportChannelRef = useRef<BroadcastChannel | null>(null);
   const liveImportTabIdRef = useRef(`profile-import-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
-  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
-  const turnstileWidgetRef = useRef<string | null>(null);
+  const profilesStateRef = useRef(profilesState);
+  profilesStateRef.current = profilesState;
+  const activeProfileRef = useRef(profile);
+  activeProfileRef.current = profile;
+  const reviewTargetProfileIdRef = useRef<string | null>(reviewTargetProfileId);
+  reviewTargetProfileIdRef.current = reviewTargetProfileId;
+  const liveImportHashRef = useRef(liveImportHash);
+  liveImportHashRef.current = liveImportHash;
+  const liveImportJobIdRef = useRef(liveImportJobId);
+  liveImportJobIdRef.current = liveImportJobId;
+  const liveImportStatusRef = useRef(liveImportStatus);
+  liveImportStatusRef.current = liveImportStatus;
 
-  const buildProfileImportReview = useCallback((importedDraft: ImportedProfileDraft): ProfileImportReview | null => {
-    if (!profile) return null;
-    const result = mergeImportedProfileDraft(profile, importedDraft);
-    return {
-      ...result,
-      draftName: typeof importedDraft.name === "string" ? importedDraft.name : undefined,
-      importedSections: importedDraft.importSource?.importedSections || [],
-      missingOrPrivate: importedDraft.importSource?.missingOrPrivate || [],
-    };
-  }, [profile]);
+  const resolveReviewTarget = useCallback((preferredId?: string | null): CharacterProfile | null => {
+    const list = profilesStateRef.current.profiles;
+    if (preferredId) {
+      const match = list.find((p) => p.id === preferredId);
+      if (match) return match;
+    }
+    return activeProfileRef.current || list[0] || null;
+  }, []);
 
-  const prepareProfileImportReview = useCallback((importedDraft: ImportedProfileDraft, source = "Imported character ready to save.") => {
-    const nextReview = buildProfileImportReview(importedDraft);
-    if (!nextReview) return;
-    setImportReview(nextReview);
-    if (source) setToast(source);
-  }, [buildProfileImportReview, setToast]);
+  const pickSmartTargetId = useCallback(
+    (
+      list: LiveProfileImportCharacter[],
+      index: number,
+      fallbackHash?: string,
+      rootHashTail?: string,
+      explicitPreferredId?: string | null,
+    ): string | null => {
+      const currentProfiles = profilesStateRef.current.profiles;
+      if (explicitPreferredId && currentProfiles.some((p) => p.id === explicitPreferredId)) {
+        return explicitPreferredId;
+      }
+      const plan = planBulkProfileImport(currentProfiles, list, { fallbackHash, rootHashTail });
+      const item = plan.items.find((entry) => entry.index === index);
+      return item?.targetProfileId || null;
+    },
+    [],
+  );
+
+  const prepareProfileImportReview = useCallback(
+    (
+      importedDraft: ImportedProfileDraft,
+      source = "Imported character ready to save.",
+      preferredTargetId?: string | null,
+      characterHash?: string,
+    ) => {
+      const target = resolveReviewTarget(preferredTargetId ?? reviewTargetProfileIdRef.current);
+      if (!target) return;
+      const hashToSave = characterHash?.trim() || undefined;
+      const nextReview = buildReviewForTarget(target, importedDraft, hashToSave);
+      if (!nextReview) return;
+      setReviewTargetProfileId(target.id);
+      setImportReview(nextReview);
+      if (source) setToast(source);
+    },
+    [resolveReviewTarget, setToast],
+  );
 
   const clearLiveImportSnapshot = useCallback(() => {
     window.localStorage.removeItem(LIVE_IMPORT_STORAGE_KEY);
@@ -404,29 +258,21 @@ export function useLiveProfileImport({
     liveImportChannelRef.current?.postMessage({ type: "clear" });
   }, []);
 
-  const saveLiveImportSnapshot = useCallback((patch: Partial<LiveProfileImportSnapshot> & { jobId: string; status: LiveProfileImportStatus }) => {
-    const previous = typeof window !== "undefined" ? parseLiveImportSnapshot(window.localStorage.getItem(LIVE_IMPORT_STORAGE_KEY)) : null;
-    const now = Date.now();
-    const snapshot: LiveProfileImportSnapshot = {
-      version: 1,
-      jobId: patch.jobId,
-      characterHash: patch.characterHash ?? previous?.characterHash,
-      characterHashTail: patch.characterHashTail ?? previous?.characterHashTail,
-      status: patch.status,
-      progress: patch.progress !== undefined ? patch.progress : previous?.progress ?? null,
-      result: patch.result !== undefined ? patch.result : previous?.result ?? null,
-      selectedIndex: patch.selectedIndex !== undefined ? patch.selectedIndex : previous?.selectedIndex ?? 0,
-      error: patch.error !== undefined ? patch.error : previous?.error ?? "",
-      retryAfterMs: patch.retryAfterMs !== undefined ? patch.retryAfterMs : previous?.retryAfterMs ?? null,
-      estimatedMs: patch.estimatedMs !== undefined ? patch.estimatedMs : previous?.estimatedMs ?? null,
-      startedAt: patch.startedAt || previous?.startedAt || now,
-      updatedAt: now,
-    };
-
-    window.localStorage.setItem(LIVE_IMPORT_STORAGE_KEY, JSON.stringify(snapshot));
-    liveImportChannelRef.current?.postMessage({ type: "snapshot", snapshot });
-    return snapshot;
-  }, []);
+  const saveLiveImportSnapshot = useCallback(
+    (patch: Partial<LiveProfileImportSnapshot> & { jobId: string; status: LiveProfileImportStatus }) => {
+      const previous =
+        typeof window !== "undefined"
+          ? parseLiveImportSnapshot(window.localStorage.getItem(LIVE_IMPORT_STORAGE_KEY))
+          : null;
+      const snapshot = buildMergedLiveImportSnapshot(previous, patch);
+      try {
+        window.localStorage.setItem(LIVE_IMPORT_STORAGE_KEY, JSON.stringify(snapshot));
+      } catch {}
+      liveImportChannelRef.current?.postMessage({ type: "snapshot", snapshot });
+      return snapshot;
+    },
+    [],
+  );
 
   const acquireLiveImportPollingLease = useCallback(() => {
     const now = Date.now();
@@ -434,12 +280,14 @@ export function useLiveProfileImport({
     if (current?.tabId && current.tabId !== liveImportTabIdRef.current && Number(current.until || 0) > now) {
       return false;
     }
-    window.localStorage.setItem(LIVE_IMPORT_LEASE_KEY, JSON.stringify({
-      tabId: liveImportTabIdRef.current,
-      until: now + LIVE_IMPORT_LEASE_MS,
-    }));
+    window.localStorage.setItem(
+      LIVE_IMPORT_LEASE_KEY,
+      JSON.stringify({ tabId: liveImportTabIdRef.current, until: now + LIVE_IMPORT_LEASE_MS }),
+    );
     return true;
   }, []);
+
+  const pollLiveImportJobRef = useRef<(jobId: string) => Promise<void>>(async () => {});
 
   const scheduleLiveImportPoll = useCallback((jobId: string, delayMs = 3500) => {
     if (liveImportPollRef.current !== null) {
@@ -448,264 +296,237 @@ export function useLiveProfileImport({
     const fallbackDelay = document.visibilityState === "hidden" ? 15000 : 3500;
     const parsedDelay = Number(delayMs) || fallbackDelay;
     const minDelay = document.visibilityState === "hidden" ? 15000 : 2000;
-    const safeDelay = Math.max(minDelay, parsedDelay);
     liveImportPollRef.current = window.setTimeout(() => {
-      void pollLiveImportJob(jobId);
-    }, safeDelay);
+      void pollLiveImportJobRef.current(jobId);
+    }, Math.max(minDelay, parsedDelay));
   }, []);
 
-  const pollLiveImportJob = useCallback(async (jobId: string) => {
-    if (!acquireLiveImportPollingLease()) {
-      scheduleLiveImportPoll(jobId, document.visibilityState === "hidden" ? 15000 : 5000);
-      return;
-    }
+  const pollLiveImportJob = useCallback(
+    async (jobId: string) => {
+      const generation = pollGenerationRef.current;
+      if (!acquireLiveImportPollingLease()) {
+        scheduleLiveImportPoll(jobId, document.visibilityState === "hidden" ? 15000 : 5000);
+        return;
+      }
+      pollAbortRef.current?.abort();
+      const controller = new AbortController();
+      pollAbortRef.current = controller;
 
-    try {
-      const response = await fetch(`${PROFILE_IMPORT_API_URL}/profile-import/status/${encodeURIComponent(jobId)}`);
-      const payload = await response.json().catch(() => ({}));
+      try {
+        const response = await fetch(`${PROFILE_IMPORT_API_URL}/profile-import/status/${encodeURIComponent(jobId)}`, {
+          signal: controller.signal,
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (generation !== pollGenerationRef.current || controller.signal.aborted) return;
 
-      // HTTP 429: Rate-limited cooldown - transition to waiting_for_budget rather than fatal crash
-      if (response.status === 429) {
-        const retryAfterHeader = response.headers.get("retry-after");
-        const headerSeconds = retryAfterHeader ? Number(retryAfterHeader) : null;
-        const headerMs = headerSeconds && Number.isFinite(headerSeconds) && headerSeconds > 0 ? headerSeconds * 1000 : null;
-        const payloadRetryMs = getRetryAfterMs(payload);
-        const cooldownMs = headerMs || payloadRetryMs || 30000;
+        if (response.status === 429) {
+          const retryAfterHeader = response.headers.get("retry-after");
+          const headerSeconds = retryAfterHeader ? Number(retryAfterHeader) : null;
+          const headerMs = headerSeconds && Number.isFinite(headerSeconds) && headerSeconds > 0 ? headerSeconds * 1000 : null;
+          const cooldownMs = headerMs || getRetryAfterMs(payload) || 30000;
+          setLiveImportStatus("waiting_for_budget");
+          setLiveImportRetryAfterMs(cooldownMs);
+          setLiveImportError("");
+          saveLiveImportSnapshot({
+            jobId,
+            status: "waiting_for_budget",
+            progress: isRecord(payload) && isRecord(payload.progress) ? payload.progress : null,
+            error: "",
+            retryAfterMs: cooldownMs,
+          });
+          scheduleLiveImportPoll(jobId, cooldownMs);
+          return;
+        }
 
-        setLiveImportStatus("waiting_for_budget");
-        setLiveImportRetryAfterMs(cooldownMs);
-        setLiveImportError("");
+        if (!response.ok && response.status !== 410) {
+          throw new Error(getLiveImportErrorMessage(payload, "Could not read import status."));
+        }
+
+        const nextStatus = (isRecord(payload) && typeof payload.status === "string" ? payload.status : "error") as LiveProfileImportStatus;
+        setLiveImportStatus(nextStatus);
+        setLiveImportProgress(isRecord(payload) && isRecord(payload.progress) ? payload.progress : null);
+        const retryAfterMs = getRetryAfterMs(payload);
+        const pollAfterMs = getPollAfterMs(payload, 3500);
+        setLiveImportRetryAfterMs(retryAfterMs);
+
+        if (nextStatus === "done") {
+          const parsedDone = normalizeCompletedImportResult(isRecord(payload) ? payload.result : null);
+          const characters = hydrateCharactersWithKnownMuseums(parsedDone.characters, profilesStateRef.current.profiles);
+          const nextResult = { ...parsedDone.nextResult, characters };
+          const targetHash =
+            liveImportHashRef.current.trim() ||
+            (isRecord(payload) && typeof payload.targetHash === "string" ? payload.targetHash : "");
+
+          setLiveImportResult(nextResult);
+          setLiveImportSelectedIndex(0);
+          setSavedDraftKeys([]);
+          setSavedDraftIndexes([]);
+          setLiveImportError(characters.length ? "" : "The import finished, but no visible character profile was returned.");
+          const smartTargetId = pickSmartTargetId(characters, 0, targetHash, nextResult.rootHashTail);
+          saveLiveImportSnapshot({
+            jobId,
+            characterHash: targetHash || undefined,
+            targetProfileId: smartTargetId || undefined,
+            status: nextStatus,
+            progress: isRecord(payload) && isRecord(payload.progress) ? payload.progress : null,
+            result: nextResult,
+            selectedIndex: 0,
+            savedDraftIndexes: [],
+            savedDraftKeys: [],
+            error: characters.length ? "" : "The import finished, but no visible character profile was returned.",
+            retryAfterMs: null,
+          });
+
+          if (characters.length && targetHash) {
+            saveCachedProfileImport(targetHash, nextResult);
+          }
+
+          if (characters[0]?.draft) {
+            const draftHash = characters[0].role === "root" ? targetHash : undefined;
+            prepareProfileImportReview(characters[0].draft, "Imported character ready to save.", smartTargetId, draftHash);
+          }
+          return;
+        }
+
+        if (nextStatus === "error" || nextStatus === "expired") {
+          const errorMessage = `${getLiveImportErrorMessage(payload, "This import could not finish.")} Your local profile was not changed.`;
+          setLiveImportError(errorMessage);
+          saveLiveImportSnapshot({
+            jobId,
+            status: nextStatus,
+            progress: isRecord(payload) && isRecord(payload.progress) ? payload.progress : null,
+            error: errorMessage,
+            retryAfterMs,
+          });
+          return;
+        }
+
         saveLiveImportSnapshot({
           jobId,
-          status: "waiting_for_budget",
+          status: nextStatus,
           progress: isRecord(payload) && isRecord(payload.progress) ? payload.progress : null,
           error: "",
-          retryAfterMs: cooldownMs,
+          retryAfterMs,
         });
-        scheduleLiveImportPoll(jobId, cooldownMs);
-        return;
-      }
-
-      if (!response.ok && response.status !== 410) {
-        throw new Error(getLiveImportErrorMessage(payload, "Could not read import status."));
-      }
-
-      const nextStatus = (isRecord(payload) && typeof payload.status === "string" ? payload.status : "error") as LiveProfileImportStatus;
-      setLiveImportStatus(nextStatus);
-      setLiveImportProgress(isRecord(payload) && isRecord(payload.progress) ? payload.progress : null);
-      const retryAfterMs = getRetryAfterMs(payload);
-      const pollAfterMs = getPollAfterMs(payload, 3500);
-      setLiveImportRetryAfterMs(retryAfterMs);
-
-      if (nextStatus === "done") {
-        const result = isRecord(payload) && isRecord(payload.result) ? payload.result as LiveProfileImportResult : null;
-        const characters = Array.isArray(result?.characters) ? result.characters.filter((entry) => isRecord(entry?.draft)) : [];
-        const nextResult = result ? { ...result, characters } : { characters: [] };
-        setLiveImportResult(result ? { ...result, characters } : { characters: [] });
-        setLiveImportSelectedIndex(0);
-        setSavedDraftIndexes([]);
-        setLiveImportError(characters.length ? "" : "The import finished, but no visible character profile was returned.");
-        saveLiveImportSnapshot({
-          jobId,
-          status: nextStatus,
-          progress: isRecord(payload) && isRecord(payload.progress) ? payload.progress : null,
-          result: nextResult,
-          selectedIndex: 0,
-          error: characters.length ? "" : "The import finished, but no visible character profile was returned.",
-          retryAfterMs: null,
-        });
-
-        const targetHash = liveImportHash.trim() || (isRecord(payload) && typeof payload.targetHash === "string" ? payload.targetHash : "");
-        if (characters.length && targetHash) {
-          saveCachedProfileImport(targetHash, nextResult);
-        }
-
-        if (characters[0]?.draft) {
-          prepareProfileImportReview(characters[0].draft, "Imported character ready to save.");
-        }
-        return;
-      }
-
-      if (nextStatus === "error" || nextStatus === "expired") {
-        const errorMessage = `${getLiveImportErrorMessage(payload, "This import could not finish.")} Your local profile was not changed.`;
+        scheduleLiveImportPoll(jobId, nextStatus === "waiting_for_budget" && retryAfterMs ? retryAfterMs : pollAfterMs);
+      } catch (error) {
+        if (generation !== pollGenerationRef.current || controller.signal.aborted) return;
+        const errorMessage = `${error instanceof Error ? error.message : "Could not read import status."} Your local profile was not changed.`;
+        setLiveImportStatus("error");
         setLiveImportError(errorMessage);
-        saveLiveImportSnapshot({
-          jobId,
-          status: nextStatus,
-          progress: isRecord(payload) && isRecord(payload.progress) ? payload.progress : null,
-          error: errorMessage,
-          retryAfterMs: retryAfterMs,
-        });
+        saveLiveImportSnapshot({ jobId, status: "error", error: errorMessage });
+      }
+    },
+    [acquireLiveImportPollingLease, pickSmartTargetId, prepareProfileImportReview, saveLiveImportSnapshot, scheduleLiveImportPoll],
+  );
+
+  pollLiveImportJobRef.current = pollLiveImportJob;
+
+  const applyLiveImportSnapshot = useCallback(
+    (snapshot: LiveProfileImportSnapshot, source: "local" | "remote" = "remote") => {
+      if (
+        source === "remote" &&
+        snapshot.status === "done" &&
+        liveImportStatusRef.current === "done" &&
+        liveImportJobIdRef.current &&
+        liveImportJobIdRef.current !== snapshot.jobId
+      ) {
         return;
       }
+      const { nextResult, characters } = snapshot.result
+        ? normalizeCompletedImportResult(snapshot.result)
+        : { nextResult: null, characters: [] };
+      const nextKeys = snapshot.savedDraftKeys?.length
+        ? snapshot.savedDraftKeys
+        : (snapshot.savedDraftIndexes || [])
+            .filter((idx) => Boolean(characters[idx]))
+            .map((idx) => getImportedCharacterIdentityKey(characters[idx], idx));
+      const nextIndexes = deriveSavedDraftIndexes(characters, nextKeys, snapshot.savedDraftIndexes || []);
 
-      saveLiveImportSnapshot({
-        jobId,
-        status: nextStatus,
-        progress: isRecord(payload) && isRecord(payload.progress) ? payload.progress : null,
-        error: "",
-        retryAfterMs: retryAfterMs,
-      });
-      const nextDelayMs = (nextStatus === "waiting_for_budget" && retryAfterMs) ? retryAfterMs : pollAfterMs;
-      scheduleLiveImportPoll(jobId, nextDelayMs);
-    } catch (error) {
-      const errorMessage = `${error instanceof Error ? error.message : "Could not read import status."} Your local profile was not changed.`;
-      setLiveImportStatus("error");
-      setLiveImportError(errorMessage);
-      saveLiveImportSnapshot({ jobId, status: "error", error: errorMessage });
-    }
-  }, [acquireLiveImportPollingLease, liveImportHash, prepareProfileImportReview, saveLiveImportSnapshot, scheduleLiveImportPoll]);
+      setLiveImportJobId(snapshot.jobId);
+      if (snapshot.characterHash) setLiveImportHash(snapshot.characterHash);
+      setLiveImportStatus(snapshot.status);
+      setLiveImportProgress(snapshot.progress || null);
+      setLiveImportRetryAfterMs(snapshot.retryAfterMs ?? null);
+      setLiveImportEstimatedMs(snapshot.estimatedMs ?? null);
+      setLiveImportSelectedIndex(snapshot.selectedIndex || 0);
+      setSavedDraftKeys(nextKeys);
+      setSavedDraftIndexes(nextIndexes);
+      setLiveImportError(snapshot.error || "");
+      if (snapshot.targetProfileId) setReviewTargetProfileId(snapshot.targetProfileId);
+      setLiveImportResult(nextResult);
 
-  const applyLiveImportSnapshot = useCallback((snapshot: LiveProfileImportSnapshot, source: "local" | "remote" = "remote") => {
-    setLiveImportJobId(snapshot.jobId);
-    if (snapshot.characterHash) setLiveImportHash(snapshot.characterHash);
-    setLiveImportStatus(snapshot.status);
-    setLiveImportProgress(snapshot.progress || null);
-    setLiveImportRetryAfterMs(snapshot.retryAfterMs ?? null);
-    setLiveImportEstimatedMs(snapshot.estimatedMs ?? null);
-    setLiveImportSelectedIndex(snapshot.selectedIndex || 0);
-    setLiveImportError(snapshot.error || "");
+      const safeIdx = Math.min(snapshot.selectedIndex || 0, Math.max(0, (characters.length || 1) - 1));
+      const selectedEntry = characters[safeIdx];
+      if (snapshot.status === "done" && selectedEntry?.draft) {
+        const smartTargetId = pickSmartTargetId(
+          characters,
+          safeIdx,
+          snapshot.characterHash,
+          nextResult?.rootHashTail,
+          snapshot.targetProfileId,
+        );
+        const draftHash = selectedEntry.role === "root" ? snapshot.characterHash : undefined;
+        prepareProfileImportReview(
+          selectedEntry.draft,
+          source === "local" ? "" : "Imported character ready to save.",
+          smartTargetId,
+          draftHash,
+        );
+      } else if (snapshot.status !== "done") {
+        setImportReview(null);
+      }
 
-    const result = snapshot.result ? {
-      ...snapshot.result,
-      characters: Array.isArray(snapshot.result.characters)
-        ? snapshot.result.characters.filter((entry) => isRecord(entry?.draft))
-        : [],
-    } : null;
-    setLiveImportResult(result);
+      if (!isLiveImportTerminal(snapshot.status)) {
+        scheduleLiveImportPoll(snapshot.jobId, document.visibilityState === "hidden" ? 15000 : 3500);
+      }
+    },
+    [pickSmartTargetId, prepareProfileImportReview, scheduleLiveImportPoll],
+  );
 
-    const selectedDraft = result?.characters?.[snapshot.selectedIndex || 0]?.draft;
-    if (snapshot.status === "done" && selectedDraft) {
-      prepareProfileImportReview(selectedDraft, source === "local" ? "" : "Imported character ready to save.");
-    } else if (snapshot.status !== "done") {
+  const resetLiveImportState = useCallback(
+    (broadcast = true) => {
+      pollGenerationRef.current += 1;
+      pollAbortRef.current?.abort();
+      liveImportAbortRef.current?.abort();
+      if (liveImportPollRef.current !== null) {
+        window.clearTimeout(liveImportPollRef.current);
+        liveImportPollRef.current = null;
+      }
+      setLiveImportJobId("");
+      setLiveImportStatus("idle");
+      setLiveImportProgress(null);
+      setLiveImportResult(null);
+      setLiveImportSelectedIndex(0);
+      setSavedDraftKeys([]);
+      setSavedDraftIndexes([]);
+      setLiveImportError("");
+      setLiveImportRetryAfterMs(null);
+      setLiveImportEstimatedMs(null);
       setImportReview(null);
-    }
+      setReviewTargetProfileId(null);
+      if (broadcast) clearLiveImportSnapshot();
+    },
+    [clearLiveImportSnapshot],
+  );
 
-    if (!isLiveImportTerminal(snapshot.status)) {
-      scheduleLiveImportPoll(snapshot.jobId, document.visibilityState === "hidden" ? 15000 : 3500);
-    }
-  }, [prepareProfileImportReview, scheduleLiveImportPoll]);
-
-  const resetLiveImportState = useCallback((broadcast = true) => {
-    if (liveImportPollRef.current !== null) {
-      window.clearTimeout(liveImportPollRef.current);
-      liveImportPollRef.current = null;
-    }
-    setLiveImportJobId("");
-    setLiveImportStatus("idle");
-    setLiveImportProgress(null);
-    setLiveImportResult(null);
-    setLiveImportSelectedIndex(0);
-    setSavedDraftIndexes([]);
-    setLiveImportError("");
-    setLiveImportRetryAfterMs(null);
-    setLiveImportEstimatedMs(null);
-    setSavedDraftIndexes([]);
-    setImportReview(null);
-    if (broadcast) {
-      clearLiveImportSnapshot();
-    }
-  }, [clearLiveImportSnapshot]);
-
-  // Cleanup on unmount
-  useEffect(() => () => {
-    if (liveImportPollRef.current !== null) {
-      window.clearTimeout(liveImportPollRef.current);
-    }
-    liveImportAbortRef.current?.abort();
-    const lease = parseLiveImportLease(window.localStorage.getItem(LIVE_IMPORT_LEASE_KEY));
-    if (lease?.tabId === liveImportTabIdRef.current) {
-      window.localStorage.removeItem(LIVE_IMPORT_LEASE_KEY);
-    }
-  }, []);
-
-  // Turnstile lifecycle
-  useEffect(() => {
-    if (!TURNSTILE_SITE_KEY) {
-      setTurnstileReady(true);
-      return;
-    }
-    if (activeProfileSection !== "transfer") {
-      setTurnstileReady(true);
-      setTurnstileToken("");
-      setTurnstileError("");
-      return;
-    }
-
-    let cancelled = false;
-    let fallbackTimeout: number | null = null;
-    setTurnstileReady(false);
-    setTurnstileError("");
-
-    const renderTurnstile = () => {
-      if (cancelled || !turnstileContainerRef.current || !window.turnstile || turnstileWidgetRef.current) return;
-      if (fallbackTimeout !== null) {
-        window.clearTimeout(fallbackTimeout);
-        fallbackTimeout = null;
+  useEffect(
+    () => () => {
+      pollGenerationRef.current += 1;
+      if (liveImportPollRef.current !== null) {
+        window.clearTimeout(liveImportPollRef.current);
       }
-      turnstileWidgetRef.current = window.turnstile.render(turnstileContainerRef.current, {
-        sitekey: TURNSTILE_SITE_KEY,
-        theme: "dark",
-        callback: (token) => {
-          setTurnstileToken(token);
-          setTurnstileReady(true);
-          setTurnstileError("");
-        },
-        "expired-callback": () => {
-          setTurnstileToken("");
-          setTurnstileError("Quick check expired. Run it again before importing.");
-        },
-        "error-callback": () => {
-          setTurnstileToken("");
-          setTurnstileReady(true);
-          setTurnstileError("Quick check could not load. Try refreshing this page.");
-        },
-      });
-      setTurnstileReady(true);
-    };
-
-    const handleTurnstileLoadError = () => {
-      if (cancelled) return;
-      setTurnstileReady(true);
-      setTurnstileError("Quick check could not load. Refresh this page or disable blockers for this site.");
-    };
-
-    const existingScript = document.getElementById(TURNSTILE_SCRIPT_ID) as HTMLScriptElement | null;
-    if (window.turnstile) {
-      renderTurnstile();
-    } else if (existingScript) {
-      existingScript.addEventListener("load", renderTurnstile, { once: true });
-      existingScript.addEventListener("error", handleTurnstileLoadError, { once: true });
-    } else {
-      const script = document.createElement("script");
-      script.id = TURNSTILE_SCRIPT_ID;
-      script.src = TURNSTILE_SCRIPT_SRC;
-      script.async = true;
-      script.defer = true;
-      script.addEventListener("load", renderTurnstile, { once: true });
-      script.addEventListener("error", handleTurnstileLoadError, { once: true });
-      document.head.appendChild(script);
-    }
-
-    fallbackTimeout = window.setTimeout(() => {
-      if (!window.turnstile) {
-        handleTurnstileLoadError();
-        return;
-      }
-      renderTurnstile();
-    }, 8000);
-
-    return () => {
-      cancelled = true;
-      if (fallbackTimeout !== null) {
-        window.clearTimeout(fallbackTimeout);
-      }
-      if (turnstileWidgetRef.current && window.turnstile) {
-        window.turnstile.remove(turnstileWidgetRef.current);
-      }
-      turnstileWidgetRef.current = null;
-    };
-  }, [activeProfileSection]);
+      liveImportAbortRef.current?.abort();
+      pollAbortRef.current?.abort();
+      try {
+        const lease = parseLiveImportLease(window.localStorage.getItem(LIVE_IMPORT_LEASE_KEY));
+        if (lease?.tabId === liveImportTabIdRef.current) {
+          window.localStorage.removeItem(LIVE_IMPORT_LEASE_KEY);
+        }
+      } catch {}
+    },
+    [],
+  );
 
   const handleStartLiveProfileImport = async () => {
     if (!profile) return;
@@ -719,9 +540,9 @@ export function useLiveProfileImport({
       return;
     }
 
-    if (liveImportPollRef.current !== null) {
-      window.clearTimeout(liveImportPollRef.current);
-    }
+    pollGenerationRef.current += 1;
+    pollAbortRef.current?.abort();
+    if (liveImportPollRef.current !== null) window.clearTimeout(liveImportPollRef.current);
     liveImportAbortRef.current?.abort();
     const controller = new AbortController();
     liveImportAbortRef.current = controller;
@@ -731,8 +552,10 @@ export function useLiveProfileImport({
     setLiveImportProgress(null);
     setLiveImportRetryAfterMs(null);
     setLiveImportEstimatedMs(null);
+    setSavedDraftKeys([]);
     setSavedDraftIndexes([]);
     setImportReview(null);
+    setReviewTargetProfileId(profile.id);
     setLiveImportStatus("queued");
 
     try {
@@ -743,6 +566,7 @@ export function useLiveProfileImport({
           characterHash,
           includeVisibleAlts: true,
           includeMuseum: true,
+          knownMuseums: (() => { const m = buildKnownMuseumsPayload(profilesStateRef.current.profiles); return Object.keys(m).length ? m : undefined; })(),
           forceRefresh: forceRefreshScrape ? true : undefined,
           turnstileToken: TURNSTILE_SITE_KEY ? turnstileToken : undefined,
         }),
@@ -756,27 +580,26 @@ export function useLiveProfileImport({
       const jobId = isRecord(payload) && typeof payload.jobId === "string" ? payload.jobId : "";
       if (!jobId) throw new Error("Import started without a job reference. Try again.");
 
-      const isDone = isRecord(payload) && payload.status === "done";
-      if (isDone) {
-        const rawResult = isRecord(payload) && isRecord(payload.result) ? payload.result as LiveProfileImportResult : null;
-        const characters = Array.isArray(rawResult?.characters)
-          ? rawResult.characters.filter((entry) => isRecord(entry?.draft))
-          : [];
-        const nextResult: LiveProfileImportResult = rawResult ? { ...rawResult, characters } : { characters: [] };
+      if (isRecord(payload) && payload.status === "done") {
+        const parsedDone = normalizeCompletedImportResult(payload.result);
+        const characters = hydrateCharactersWithKnownMuseums(parsedDone.characters, profilesStateRef.current.profiles);
+        const nextResult = { ...parsedDone.nextResult, characters };
+        const smartTargetId = pickSmartTargetId(characters, 0, characterHash, nextResult.rootHashTail);
         setLiveImportJobId(jobId);
         setLiveImportStatus("done");
         setLiveImportProgress(null);
         setLiveImportResult(nextResult);
         setLiveImportSelectedIndex(0);
+        setSavedDraftKeys([]);
         setSavedDraftIndexes([]);
         setLiveImportError(characters.length ? "" : "The import finished, but no visible character profile was returned.");
-        setLiveImportRetryAfterMs(null);
-        setLiveImportEstimatedMs(null);
-
         saveLiveImportSnapshot({
           jobId,
           characterHash,
           characterHashTail: characterHash.slice(-12),
+          targetProfileId: smartTargetId || profile.id,
+          savedDraftIndexes: [],
+          savedDraftKeys: [],
           status: "done",
           progress: null,
           result: nextResult,
@@ -786,18 +609,14 @@ export function useLiveProfileImport({
           estimatedMs: 0,
           startedAt: Date.now(),
         });
-
-        if (characters.length) {
-          saveCachedProfileImport(characterHash, nextResult);
-        }
-
+        if (characters.length) saveCachedProfileImport(characterHash, nextResult);
         if (characters[0]?.draft) {
           const cacheAgeMsg = typeof payload.cacheAgeSeconds === "number"
             ? `${Math.max(1, Math.round(payload.cacheAgeSeconds / 60))}m ago`
-            : "fresh edge cache";
-          prepareProfileImportReview(characters[0].draft, `Loaded from edge cache (${cacheAgeMsg}).`);
+            : "fresh cache";
+          const draftHash = characters[0].role === "root" ? characterHash : undefined;
+          prepareProfileImportReview(characters[0].draft, `Loaded from cache (${cacheAgeMsg}).`, smartTargetId, draftHash);
         }
-        setToast("Profile loaded from edge cache.");
         return;
       }
 
@@ -809,6 +628,9 @@ export function useLiveProfileImport({
         jobId,
         characterHash,
         characterHashTail: characterHash.slice(-12),
+        targetProfileId: profile.id,
+        savedDraftIndexes: [],
+        savedDraftKeys: [],
         status: "queued",
         progress: null,
         result: null,
@@ -819,103 +641,116 @@ export function useLiveProfileImport({
         startedAt: Date.now(),
       });
       scheduleLiveImportPoll(jobId, getPollAfterMs(payload, 3000));
-      setToast("Import started. You can leave this page and come back while Zenith prepares the saved profile preview.");
+      setToast("Import started. You can switch pages while Zenith fetches your character.");
     } catch (error) {
       if (controller.signal.aborted) return;
       setLiveImportStatus("error");
       setLiveImportJobId("");
       setLiveImportError(`${error instanceof Error ? error.message : "Could not start the import."} Your local profile was not changed.`);
     } finally {
-      if (TURNSTILE_SITE_KEY) {
-        setTurnstileToken("");
-        if (turnstileWidgetRef.current) window.turnstile?.reset(turnstileWidgetRef.current);
-      }
+      resetTurnstile();
     }
   };
 
   const handleReviewLiveImportCharacter = (index: number) => {
-    const character = liveImportResult?.characters?.[index];
+    const characters = liveImportResult?.characters || [];
+    const character = characters[index];
     if (!character?.draft) return;
     setLiveImportSelectedIndex(index);
-    prepareProfileImportReview(character.draft, "Selected character ready to save.");
+    const hashForDraft = character.role === "root" ? liveImportHash.trim() || undefined : undefined;
+    const matchedTargetId = pickSmartTargetId(
+      characters,
+      index,
+      liveImportHash.trim() || undefined,
+      liveImportResult?.rootHashTail,
+    );
+    prepareProfileImportReview(character.draft, "Selected character ready to save.", matchedTargetId, hashForDraft);
     if (liveImportJobId) {
       saveLiveImportSnapshot({
         jobId: liveImportJobId,
         status: liveImportStatus,
         selectedIndex: index,
+        targetProfileId: matchedTargetId || undefined,
       });
     }
   };
 
-  const handleRestoreCachedImport = (cached: CachedProfileImportEntry) => {
-    const characters = Array.isArray(cached.result?.characters)
-      ? cached.result.characters.filter((entry) => isRecord(entry?.draft))
-      : [];
-    if (!characters.length) return;
+  const handleSwitchReviewTargetToActive = () => {
+    if (!profile) return;
+    const selectedEntry = liveImportResult?.characters?.[liveImportSelectedIndex];
+    if (!selectedEntry?.draft) return;
+    const hashForDraft = selectedEntry.role === "root" ? liveImportHash.trim() || undefined : undefined;
+    prepareProfileImportReview(
+      selectedEntry.draft,
+      `Preview switched to ${profile.name || "active profile"}.`,
+      profile.id,
+      hashForDraft,
+    );
+    if (liveImportJobId) {
+      saveLiveImportSnapshot({ jobId: liveImportJobId, status: liveImportStatus, targetProfileId: profile.id });
+    }
+  };
 
+  const handleRestoreCachedImport = (cached: CachedProfileImportEntry) => {
+    const { nextResult: sortedResult, characters } = normalizeCompletedImportResult(cached.result);
+    if (!characters.length) return;
+    pollGenerationRef.current += 1;
+    pollAbortRef.current?.abort();
     if (liveImportPollRef.current !== null) {
       window.clearTimeout(liveImportPollRef.current);
       liveImportPollRef.current = null;
     }
     liveImportAbortRef.current?.abort();
 
+    const smartTargetId = pickSmartTargetId(characters, 0, cached.characterHash, sortedResult.rootHashTail);
     const fakeJobId = `cached-${cached.timestamp}`;
     setLiveImportJobId(fakeJobId);
     setLiveImportHash(cached.characterHash);
     setLiveImportStatus("done");
     setLiveImportProgress(null);
-    setLiveImportResult(cached.result);
+    setLiveImportResult(sortedResult);
     setLiveImportSelectedIndex(0);
+    setSavedDraftKeys([]);
     setSavedDraftIndexes([]);
     setLiveImportError("");
     setLiveImportRetryAfterMs(null);
     setLiveImportEstimatedMs(null);
+    setReviewTargetProfileId(smartTargetId);
 
     saveLiveImportSnapshot({
       jobId: fakeJobId,
       characterHash: cached.characterHash,
       characterHashTail: cached.characterHashTail,
+      targetProfileId: smartTargetId || undefined,
+      savedDraftIndexes: [],
+      savedDraftKeys: [],
       status: "done",
       progress: null,
-      result: cached.result,
+      result: sortedResult,
       selectedIndex: 0,
       error: "",
       retryAfterMs: null,
     });
-
     if (characters[0]?.draft) {
-      prepareProfileImportReview(characters[0].draft, `Loaded ${cached.mainName} from instant cache.`);
+      const draftHash = characters[0].role === "root" ? cached.characterHash : undefined;
+      prepareProfileImportReview(characters[0].draft, `Loaded ${cached.mainName} from recent cache.`, smartTargetId, draftHash);
     }
   };
 
   useEffect(() => {
     const updateCacheMatch = () => {
       const hash = liveImportHash.trim();
-      if (hash) {
-        setCachedImportMatch(getCachedProfileImport(hash));
-      } else {
-        setCachedImportMatch(null);
-      }
+      setCachedImportMatch(hash ? getCachedProfileImport(hash) : null);
       setRecentCachedImports(getRecentCachedProfileImports());
     };
-
     updateCacheMatch();
-
-    if (typeof window !== "undefined") {
-      window.addEventListener(IMPORT_CACHE_EVENT, updateCacheMatch);
-      return () => {
-        window.removeEventListener(IMPORT_CACHE_EVENT, updateCacheMatch);
-      };
-    }
+    window.addEventListener(IMPORT_CACHE_EVENT, updateCacheMatch);
+    return () => window.removeEventListener(IMPORT_CACHE_EVENT, updateCacheMatch);
   }, [liveImportHash]);
 
   useEffect(() => {
-    const restoreSavedImport = () => {
-      const snapshot = parseLiveImportSnapshot(window.localStorage.getItem(LIVE_IMPORT_STORAGE_KEY));
-      if (snapshot) applyLiveImportSnapshot(snapshot, "local");
-    };
-
-    restoreSavedImport();
+    const saved = parseLiveImportSnapshot(window.localStorage.getItem(LIVE_IMPORT_STORAGE_KEY));
+    if (saved) applyLiveImportSnapshot(saved, "local");
 
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== LIVE_IMPORT_STORAGE_KEY) return;
@@ -960,66 +795,161 @@ export function useLiveProfileImport({
       if (!snapshot || isLiveImportTerminal(snapshot.status)) return;
       scheduleLiveImportPoll(snapshot.jobId, document.visibilityState === "hidden" ? 15000 : 1500);
     };
-
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [scheduleLiveImportPoll]);
 
-  useEffect(() => {
-    if (liveImportStatus !== "done") return;
-    const importedDraft = liveImportResult?.characters?.[liveImportSelectedIndex]?.draft;
-    if (!importedDraft) return;
-    const nextReview = buildProfileImportReview(importedDraft);
-    if (nextReview) setImportReview(nextReview);
-  }, [buildProfileImportReview, liveImportResult, liveImportSelectedIndex, liveImportStatus]);
+  const markIndexesSaved = (indexesToAdd: number[]) => {
+    const characters = liveImportResult?.characters || [];
+    const addedKeys = indexesToAdd
+      .filter((idx) => Boolean(characters[idx]))
+      .map((idx) => getImportedCharacterIdentityKey(characters[idx], idx));
+    const nextKeys = Array.from(new Set([...savedDraftKeys, ...addedKeys]));
+    const nextSaved = deriveSavedDraftIndexes(characters, nextKeys, Array.from(new Set([...savedDraftIndexes, ...indexesToAdd])));
+    setSavedDraftKeys(nextKeys);
+    setSavedDraftIndexes(nextSaved);
+    if (liveImportJobId) {
+      saveLiveImportSnapshot({
+        jobId: liveImportJobId,
+        status: liveImportStatus,
+        savedDraftIndexes: nextSaved,
+        savedDraftKeys: nextKeys,
+      });
+    }
+    return nextSaved;
+  };
 
   const handleApplyProfileImport = () => {
-    if (!profile || !importReview) return;
-    updateProfile(profile.id, importReview.profile, { markFields: false });
+    if (!importReview) return;
+    const target = resolveReviewTarget(importReview.targetProfileId ?? reviewTargetProfileId);
+    if (!target) return;
+    // Never overwrite the slot's main/alt role when saving into an existing profile.
+    const { kind: _ignoredKind, id: _ignoredId, ...patchWithoutRole } = importReview.profile;
+    void _ignoredKind;
+    void _ignoredId;
+    updateProfile(target.id, patchWithoutRole, { markFields: false });
     if (setTransferText) setTransferText("");
-    setSavedDraftIndexes((prev) => (prev.includes(liveImportSelectedIndex) ? prev : [...prev, liveImportSelectedIndex]));
-    setToast(`Saved ${importReview.draftName || "imported details"} to ${profile.name || "the active profile"}. The other fetched characters are still available below.`);
-    clearLiveImportSnapshot();
+
+    const nextSaved = markIndexesSaved([liveImportSelectedIndex]);
+    const remaining = (liveImportResult?.characters?.length || 0) - nextSaved.length;
+    setToast(
+      remaining > 0
+        ? `Saved ${importReview.draftName || "imported details"} to ${target.name || "profile"}. ${remaining} character${remaining === 1 ? "" : "s"} left below.`
+        : `Saved ${importReview.draftName || "imported details"} to ${target.name || "profile"}.`,
+    );
   };
 
   const handleCreateProfileFromSelectedImport = () => {
-    const importedDraft = liveImportResult?.characters?.[liveImportSelectedIndex]?.draft;
+    const selected = liveImportResult?.characters?.[liveImportSelectedIndex];
+    const importedDraft = selected?.draft;
     if (!importedDraft) return;
-    if (profilesState.profiles.length >= MAX_PROFILES) {
+    const currentState = profilesStateRef.current;
+    const onlyStarterExists =
+      currentState.profiles.length === 1 && isStarterProfile(currentState.profiles[0]);
+    if (!onlyStarterExists && currentState.profiles.length >= MAX_PROFILES) {
       setToast("Profile limit reached.");
       return;
     }
-    const baseProfile = {
-      ...createDefaultProfile(""),
-      kind: "alt" as const,
+
+    const hashForDraft = selected?.role === "root" ? liveImportHash.trim() || undefined : undefined;
+    const hasMain = !onlyStarterExists && currentState.profiles.some((p) => p.kind === "main");
+    const assignedKind: "main" | "alt" =
+      onlyStarterExists ? (selected?.role === "visible_alt" ? "alt" : "main") : hasMain ? "alt" : "main";
+
+    const baseProfile = onlyStarterExists
+      ? { ...currentState.profiles[0]!, kind: assignedKind }
+      : { ...createDefaultProfile(""), kind: assignedKind };
+    const created: CharacterProfile = {
+      ...mergeImportedProfileDraft(baseProfile, importedDraft, new Date().toISOString(), {
+        characterHash: hashForDraft,
+      }).profile,
+      id: baseProfile.id,
+      kind: assignedKind,
     };
-    const created = {
-      ...mergeImportedProfileDraft(baseProfile, importedDraft).profile,
-      kind: "alt" as const,
-    };
-    replaceState({
-      ...profilesState,
+
+    const nextProfiles = onlyStarterExists ? [created] : [...currentState.profiles, created];
+    const nextState: ProfilesState = {
+      ...currentState,
       activeProfileId: created.id,
-      profiles: [...profilesState.profiles, created],
+      profiles: nextProfiles,
+    };
+    profilesStateRef.current = nextState;
+    replaceState(nextState);
+
+    const nextSaved = markIndexesSaved([liveImportSelectedIndex]);
+    const remaining = (liveImportResult?.characters?.length || 0) - nextSaved.length;
+    setToast(
+      remaining > 0
+        ? `${onlyStarterExists ? "Replaced starter with" : "Created"} ${created.name || "new profile"}. ${remaining} character${remaining === 1 ? "" : "s"} left below.`
+        : `${onlyStarterExists ? "Replaced starter with" : "Created"} ${created.name || "new profile"} from the import.`,
+    );
+  };
+
+  const rosterPlan = planBulkProfileImport(
+    profilesState.profiles,
+    liveImportResult?.characters || [],
+    {
+      fallbackHash: liveImportHash.trim() || undefined,
+      rootHashTail: liveImportResult?.rootHashTail,
+      savedDraftIndexes,
+    },
+  );
+
+  const handleApplyAllImportedProfiles = () => {
+    const characters = liveImportResult?.characters || [];
+    if (!characters.length) return;
+    const currentState = profilesStateRef.current;
+    const freshPlan = planBulkProfileImport(currentState.profiles, characters, {
+      fallbackHash: liveImportHash.trim() || undefined,
+      rootHashTail: liveImportResult?.rootHashTail,
+      savedDraftIndexes,
     });
-    setSavedDraftIndexes((prev) => (prev.includes(liveImportSelectedIndex) ? prev : [...prev, liveImportSelectedIndex]));
-    setToast(`Created ${created.name || "a new profile"} from the selected import. The fetched batch is still available.`);
-    clearLiveImportSnapshot();
+    if (freshPlan.actionableCount === 0) {
+      setToast("Nothing left to create or update automatically.");
+      return;
+    }
+    const result = applyBulkProfileImportPlan(currentState, freshPlan, {
+      fallbackHash: liveImportHash.trim() || undefined,
+      rootHashTail: liveImportResult?.rootHashTail,
+      savedDraftIndexes,
+    });
+    profilesStateRef.current = result.nextState;
+    replaceState(result.nextState);
+    if (setTransferText) setTransferText("");
+    markIndexesSaved(result.appliedIndexes);
+    const parts = [
+      result.replacedStarterCount > 0 ? `replaced starter with ${result.replacedStarterCount}` : "",
+      result.updatedCount > 0 ? `updated ${result.updatedCount}` : "",
+      result.createdCount > 0 ? `created ${result.createdCount}` : "",
+      result.skippedCount > 0 ? `skipped ${result.skippedCount}` : "",
+    ].filter(Boolean);
+    const manualNote = result.manualKeptCount > 0 ? ` (${result.manualKeptCount} manual edits kept)` : "";
+    setToast(`Roster synced: ${parts.join(", ")}${manualNote}.`);
   };
 
   const liveImportWaitText = formatWaitTime(liveImportProgress?.estimatedRemainingMs || liveImportEstimatedMs || undefined);
   const liveImportRetryText = formatWaitTime(liveImportRetryAfterMs || undefined);
-  const liveImportBusy = liveImportStatus === "queued" || liveImportStatus === "running" || liveImportStatus === "waiting_for_budget";
+  const liveImportBusy =
+    liveImportStatus === "queued" || liveImportStatus === "running" || liveImportStatus === "waiting_for_budget";
   const liveImportHasUnsavedResult = Boolean(
-    liveImportResult?.characters?.length &&
+    liveImportResult?.characters?.length && importReview && !savedDraftIndexes.includes(liveImportSelectedIndex),
+  );
+  const targetProfileMismatch = Boolean(
     importReview &&
-    !savedDraftIndexes.includes(liveImportSelectedIndex),
+    profile &&
+    reviewTargetProfileId &&
+    reviewTargetProfileId !== profile.id,
   );
 
   const resolvedStep = resolveLiveImportStep(liveImportProgress, liveImportStatus);
   const isTerminalError = liveImportStatus === "error" || liveImportStatus === "expired";
-  const isRateLimited = !isTerminalError && (liveImportStatus === "waiting_for_budget" || Boolean(liveImportRetryAfterMs && liveImportRetryAfterMs > 0));
-  const isActiveProgress = !isTerminalError && !isRateLimited && (liveImportStatus === "running" || liveImportStatus === "queued" || (Boolean(liveImportJobId) && !isLiveImportTerminal(liveImportStatus)));
+  const isRateLimited =
+    !isTerminalError &&
+    (liveImportStatus === "waiting_for_budget" || Boolean(liveImportRetryAfterMs && liveImportRetryAfterMs > 0));
+  const isActiveProgress =
+    !isTerminalError &&
+    !isRateLimited &&
+    (liveImportStatus === "running" || liveImportStatus === "queued" || (Boolean(liveImportJobId) && !isLiveImportTerminal(liveImportStatus)));
   const isComplete = !isTerminalError && liveImportStatus === "done";
 
   return {
@@ -1030,6 +960,7 @@ export function useLiveProfileImport({
     liveImportProgress,
     liveImportResult,
     liveImportSelectedIndex,
+    savedDraftIndexes,
     liveImportError,
     setLiveImportError,
     liveImportRetryAfterMs,
@@ -1053,13 +984,16 @@ export function useLiveProfileImport({
     isRateLimited,
     isActiveProgress,
     isComplete,
+    targetProfileMismatch,
+    rosterPlan,
+    handleSwitchReviewTargetToActive,
     handleStartLiveProfileImport,
     handleReviewLiveImportCharacter,
     handleRestoreCachedImport,
     handleApplyProfileImport,
+    handleApplyAllImportedProfiles,
     handleCreateProfileFromSelectedImport,
     pollLiveImportJob,
     resetLiveImportState,
-    clearLiveImportSnapshot,
   };
 }

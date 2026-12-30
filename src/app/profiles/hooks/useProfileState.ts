@@ -19,6 +19,10 @@ import {
   type ProfileUpdateOptions,
   type ProfilesState,
 } from "@/lib/profiles";
+import {
+  getProfileFieldSyncedValue,
+  isProfileFieldOverridden,
+} from "@/lib/profile-sync-model";
 import { useCatalogData } from "@/context/DataContext";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -77,7 +81,6 @@ export interface UseProfileStateReturn {
   openProfileSection: (section: ProfileSectionId) => void;
 
   // UI State & Feedback
-  toast: string;
   setToast: (toast: string) => void;
   openPicker: string | null;
   setOpenPicker: (id: string | null) => void;
@@ -125,6 +128,11 @@ export interface UseProfileStateReturn {
   // Mutation Handlers
   patchActive: (patch: Partial<CharacterProfile>, options?: ProfileUpdateOptions) => void;
   fieldSource: (path: string) => ProfileFieldSource | undefined;
+  isFieldOverridden: (path: string) => boolean;
+  getFieldSyncedValue: (path: string) => { found: boolean; value: unknown };
+  overrideCount: number;
+  resetField: (path: string) => void;
+  resetAllOverrides: () => void;
   updateNested: <Section extends keyof CharacterProfile, Key extends keyof CharacterProfile[Section]>(
     section: Section,
     key: Key,
@@ -151,6 +159,8 @@ export function useProfileState(): UseProfileStateReturn {
     deleteProfile,
     setActiveProfile,
     updateProfile,
+    resetProfileField,
+    resetProfileOverrides,
     replaceState,
     exportProfiles,
     importProfiles,
@@ -326,6 +336,21 @@ export function useProfileState(): UseProfileStateReturn {
   }, [itemByName, petDb?.mastery?.levels, profile, selectedPet, updateProfile]);
 
   const fieldSource = useCallback((path: string) => profile?.fieldSources?.[path], [profile?.fieldSources]);
+  const isFieldOverridden = useCallback((path: string) => isProfileFieldOverridden(profile, path), [profile]);
+  const getFieldSyncedValue = useCallback((path: string) => getProfileFieldSyncedValue(profile, path), [profile]);
+  const overrideCount = Object.keys(profile?.overrides || {}).length;
+
+  const resetField = useCallback((path: string) => {
+    if (!profile) return;
+    resetProfileField(profile.id, path);
+    toastApi.info("Reset to synced value.");
+  }, [profile, resetProfileField, toastApi]);
+
+  const resetAllOverrides = useCallback(() => {
+    if (!profile) return;
+    resetProfileOverrides(profile.id);
+    toastApi.info("All manual overrides reset to synced values.");
+  }, [profile, resetProfileOverrides, toastApi]);
 
   const updateNested = useCallback(<Section extends keyof CharacterProfile, Key extends keyof CharacterProfile[Section]>(
     section: Section,
@@ -355,7 +380,7 @@ export function useProfileState(): UseProfileStateReturn {
             },
           },
         },
-        { fieldPaths: [fieldPath, "skills.bartering"] },
+        { fieldPaths: [fieldPath, "skills.bartering.level"] },
       );
       return;
     }
@@ -378,22 +403,32 @@ export function useProfileState(): UseProfileStateReturn {
   const updateSkillLevel = useCallback((skillKey: string, levelValue: number | "") => {
     if (!profile) return;
     const currentSkills = profile.skills || {};
-    const existing = findProfileSkillEntry(currentSkills, skillKey);
+    const normalizedTarget = skillKey.trim().toLowerCase().replace(/[\s_]+/g, "-");
+    const existingKey =
+      Object.keys(currentSkills).find(
+        (key) => key.trim().toLowerCase().replace(/[\s_]+/g, "-") === normalizedTarget,
+      ) || skillKey;
+    const existing = findProfileSkillEntry(currentSkills, existingKey);
+    const isBartering = normalizedTarget === "bartering";
+    const clampedLevel: number | "" =
+      isBartering && levelValue !== ""
+        ? Math.min(100, Math.max(0, Number(levelValue)))
+        : levelValue;
     const nextEntry: ProfileSkillSnapshot = {
-      level: levelValue,
+      level: clampedLevel,
       experience: existing?.experience ?? "",
     };
     const nextPatch: Partial<CharacterProfile> = {
       skills: {
         ...currentSkills,
-        [skillKey]: nextEntry,
+        [existingKey]: nextEntry,
       },
     };
-    const paths = [`skills.${skillKey}`];
-    if (skillKey === "bartering") {
+    const paths = [`skills.${existingKey}.level`];
+    if (isBartering) {
       nextPatch.boosts = {
         ...profile.boosts,
-        barteringLevel: levelValue === "" ? "" : Math.min(100, Math.max(0, Number(levelValue))),
+        barteringLevel: clampedLevel,
       };
       paths.push("boosts.barteringLevel");
     }
@@ -405,37 +440,60 @@ export function useProfileState(): UseProfileStateReturn {
 
   const updateDailyStreak = useCallback((value: number | "") => {
     if (!profile) return;
+    const nextMagicFind = updateMagicFindFromStreak(profile.magicFind, value);
+    const fieldPaths = ["magicFind.dailyStreak"];
+    for (const key of ["combat", "dungeon", "worldBoss"] as const) {
+      if (nextMagicFind[key] !== profile.magicFind[key]) {
+        fieldPaths.push(`magicFind.${key}`);
+      }
+    }
     patchActive(
-      { magicFind: updateMagicFindFromStreak(profile.magicFind, value) },
-      { source: "manual", fieldPaths: ["magicFind.dailyStreak", "magicFind.dailyStreakLastAutoDate"] },
+      { magicFind: nextMagicFind },
+      {
+        source: "manual",
+        fieldPaths,
+        calculatedFieldPaths: ["magicFind.dailyStreakLastAutoDate"],
+      },
     );
   }, [patchActive, profile]);
 
   const selectPet = useCallback((selection: PetPickerValue | null) => {
     if (!profile) return;
     if (!selection) {
-      patchActive({
-        pet: {
-          ...profile.pet,
-          species: "",
-          quality: "",
-          level: 1,
-          evolution: 0,
-          notes: "",
-          stats: {
-            agility: "",
-            accuracy: "",
-            protection: "",
-            attackPower: "",
-            movementSpeed: "",
-            maxHealth: "",
-            maxStamina: "",
-            criticalDamage: "",
-            criticalChance: "",
+      patchActive(
+        {
+          pet: {
+            ...profile.pet,
+            species: "",
+            quality: "",
+            level: 1,
+            evolution: 0,
+            notes: "",
+            stats: {
+              agility: "",
+              accuracy: "",
+              protection: "",
+              attackPower: "",
+              movementSpeed: "",
+              maxHealth: "",
+              maxStamina: "",
+              criticalDamage: "",
+              criticalChance: "",
+            },
           },
+          ownedPets: profile.ownedPets.map((pet) => ({ ...pet, active: false, equipped: false })),
         },
-        ownedPets: profile.ownedPets.map((pet) => ({ ...pet, active: false, equipped: false })),
-      });
+        {
+          fieldPaths: [
+            "pet.species",
+            "pet.quality",
+            "pet.level",
+            "pet.evolution",
+            "pet.notes",
+            ...PROFILE_PET_STAT_FIELDS.map((key) => `pet.stats.${key}`),
+          ],
+        },
+      );
       return;
     }
 
@@ -450,6 +508,13 @@ export function useProfileState(): UseProfileStateReturn {
         stats: { ...ownedPet.stats },
         notes: ownedPet.notes || `${ownedPet.nickname || ownedPet.species} owned snapshot`,
       };
+      const isImportedOwned = ownedPet.source === "imported";
+      let nextOverrides = profile.overrides;
+      if (isImportedOwned && profile.overrides) {
+        nextOverrides = Object.fromEntries(
+          Object.entries(profile.overrides).filter(([key]) => key !== "pet" && !key.startsWith("pet.")),
+        );
+      }
       patchActive(
         {
           pet: nextPet,
@@ -458,8 +523,19 @@ export function useProfileState(): UseProfileStateReturn {
             active: pet.id === ownedPet.id,
             equipped: pet.id === ownedPet.id,
           })),
+          ...(isImportedOwned ? { overrides: nextOverrides } : {}),
         },
-        { source: ownedPet.source === "imported" ? "imported" : "manual", fieldPaths: ["pet", "ownedPets"] },
+        {
+          source: isImportedOwned ? "imported" : "manual",
+          fieldPaths: [
+            "pet.species",
+            "pet.quality",
+            "pet.level",
+            "pet.evolution",
+            "pet.notes",
+            ...PROFILE_PET_STAT_FIELDS.map((key) => `pet.stats.${key}`),
+          ],
+        },
       );
       return;
     }
@@ -478,7 +554,7 @@ export function useProfileState(): UseProfileStateReturn {
         ownedPets: profile.ownedPets.map((ownedPet) => ({ ...ownedPet, active: false, equipped: false })),
       },
       {
-        fieldPaths: ["pet.species", "pet.quality", "pet.notes", "ownedPets"],
+        fieldPaths: ["pet.species", "pet.quality", "pet.notes"],
         calculatedFieldPaths: PROFILE_PET_STAT_FIELDS.map((key) => `pet.stats.${key}`),
       },
     );
@@ -487,9 +563,19 @@ export function useProfileState(): UseProfileStateReturn {
   const updatePetFormula = useCallback((patch: Partial<CharacterProfile["pet"]>) => {
     if (!profile) return;
     const nextPet = { ...profile.pet, ...patch };
+    const fieldPaths: string[] = [];
+    for (const key of Object.keys(patch) as Array<keyof CharacterProfile["pet"]>) {
+      if (key === "stats" && patch.stats && typeof patch.stats === "object") {
+        for (const statKey of Object.keys(patch.stats)) {
+          fieldPaths.push(`pet.stats.${statKey}`);
+        }
+      } else {
+        fieldPaths.push(`pet.${key}`);
+      }
+    }
     patchActive(
       { pet: nextPet },
-      { fieldPaths: Object.keys(patch).map((key) => `pet.${key}`) },
+      { fieldPaths },
     );
   }, [patchActive, profile]);
 
@@ -579,18 +665,29 @@ export function useProfileState(): UseProfileStateReturn {
   const updateCombatStyle = useCallback((combatStyle: CombatStyle) => {
     if (!profile) return;
     const nextGear = { ...profile.gear };
+    const clearedSlotPaths: string[] = [];
     if (combatStyle === "swordShield") {
+      if (nextGear.offhandWeapon !== "") clearedSlotPaths.push("gear.offhandWeapon");
+      if (nextGear.bow !== "") clearedSlotPaths.push("gear.bow");
       nextGear.offhandWeapon = "";
       nextGear.bow = "";
     } else if (combatStyle === "dualDaggers") {
+      if (nextGear.shield !== "") clearedSlotPaths.push("gear.shield");
+      if (nextGear.bow !== "") clearedSlotPaths.push("gear.bow");
       nextGear.shield = "";
       nextGear.bow = "";
     } else {
+      if (nextGear.weapon !== "") clearedSlotPaths.push("gear.weapon");
+      if (nextGear.offhandWeapon !== "") clearedSlotPaths.push("gear.offhandWeapon");
+      if (nextGear.shield !== "") clearedSlotPaths.push("gear.shield");
       nextGear.weapon = "";
       nextGear.offhandWeapon = "";
       nextGear.shield = "";
     }
-    patchActive({ combatStyle, gear: nextGear });
+    patchActive(
+      { combatStyle, gear: nextGear },
+      { fieldPaths: ["combatStyle", ...clearedSlotPaths] },
+    );
   }, [patchActive, profile]);
 
   const confirmDetails = useMemo(() => {
@@ -634,7 +731,6 @@ export function useProfileState(): UseProfileStateReturn {
     activeProfileSection,
     setActiveProfileSection,
     openProfileSection,
-    toast: "",
     setToast,
     openPicker,
     setOpenPicker,
@@ -671,6 +767,11 @@ export function useProfileState(): UseProfileStateReturn {
     canUseGuestHousing,
     patchActive,
     fieldSource,
+    isFieldOverridden,
+    getFieldSyncedValue,
+    overrideCount,
+    resetField,
+    resetAllOverrides,
     updateNested,
     getSkillInputLevel,
     updateSkillLevel,

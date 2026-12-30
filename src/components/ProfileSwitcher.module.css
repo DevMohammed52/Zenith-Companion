@@ -1,14 +1,73 @@
 .wrapper {
   position: relative;
   display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.avatarWrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.syncDesktopBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  background-color: var(--bg-card, #121824);
+  color: var(--text-muted, #94a3b8);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease;
+}
+
+.syncDesktopBtn:hover {
+  background-color: var(--bg-card-hover, #171f30);
+  border-color: var(--border-strong, rgba(255, 255, 255, 0.16));
+  color: var(--text-main, #f8fafc);
+}
+
+.syncDesktopBtn:active {
+  transform: scale(0.97);
+}
+
+.syncDesktopBtn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.staleDot,
+.mobileStaleDot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #f5b041;
+  box-shadow: 0 0 0 2px var(--bg-card, #121824);
+}
+
+.mobileStaleDot {
+  display: none;
+  top: -2px;
+  right: -2px;
 }
 
 .trigger {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.35rem 0.65rem 0.35rem 0.45rem;
-  min-height: 40px;
+  padding: 0.3rem 0.65rem 0.3rem 0.4rem;
+  min-height: 44px;
+  height: 44px;
   background-color: var(--bg-card, #121824);
   border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: 8px;
@@ -228,10 +287,66 @@
 }
 
 .menuFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
   padding: 0.5rem 0.65rem;
   background-color: rgba(0, 0, 0, 0.2);
   border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: 0 0 10px 10px;
+}
+
+.syncMenuButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  height: auto;
+  min-height: 46px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main, #f8fafc);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 100ms ease;
+}
+
+.syncMenuButton:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+.syncMenuButton:active {
+  transform: scale(0.98);
+}
+
+.syncMenuButton:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+
+.syncMenuLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.syncMenuLeft span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.syncMenuMeta {
+  font-size: 0.72rem;
+  color: var(--text-muted, #94a3b8);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .manageLink {
@@ -259,6 +374,14 @@
 }
 
 @media (max-width: 1180px) {
+  .syncDesktopBtn {
+    display: none;
+  }
+
+  .mobileStaleDot {
+    display: block;
+  }
+
   .trigger {
     min-height: 44px;
     padding: 0.35rem 0.55rem 0.35rem 0.4rem;
@@ -295,12 +418,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trigger,
+  .syncDesktopBtn,
+  .syncMenuButton,
   .chevron,
   .option,
   .manageLink {
     transition: none;
   }
-  .trigger:active {
+  .trigger:active,
+  .syncDesktopBtn:active,
+  .syncMenuButton:active {
     transform: none;
   }
 }

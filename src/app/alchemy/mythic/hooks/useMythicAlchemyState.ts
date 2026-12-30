@@ -64,7 +64,6 @@ export function useMythicAlchemyState() {
   const searchParams = useSearchParams();
 
   const configuredProfile = resolveConfiguredProfile(activeProfile);
-  const activeProfileId = configuredProfile?.id || null;
 
   const [activeTab, setActiveTab] = useState<MythicWorkspaceTab>("catalog");
   const [activeRecipeNames, setActiveRecipeNames] = useState<string[]>([]);
@@ -89,22 +88,24 @@ export function useMythicAlchemyState() {
   // What-If Loadout & Boosts drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [loadout, setLoadout] = useState<PersistedMythicLoadout>(DEFAULT_MYTHIC_LOADOUT);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const storageScopeId = activeProfile?.id ?? undefined;
 
   const profileStorageKeys = useMemo(
     () => ({
-      active: getProfileStorageKey(MYTHIC_STORAGE_KEYS.active, activeProfileId ?? undefined),
-      recipePrices: getProfileStorageKey(MYTHIC_STORAGE_KEYS.recipePrices, activeProfileId ?? undefined),
-      uses: getProfileStorageKey(MYTHIC_STORAGE_KEYS.uses, activeProfileId ?? undefined),
-      materialPrices: getProfileStorageKey(MYTHIC_STORAGE_KEYS.materialPrices, activeProfileId ?? undefined),
-      sellPrices: getProfileStorageKey(MYTHIC_STORAGE_KEYS.sellPrices, activeProfileId ?? undefined),
-      costMode: getProfileStorageKey(MYTHIC_STORAGE_KEYS.costMode, activeProfileId ?? undefined),
+      active: getProfileStorageKey(MYTHIC_STORAGE_KEYS.active, storageScopeId),
+      recipePrices: getProfileStorageKey(MYTHIC_STORAGE_KEYS.recipePrices, storageScopeId),
+      uses: getProfileStorageKey(MYTHIC_STORAGE_KEYS.uses, storageScopeId),
+      materialPrices: getProfileStorageKey(MYTHIC_STORAGE_KEYS.materialPrices, storageScopeId),
+      sellPrices: getProfileStorageKey(MYTHIC_STORAGE_KEYS.sellPrices, storageScopeId),
+      costMode: getProfileStorageKey(MYTHIC_STORAGE_KEYS.costMode, storageScopeId),
+      loadout: getProfileStorageKey(MYTHIC_LOADOUT_STORAGE_KEY, storageScopeId),
     }),
-    [activeProfileId],
+    [storageScopeId],
   );
+  const loaded = loadedKey === profileStorageKeys.active;
 
   useEffect(() => {
-    setLoaded(false);
     const allowLegacy = shouldUseLegacyProfileStorageFallback(configuredProfile);
     const legacyActive = allowLegacy ? readJson(MYTHIC_STORAGE_KEYS.active, [], isStringArray) : [];
     const legacyRecipePrices = allowLegacy ? readJson(MYTHIC_STORAGE_KEYS.recipePrices, {}, isNumberRecord) : {};
@@ -121,7 +122,12 @@ export function useMythicAlchemyState() {
 
     const storedCostMode = readProfileScopedStorage(MYTHIC_STORAGE_KEYS.costMode, configuredProfile);
     setRecipeCostMode(isMythicRecipeCostMode(storedCostMode) ? storedCostMode : "full");
-    setLoadout(readMythicLoadoutSettings(MYTHIC_LOADOUT_STORAGE_KEY));
+    setLoadout(
+      readMythicLoadoutSettings(
+        profileStorageKeys.loadout,
+        allowLegacy ? MYTHIC_LOADOUT_STORAGE_KEY : undefined,
+      ),
+    );
 
     const urlTab = searchParams.get("tab");
     if (urlTab === "pinned" || urlTab === "catalog") {
@@ -131,25 +137,25 @@ export function useMythicAlchemyState() {
     } else {
       setActiveTab("catalog");
     }
-    setLoaded(true);
+    setLoadedKey(profileStorageKeys.active);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProfileId, profileStorageKeys]);
+  }, [storageScopeId, profileStorageKeys]);
 
   useEffect(() => {
-    if (!loaded) return;
+    if (loadedKey !== profileStorageKeys.active) return;
     localStorage.setItem(profileStorageKeys.active, JSON.stringify(activeRecipeNames));
     localStorage.setItem(profileStorageKeys.recipePrices, JSON.stringify(customRecipePrices));
     localStorage.setItem(profileStorageKeys.uses, JSON.stringify(usesLeft));
     localStorage.setItem(profileStorageKeys.materialPrices, JSON.stringify(customMaterialPrices));
     localStorage.setItem(profileStorageKeys.sellPrices, JSON.stringify(customSellPrices));
     localStorage.setItem(profileStorageKeys.costMode, recipeCostMode);
-    localStorage.setItem(MYTHIC_LOADOUT_STORAGE_KEY, JSON.stringify(loadout));
+    localStorage.setItem(profileStorageKeys.loadout, JSON.stringify(loadout));
   }, [
     activeRecipeNames,
     customMaterialPrices,
     customRecipePrices,
     customSellPrices,
-    loaded,
+    loadedKey,
     loadout,
     profileStorageKeys,
     recipeCostMode,

@@ -8,6 +8,7 @@ import QualityText from "@/components/QualityText";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 import { TextArea } from "@/components/ui/TextArea";
+import { profilePetSnapshotKey } from "../hooks/useProfileState";
 import styles from "../Profiles.module.css";
 import { ProfileNumberField, ProfilePicker, ProfileTextField, type PickerOption } from "./ProfileControls";
 
@@ -23,11 +24,7 @@ export const PET_STAT_FIELDS: Array<[keyof CharacterProfile["pet"]["stats"], str
   ["criticalChance", "Crit Chance"],
 ];
 
-export function profilePetSnapshotKey(
-  pet: Pick<CharacterProfile["pet"], "species" | "level" | "evolution">,
-): string {
-  return `${pet.species.toLowerCase()}::${pet.level || ""}::${pet.evolution || ""}`;
-}
+export { profilePetSnapshotKey };
 
 export type PetPickerValue =
   | { kind: "database"; pet: PetDatabaseRecord }
@@ -141,7 +138,7 @@ export function ProfilePetSection({
         </Badge>
       </div>
 
-      <div className={styles.gridFour}>
+      <div className={styles.gridPetTop}>
         <ProfilePicker
           id="pet"
           label="Pet"
@@ -229,7 +226,7 @@ export function ProfilePetSection({
         </div>
       </div>
 
-      <div className={styles.gridFour} style={{ marginBottom: "1rem" }}>
+      <div className={styles.gridThree} style={{ marginBottom: "1rem" }}>
         {PET_STAT_FIELDS.map(([key, label]) => (
           <ProfileNumberField
             key={key}

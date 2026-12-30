@@ -7,20 +7,18 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Icon } from "@/components/ui/Icon";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TextInput } from "@/components/ui/TextInput";
 import styles from "../Profiles.module.css";
 import {
   LIVE_IMPORT_ERROR_ID,
   LIVE_IMPORT_HASH_HELP_ID,
   LIVE_IMPORT_STATUS_ID,
-  LIVE_IMPORT_STEPS,
   TURNSTILE_SITE_KEY,
-  formatWaitTime,
   profileDraftDisplayName,
   type UseLiveProfileImportReturn,
 } from "../hooks/useLiveProfileImport";
 import { formatProfileSourceDate } from "./ProfileHeader";
+import { ProfileImportProgress } from "./ProfileImportProgress";
 
 export function formatProfileSourceMode(mode?: string): string {
   if (mode === "imported") return "Imported";
@@ -53,6 +51,7 @@ export function ProfileLiveImportModal({
     liveImportProgress,
     liveImportResult,
     liveImportSelectedIndex,
+    savedDraftIndexes,
     liveImportError,
     setLiveImportError,
     liveImportRetryAfterMs,
@@ -75,16 +74,35 @@ export function ProfileLiveImportModal({
     isRateLimited,
     isActiveProgress,
     isComplete,
+    targetProfileMismatch,
+    rosterPlan,
+    handleSwitchReviewTargetToActive,
     handleStartLiveProfileImport,
     handleReviewLiveImportCharacter,
     handleRestoreCachedImport,
     handleApplyProfileImport,
+    handleApplyAllImportedProfiles,
     handleCreateProfileFromSelectedImport,
     pollLiveImportJob,
     resetLiveImportState,
   } = liveImport;
 
-  const progressPercent = isComplete ? 100 : Math.round((resolvedStep.stepIndex / LIVE_IMPORT_STEPS.length) * 100);
+  const bulkSummaryParts = [
+    rosterPlan.replaceStarterCount > 0 ? `${rosterPlan.replaceStarterCount} starter replace` : "",
+    rosterPlan.updateCount > 0 ? `${rosterPlan.updateCount} update${rosterPlan.updateCount === 1 ? "" : "s"}` : "",
+    rosterPlan.createCount > 0 ? `${rosterPlan.createCount} new` : "",
+    rosterPlan.skipCapCount > 0 ? `${rosterPlan.skipCapCount} full` : "",
+    rosterPlan.skipAmbiguousCount > 0 ? `${rosterPlan.skipAmbiguousCount} manual` : "",
+  ].filter(Boolean);
+
+  const selectedPlanItem = rosterPlan.items.find((item) => item.index === liveImportSelectedIndex);
+  const selectedIsUnmatched = selectedPlanItem?.action === "create" || selectedPlanItem?.action === "skip-cap" || selectedPlanItem?.action === "skip-ambiguous";
+  const bulkButtonLabel =
+    rosterPlan.updateCount > 0 && rosterPlan.createCount + rosterPlan.replaceStarterCount > 0
+      ? "Import & update all"
+      : rosterPlan.updateCount > 0
+        ? `Update all (${rosterPlan.updateCount})`
+        : `Import all (${rosterPlan.actionableCount})`;
 
   return (
     <div className={styles.importShell}>
@@ -102,26 +120,18 @@ export function ProfileLiveImportModal({
 
       <div className={styles.importColumns}>
         <div className={styles.importShell} aria-label="Import character from IdleMMO">
-          <div className={styles.selectedCard} aria-label="Saved IdleMMO import status" style={{ marginTop: 0 }}>
-            <div className={styles.selectedCardCopy}>
-              <strong>
-                {profile.importSource.importedAt || profile.importSource.refreshedAt
-                  ? `Last import: ${formatProfileSourceDate(
-                      profile.importSource.importedAt || profile.importSource.refreshedAt,
-                    )}`
-                  : "No IdleMMO import saved yet"}
-              </strong>
-              <small>
-                {profile.importSource.missingOrPrivate.length
-                  ? `${profile.importSource.missingOrPrivate.length} section${
-                      profile.importSource.missingOrPrivate.length === 1 ? "" : "s"
-                    } unavailable or private.`
-                  : profile.importSource.importedSections.length
-                    ? "Visible character details saved locally."
-                    : `Paste a hashed character ID below. Typical fetch takes ${liveImportWaitText || "1-2 min"}.`}
-              </small>
+          {(profile.importSource.importedAt || profile.importSource.refreshedAt) && (
+            <div className={styles.importHint}>
+              Last import: {formatProfileSourceDate(
+                profile.importSource.importedAt || profile.importSource.refreshedAt,
+              )}
+              {profile.importSource.missingOrPrivate.length
+                ? ` (${profile.importSource.missingOrPrivate.length} section${
+                    profile.importSource.missingOrPrivate.length === 1 ? "" : "s"
+                  } unavailable or private)`
+                : ""}
             </div>
-          </div>
+          )}
 
           <div className={styles.importForm}>
             <TextInput
@@ -147,16 +157,15 @@ export function ProfileLiveImportModal({
               onClick={handleStartLiveProfileImport}
               disabled={
                 liveImportBusy ||
-                liveImportHasUnsavedResult ||
                 (Boolean(TURNSTILE_SITE_KEY) && (!turnstileReady || !turnstileToken))
               }
             >
-              {liveImportHasUnsavedResult ? "Save current import first" : "Start import"}
+              Start import
             </Button>
           </div>
 
           <small id={LIVE_IMPORT_HASH_HELP_ID} className={styles.importHint}>
-            Paste only the character hashed ID (never a full profile URL or API key).
+            Paste only the character hashed ID (never a full profile URL or API key). Typical fetch takes {liveImportWaitText || "1-2 min"}.
           </small>
 
           {TURNSTILE_SITE_KEY ? (
@@ -177,7 +186,7 @@ export function ProfileLiveImportModal({
               label="Force fresh scrape from game (bypass cache)"
               checked={forceRefreshScrape}
               onChange={(event) => setForceRefreshScrape(event.target.checked)}
-              disabled={liveImportBusy || liveImportHasUnsavedResult}
+              disabled={liveImportBusy}
             />
           </div>
 
@@ -245,127 +254,57 @@ export function ProfileLiveImportModal({
             </div>
           )}
 
-          {isTerminalError ? (
-            <div id={LIVE_IMPORT_STATUS_ID} className={styles.statusCard} role="status" aria-live="polite" aria-atomic="true">
-              <div className={styles.statusHeader}>
-                <div className={styles.statusTitleGroup}>
-                  <div className={styles.statusTitleRow}>
-                    <Badge variant="danger" size="sm">
-                      {liveImportStatus === "expired" ? "Import expired" : "Import failed"}
-                    </Badge>
-                    <strong>Local profile unchanged</strong>
-                  </div>
-                  <p id={LIVE_IMPORT_ERROR_ID} style={{ color: "var(--text-danger)" }}>
-                    {liveImportError || "The import could not finish. Your local profile was not changed."}
-                  </p>
-                </div>
-                <Button variant="secondary" size="sm" icon={<Icon name="close" size="xs" aria-hidden="true" />} onClick={() => resetLiveImportState()}>
-                  Start new import
-                </Button>
-              </div>
-            </div>
-          ) : isRateLimited ? (
-            <div id={LIVE_IMPORT_STATUS_ID} className={styles.statusCard} role="status" aria-live="polite" aria-atomic="true">
-              <div className={styles.statusHeader}>
-                <div className={styles.statusTitleGroup}>
-                  <div className={styles.statusTitleRow}>
-                    <Badge variant="warning" size="sm">{resolvedStep.badge}</Badge>
-                    <strong>{liveImportRetryText || formatWaitTime(liveImportRetryAfterMs ?? 0) || "Paused"}</strong>
-                  </div>
-                  <p>{liveImportProgress?.label || "IdleMMO rate limit active. Resuming automatically."}</p>
-                </div>
-                <Button variant="secondary" size="sm" icon={<Icon name="close" size="xs" aria-hidden="true" />} onClick={() => resetLiveImportState()}>
-                  Cancel import
-                </Button>
-              </div>
-              <ProgressBar value={resolvedStep.stepIndex} min={1} max={4} label="Import step progress" valueText={`${progressPercent}%`} size="sm" />
-            </div>
-          ) : isActiveProgress ? (
-            <div id={LIVE_IMPORT_STATUS_ID} className={styles.statusCard} role="status" aria-live="polite" aria-atomic="true">
-              <div className={styles.statusHeader}>
-                <div className={styles.statusTitleGroup}>
-                  <div className={styles.statusTitleRow}>
-                    <Badge variant="premium" size="sm">{resolvedStep.badge}</Badge>
-                    <strong>
-                      {liveImportProgress?.current !== undefined
-                        ? `${liveImportProgress.current}/${liveImportProgress.total || 12} requests`
-                        : liveImportWaitText
-                          ? `~${liveImportWaitText}`
-                          : "Active"}
-                    </strong>
-                  </div>
-                  <p>{resolvedStep.detail}</p>
-                </div>
-                <div className={styles.actionRow}>
-                  {liveImportJobId && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      loading={liveImportBusy}
-                      icon={!liveImportBusy ? <Icon name="refresh" size="xs" aria-hidden="true" /> : undefined}
-                      onClick={() => void pollLiveImportJob(liveImportJobId)}
-                      disabled={liveImportBusy}
-                    >
-                      Check status
-                    </Button>
-                  )}
-                  <Button variant="ghost" size="sm" icon={<Icon name="close" size="xs" aria-hidden="true" />} onClick={() => resetLiveImportState()}>
-                    Cancel import
-                  </Button>
-                </div>
-              </div>
-              <ProgressBar value={resolvedStep.stepIndex} min={1} max={4} label="Import step progress" valueText={`Step ${resolvedStep.stepIndex} of 4`} size="sm" />
-              <div className={styles.stepTrack}>
-                {LIVE_IMPORT_STEPS.map((step) => {
-                  const state = step.index < resolvedStep.stepIndex ? "done" : step.index === resolvedStep.stepIndex ? "active" : "pending";
-                  return (
-                    <div key={step.key} className={styles.stepItem} data-state={state}>
-                      <div className={styles.stepItemTop}>
-                        <span>Step {step.index}</span>
-                        <span>{state === "done" ? "Done" : state === "active" ? "Running" : "Pending"}</span>
-                      </div>
-                      <span className={styles.stepItemTitle}>{step.defaultLabel}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ) : isComplete ? (
-            <div id={LIVE_IMPORT_STATUS_ID} className={styles.statusCard} role="status" aria-live="polite" aria-atomic="true">
-              <div className={styles.statusHeader}>
-                <div className={styles.statusTitleGroup}>
-                  <div className={styles.statusTitleRow}>
-                    <Badge variant="success" size="sm">Step 4 of 4: Profile assembled</Badge>
-                    <strong>{liveImportResult?.characters?.length || 0} character{liveImportResult?.characters?.length === 1 ? "" : "s"} found</strong>
-                  </div>
-                  <p>Select a character below to preview and save to your active profile.</p>
-                </div>
-                <Button variant="secondary" size="sm" icon={<Icon name="close" size="xs" aria-hidden="true" />} onClick={() => resetLiveImportState()}>
-                  Clear saved import
-                </Button>
-              </div>
-              <ProgressBar value={4} min={1} max={4} variant="success" label="Import step progress" valueText="Complete" size="sm" />
-            </div>
-          ) : (
-            <div id={LIVE_IMPORT_STATUS_ID} className={styles.statusCard} role="status" aria-live="polite" aria-atomic="true">
-              <div className={styles.statusHeader}>
-                <div className={styles.statusTitleGroup}>
-                  <div className={styles.statusTitleRow}>
-                    <Badge variant="neutral" size="sm">Ready</Badge>
-                    <strong>Waiting for character hash</strong>
-                  </div>
-                  <p>Nothing changes locally until you review and confirm saving.</p>
-                </div>
-              </div>
-            </div>
-          )}
+          <ProfileImportProgress
+            status={liveImportStatus}
+            progress={liveImportProgress}
+            result={liveImportResult}
+            resolvedStep={resolvedStep}
+            liveImportJobId={liveImportJobId}
+            liveImportBusy={liveImportBusy}
+            liveImportWaitText={liveImportWaitText}
+            liveImportRetryText={liveImportRetryText}
+            liveImportRetryAfterMs={liveImportRetryAfterMs}
+            liveImportError={liveImportError}
+            isTerminalError={isTerminalError}
+            isRateLimited={isRateLimited}
+            isActiveProgress={isActiveProgress}
+            isComplete={isComplete}
+            onPoll={(id) => void pollLiveImportJob(id)}
+            onReset={() => resetLiveImportState()}
+          />
 
           {liveImportResult?.characters?.length ? (
             <div className={styles.importShell} aria-label="Imported characters ready to save">
+              {liveImportResult.characters.length > 1 && (
+                <div className={styles.bulkSyncBar}>
+                  <div className={styles.bulkSyncCopy}>
+                    <strong>
+                      {rosterPlan.actionableCount > 0
+                        ? `Ready for ${rosterPlan.actionableCount} character${rosterPlan.actionableCount === 1 ? "" : "s"}`
+                        : "All fetched characters synced"}
+                    </strong>
+                    <span>
+                      {bulkSummaryParts.length
+                        ? `${bulkSummaryParts.join(" / ")}. Manual edits stay locked.`
+                        : "Sorted oldest to newest by IdleMMO creation order."}
+                    </span>
+                  </div>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    icon={<Icon name="checkCircle" size="sm" aria-hidden="true" />}
+                    onClick={handleApplyAllImportedProfiles}
+                    disabled={rosterPlan.actionableCount === 0}
+                  >
+                    {bulkButtonLabel}
+                  </Button>
+                </div>
+              )}
+
               <div className={styles.importOptionsRow}>
                 <strong>{liveImportResult.characters.length} character{liveImportResult.characters.length === 1 ? "" : "s"} found</strong>
-                <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                  {liveImportResult.requestCount || 0} safe request{liveImportResult.requestCount === 1 ? "" : "s"} used
+                <span className={styles.importHint}>
+                  Ordered by creation date / {liveImportResult.requestCount || 0} safe request{liveImportResult.requestCount === 1 ? "" : "s"} used
                 </span>
               </div>
 
@@ -373,6 +312,36 @@ export function ProfileLiveImportModal({
                 {liveImportResult.characters.map((character, index) => {
                   const draft = character.draft;
                   const selected = index === liveImportSelectedIndex;
+                  const isSaved = savedDraftIndexes.includes(index);
+                  const planItem = rosterPlan.items.find((item) => item.index === index);
+                  const actionLabel = isSaved
+                    ? "Saved"
+                    : planItem?.action === "update"
+                      ? `Update ${planItem.targetProfileName || "match"}`
+                      : planItem?.action === "replace-starter"
+                        ? "Replaces starter"
+                        : planItem?.action === "create"
+                          ? "Create new"
+                          : planItem?.action === "skip-cap"
+                            ? "Roster full"
+                            : planItem?.action === "skip-ambiguous"
+                              ? "Pick manually"
+                              : "";
+                  const actionTone = isSaved
+                    ? "saved"
+                    : planItem?.action === "skip-cap" || planItem?.action === "skip-ambiguous"
+                      ? "warn"
+                      : planItem?.action === "update" || planItem?.action === "replace-starter"
+                        ? "update"
+                        : "create";
+                  const totalLvl = Number(draft?.levels?.totalLevel || 0);
+                  const roleMeta = [
+                    character.role === "visible_alt" ? "Alt" : "Entered",
+                    draft?.className || "",
+                    totalLvl ? `TL ${totalLvl.toLocaleString()}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" / ");
                   return (
                     <button
                       type="button"
@@ -383,17 +352,23 @@ export function ProfileLiveImportModal({
                     >
                       <span className={styles.characterOptionMain}>
                         <strong>{profileDraftDisplayName(draft)}</strong>
-                        <small>{character.role === "visible_alt" ? "Visible alt" : "Entered character"}</small>
+                        <small>{roleMeta}</small>
                       </span>
-                      <span className={styles.characterOptionLevel}>{draft?.importSource?.importedSections?.length || 0} sections</span>
-                      <span className={styles.characterOptionStatus}>{draft?.importSource?.missingOrPrivate?.length || 0} private</span>
+                      {actionLabel && (
+                        <span className={styles.rosterActionTag} data-tone={actionTone}>
+                          {actionLabel}
+                        </span>
+                      )}
+                      <span className={styles.characterOptionStatus}>
+                        {draft?.importSource?.importedSections?.length || 0} sections
+                      </span>
                     </button>
                   );
                 })}
               </div>
 
               {(liveImportResult.warnings || []).length > 0 && (
-                <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--text-muted)" }}>
+                <p className={styles.importHint}>
                   {liveImportResult.warnings?.join(" ")}
                 </p>
               )}
@@ -401,19 +376,50 @@ export function ProfileLiveImportModal({
               {importReview && (
                 <div className={styles.selectedCard}>
                   <div className={styles.selectedCardCopy}>
-                    <strong>Ready to save {importReview.draftName || "selected character"}</strong>
+                    <strong>
+                      {selectedIsUnmatched
+                        ? `${importReview.draftName || "Selected character"} is not linked yet`
+                        : `Ready to save ${importReview.draftName || "selected character"} to ${importReview.targetProfileName || profile.name || "active profile"}`}
+                    </strong>
                     <small>
-                      {importReview.appliedPaths.length} fields will update.{" "}
-                      {importReview.skippedManualPaths.length
-                        ? `${importReview.skippedManualPaths.length} manual fields stay unchanged.`
-                        : "Blank fields can be populated by this import."}
+                      {selectedIsUnmatched
+                        ? selectedPlanItem?.action === "skip-cap"
+                          ? "Your roster is at 5/5. Pick a slot below to overwrite or remove one profile first."
+                          : "Create a new profile slot below, or save into the active profile manually."
+                        : `${importReview.appliedPaths.length} fields will update. ${
+                            importReview.skippedManualPaths.length
+                              ? `${importReview.skippedManualPaths.length} manual edit${importReview.skippedManualPaths.length === 1 ? "" : "s"} stay locked.`
+                              : "Empty fields will be filled from this import."
+                          }`}
                     </small>
+                    {targetProfileMismatch && !selectedIsUnmatched && (
+                      <small style={{ color: "var(--text-warning, #f5b041)" }}>
+                        Active profile switched to {profile.name || "another profile"}. Preview targets{" "}
+                        {importReview.targetProfileName || "the matched profile"}.
+                      </small>
+                    )}
                   </div>
                   <div className={styles.actionRow}>
-                    <Button variant="primary" size="md" icon={<Icon name="membership" size="sm" aria-hidden="true" />} onClick={handleApplyProfileImport}>
-                      Save to active profile
+                    {targetProfileMismatch && (
+                      <Button variant="ghost" size="md" onClick={handleSwitchReviewTargetToActive}>
+                        Target {profile.name || "active profile"}
+                      </Button>
+                    )}
+                    <Button
+                      variant={selectedIsUnmatched ? "secondary" : "primary"}
+                      size="md"
+                      icon={<Icon name="membership" size="sm" aria-hidden="true" />}
+                      onClick={handleApplyProfileImport}
+                    >
+                      Save to {importReview.targetProfileName || profile.name || "profile"}
                     </Button>
-                    <Button variant="secondary" size="md" icon={<Icon name="plus" size="sm" aria-hidden="true" />} onClick={handleCreateProfileFromSelectedImport} disabled={profilesCount >= MAX_PROFILES}>
+                    <Button
+                      variant={selectedIsUnmatched ? "primary" : "secondary"}
+                      size="md"
+                      icon={<Icon name="plus" size="sm" aria-hidden="true" />}
+                      onClick={handleCreateProfileFromSelectedImport}
+                      disabled={profilesCount >= MAX_PROFILES}
+                    >
                       Create new profile
                     </Button>
                   </div>

@@ -27,7 +27,6 @@ import {
   DEFAULT_PROFILE_BACKGROUND_IMAGE_URL,
   DEFAULT_PROFILE_SKIN_IMAGE_URL,
   getProfileStorageKey,
-  isStarterProfile,
   readProfileScopedStorage,
   shouldUseLegacyProfileStorageFallback,
   useProfiles,
@@ -222,8 +221,11 @@ export function useDashboardState(): UseDashboardStateReturn {
   );
 
   const housingSummary = useMemo(
-    () => calculateHousingBuffs(activeProfile?.housing, { profileClassName: activeProfile?.className }),
-    [activeProfile?.className, activeProfile?.housing],
+    () =>
+      calculateHousingBuffs(configuredProfile?.housing, {
+        profileClassName: configuredProfile?.className,
+      }),
+    [configuredProfile?.className, configuredProfile?.housing],
   );
 
   useEffect(() => {
@@ -233,11 +235,6 @@ export function useDashboardState(): UseDashboardStateReturn {
     window.addEventListener("zenith-route-visits-updated", handleVisitUpdate);
     return () => window.removeEventListener("zenith-route-visits-updated", handleVisitUpdate);
   }, []);
-
-  useEffect(() => {
-    if (!profilesLoaded || typeof document === "undefined") return;
-    document.documentElement.dataset.profileSetup = !activeProfile || isStarterProfile(activeProfile) ? "needed" : "ready";
-  }, [activeProfile, profilesLoaded]);
 
   const syncLocalDashboardStorage = useCallback(() => {
     const legacyFallback = shouldUseLegacyProfileStorageFallback(activeProfile);

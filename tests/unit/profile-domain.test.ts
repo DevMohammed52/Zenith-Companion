@@ -306,6 +306,10 @@ describe("ProfileDomain unified contracts", () => {
         source: "manual",
         updatedAt: "2026-12-07T00:00:00.000Z",
       };
+      profile.overrides = {
+        ...(profile.overrides || {}),
+        "secondaryStats.damage": { value: 777, updatedAt: "2026-12-07T00:00:00.000Z" },
+      };
       profile.secondaryStats.damage = 777;
 
       const derived = deriveProfileWritePatch(
@@ -343,6 +347,10 @@ describe("ProfileDomain unified contracts", () => {
       profile.fieldSources["pet.stats.agility"] = {
         source: "manual",
         updatedAt: "2026-12-07T00:00:00.000Z",
+      };
+      profile.overrides = {
+        ...(profile.overrides || {}),
+        "pet.stats.agility": { value: 44, updatedAt: "2026-12-07T00:00:00.000Z" },
       };
 
       const derived = deriveProfileWritePatch(

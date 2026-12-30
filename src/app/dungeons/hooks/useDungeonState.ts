@@ -72,6 +72,12 @@ export function useDungeonState() {
   const [dungeonItemModifierSelections, setDungeonItemModifierSelections] = useState<DungeonItemModifierSelections>(EMPTY_DUNGEON_ITEM_MODIFIERS);
   const [includeMagicFindEv, setIncludeMagicFindEv] = useState(false);
 
+  useEffect(() => {
+    setDungeonEfficiency("");
+    setDungeonMagicFind("");
+    setManualSensitiveDropValue("");
+  }, [activeProfile?.id]);
+
   const completionsStorageKey = useMemo(
     () => getProfileStorageKey(DUNGEON_COMPLETIONS_STORAGE_KEY, activeProfile?.id),
     [activeProfile?.id],
@@ -500,11 +506,12 @@ export function useDungeonState() {
     itemEfficiencyBonus,
     itemMagicFindBonus,
     listedCompletionMagicFindBonus,
+    loadout.effectiveBarteringBoost,
+    loadout.taxMultiplier,
     marketData,
     manualSensitiveDropValue,
     minimumProfit,
     preferences.customPrices,
-    preferences.membership,
     readinessFilter,
     searchTerm,
     selectedDungeonEfficiencyItem,

@@ -19,7 +19,13 @@ export type MuseumItem = {
   imageUrl: string;
 };
 
-export type MuseumSnapshotStatus = "imported" | "empty" | "private" | "unavailable" | "partial";
+export type MuseumSnapshotStatus = "imported" | "empty" | "private" | "unavailable" | "partial" | "unchanged";
+
+export type KnownMuseumCheck = {
+  endpointUpdatedAt: string;
+  total: number;
+  lastPage: number;
+};
 
 export type ProfileMuseumSnapshot = {
   status: MuseumSnapshotStatus;
@@ -66,6 +72,7 @@ const MUSEUM_STATUS_VALUES = new Set<MuseumSnapshotStatus>([
   "private",
   "unavailable",
   "partial",
+  "unchanged",
 ]);
 
 function cleanDateString(value: unknown) {
@@ -213,6 +220,96 @@ export function filterMuseumItems({
       museumCategoryLabel(item.category),
       String(item.id),
     ].some((value) => value.toLowerCase().includes(normalizedQuery));
+  });
+}
+
+export function buildKnownMuseumsPayload(
+  profiles: ReadonlyArray<{ museum?: ProfileMuseumSnapshot } | null | undefined>,
+): Record<string, KnownMuseumCheck> {
+  const map: Record<string, KnownMuseumCheck> = {};
+  for (const profile of profiles) {
+    const m = profile?.museum;
+    if (
+      !m ||
+      m.status !== "imported" ||
+      !m.sourceHashTail ||
+      !m.endpointUpdatedAt ||
+      m.items.length === 0 ||
+      m.missingOrPrivate.length > 0
+    ) {
+      continue;
+    }
+    const lastPage = Number(m.pagination?.lastPage || 0);
+    const total = Number(m.pagination?.total || 0);
+    const failedCount = m.pagination?.failedPages?.length || 0;
+    if (lastPage > 1 && total > 0 && failedCount === 0) {
+      map[m.sourceHashTail.toLowerCase()] = {
+        endpointUpdatedAt: m.endpointUpdatedAt,
+        total,
+        lastPage,
+      };
+    }
+  }
+  return map;
+}
+
+export function resolveUnchangedMuseum(
+  incoming: ProfileMuseumSnapshot | undefined,
+  existing: ProfileMuseumSnapshot | undefined,
+  importedAt?: string,
+): ProfileMuseumSnapshot | undefined {
+  if (!incoming || incoming.status !== "unchanged") return incoming;
+  if (
+    !existing ||
+    existing.status !== "imported" ||
+    existing.items.length === 0 ||
+    !existing.sourceHashTail ||
+    !incoming.sourceHashTail ||
+    existing.sourceHashTail.toLowerCase() !== incoming.sourceHashTail.toLowerCase()
+  ) {
+    return undefined;
+  }
+  if (
+    !existing.endpointUpdatedAt ||
+    !incoming.endpointUpdatedAt ||
+    existing.endpointUpdatedAt !== incoming.endpointUpdatedAt ||
+    Number(existing.pagination?.total || 0) !== Number(incoming.pagination?.total || 0) ||
+    Number(existing.pagination?.lastPage || 0) !== Number(incoming.pagination?.lastPage || 0)
+  ) {
+    return undefined;
+  }
+  return {
+    ...existing,
+    importedAt: importedAt || incoming.importedAt || existing.importedAt,
+  };
+}
+
+export function hydrateCharactersWithKnownMuseums<
+  T extends { draft?: { museum?: unknown } },
+>(
+  characters: T[],
+  profiles: ReadonlyArray<{ museum?: ProfileMuseumSnapshot } | null | undefined>,
+): T[] {
+  if (!characters.length || !profiles.length) return characters;
+  const byTail = new Map<string, ProfileMuseumSnapshot>();
+  for (const p of profiles) {
+    if (p?.museum?.status === "imported" && p.museum.sourceHashTail) {
+      byTail.set(p.museum.sourceHashTail.toLowerCase(), p.museum);
+    }
+  }
+  return characters.map((entry) => {
+    const raw = sanitizeMuseumSnapshot(entry?.draft?.museum);
+    if (!raw || raw.status !== "unchanged") return entry;
+    const existing = raw.sourceHashTail ? byTail.get(raw.sourceHashTail.toLowerCase()) : undefined;
+    const resolved = resolveUnchangedMuseum(raw, existing, raw.importedAt);
+    if (!entry.draft) return entry;
+    return {
+      ...entry,
+      draft: {
+        ...entry.draft,
+        museum: resolved,
+      },
+    };
   });
 }
 

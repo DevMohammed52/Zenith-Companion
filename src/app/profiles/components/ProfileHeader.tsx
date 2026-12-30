@@ -64,7 +64,7 @@ export function ProfileHeader({
           </h1>
         </div>
         <p className={styles.subtitle}>
-          Manage character stats, pets, housing, and gear loadouts stored locally in your browser.
+          Character stats, pets, housing, and gear loadouts saved in this browser.
         </p>
       </div>
 
@@ -156,10 +156,9 @@ export function ProfileListPanel({
         </div>
 
         <div className={styles.listHeaderRight}>
-          <span>
-            Sync: {lastImportedOrRefreshedAt ? formatProfileSourceDate(lastImportedOrRefreshedAt) : "Not imported"}
+          <span className={styles.listSyncMeta} title={lastBackupAt ? `Last backup: ${formatProfileBackupAge(lastBackupAt)}` : "No local backup copied yet"}>
+            Last sync: {lastImportedOrRefreshedAt ? formatProfileSourceDate(lastImportedOrRefreshedAt) : "Not imported"}
           </span>
-          <span>Backup: {formatProfileBackupAge(lastBackupAt)}</span>
           {onOpenImport && (
             <Button
               variant="ghost"
@@ -206,7 +205,7 @@ export function ProfileListPanel({
               <span className={styles.profileItemText}>
                 <strong>{item.name || "Unnamed Character"}</strong>
                 <small>
-                  {item.kind === "main" ? "Main" : "Alt"} | {item.className} | TL{" "}
+                  {item.kind === "main" ? "Main" : "Alt"} / {item.className} / TL{" "}
                   {(item.levels.totalLevel || 0).toLocaleString()}
                 </small>
               </span>

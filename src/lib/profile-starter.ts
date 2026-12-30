@@ -1,4 +1,5 @@
 export const PROFILE_STORAGE_KEY = "zenith_character_profiles_v1";
+export const PROFILE_STORAGE_BACKUP_V1_KEY = "zenith_character_profiles_v1_backup";
 export const NO_PROFILE_STORAGE_SCOPE = "no-profile";
 
 import type { CharacterProfile, MuseumIsolationSubject, ProfileSkillSnapshot } from "@/lib/profile-types";
@@ -27,6 +28,8 @@ export interface StarterProfileCandidate {
     importedSections?: unknown[] | null;
   } | null;
   fieldSources?: Record<string, unknown> | null;
+  overrides?: Record<string, unknown> | null;
+  synced?: { syncedAt?: string | null; values?: Record<string, unknown> | null } | null;
 }
 
 /** Single canonical predicate determining whether a profile still represents an unconfigured starter shell. */
@@ -42,6 +45,14 @@ export function isStarterProfile(profile: StarterProfileCandidate | null | undef
   const fieldSources = profile.fieldSources && typeof profile.fieldSources === "object"
     ? profile.fieldSources
     : {};
+  const overrides = profile.overrides && typeof profile.overrides === "object"
+    ? profile.overrides
+    : {};
+  const hasSynced = Boolean(
+    profile.synced &&
+    (profile.synced.syncedAt ||
+      (profile.synced.values && Object.keys(profile.synced.values).length > 0)),
+  );
 
   return (
     String(profile.name || "").trim() === STARTER_PROFILE_DEFAULTS.name &&
@@ -51,7 +62,9 @@ export function isStarterProfile(profile: StarterProfileCandidate | null | undef
     barteringLevel === STARTER_PROFILE_DEFAULTS.barteringLevel &&
     importMode === "manual" &&
     importedSections.length === 0 &&
-    Object.keys(fieldSources).length === 0
+    Object.keys(fieldSources).length === 0 &&
+    Object.keys(overrides).length === 0 &&
+    !hasSynced
   );
 }
 
@@ -70,11 +83,12 @@ export function buildPrePaintProfileSetupScript(): string {
     `var profState=rawProf?JSON.parse(rawProf):null;` +
     `var list=profState&&Array.isArray(profState.profiles)?profState.profiles:[];` +
     `var active=list.find(function(p){return p&&p.id===profState.activeProfileId;})||list[0]||null;` +
-    `var totalLvl=active&&active.levels&&active.levels.totalLevel!==undefined?Number(active.levels.totalLevel):${totalLevel};` +
-    `var combatLvl=active&&active.levels&&active.levels.combat!==undefined?Number(active.levels.combat):${combatLevel};` +
-    `var barterLvl=active&&active.boosts&&active.boosts.barteringLevel!==undefined?Number(active.boosts.barteringLevel):${barteringLevel};` +
-    `var cls=active&&typeof active.className==="string"&&active.className?active.className:${className};` +
-    `var isStarter=!active||(String(active.name||${name}).trim()===${name}&&cls===${className}&&totalLvl===${totalLevel}&&combatLvl===${combatLevel}&&barterLvl===${barteringLevel}&&(!active.importSource||active.importSource.mode==="manual")&&(!active.importSource||!Array.isArray(active.importSource.importedSections)||active.importSource.importedSections.length===0)&&(!active.fieldSources||Object.keys(active.fieldSources).length===0));` +
+    `var totalLvl=active&&active.levels&&active.levels.totalLevel!==undefined?Number(active.levels.totalLevel||0):${totalLevel};` +
+    `var combatLvl=active&&active.levels&&active.levels.combat!==undefined?Number(active.levels.combat||0):${combatLevel};` +
+    `var barterLvl=active&&active.boosts&&active.boosts.barteringLevel!==undefined?Number(active.boosts.barteringLevel||0):${barteringLevel};` +
+    `var cls=active&&active.className!==undefined&&active.className!==null?String(active.className):${className};` +
+    `var nm=active?String(active.name||"").trim():"";` +
+    `var isStarter=!active||(nm===${name}&&cls===${className}&&totalLvl===${totalLevel}&&combatLvl===${combatLevel}&&barterLvl===${barteringLevel}&&(!active.importSource||active.importSource.mode==="manual")&&(!active.importSource||!Array.isArray(active.importSource.importedSections)||active.importSource.importedSections.length===0)&&(!active.fieldSources||Object.keys(active.fieldSources).length===0)&&(!active.overrides||Object.keys(active.overrides).length===0)&&(!active.synced||(!active.synced.syncedAt&&(!active.synced.values||Object.keys(active.synced.values).length===0))));` +
     `d.dataset.profileSetup=isStarter?"needed":"ready";` +
     `}catch(e){}`
   );

@@ -104,7 +104,7 @@ describe("dashboard command center contracts", () => {
 
   it("passes profileClassName into calculateHousingBuffs and handles foundation, empty buffs, and local zone limits", () => {
     const pageContent = getDashboardFilesContent();
-    expect(pageContent).toMatch(/calculateHousingBuffs\(activeProfile\?\.housing,\s*\{\s*profileClassName:\s*activeProfile\?\.className,?\s*\}\)/);
+    expect(pageContent).toMatch(/calculateHousingBuffs\(configuredProfile\?\.housing,\s*\{\s*profileClassName:\s*configuredProfile\?\.className,?\s*\}\)/);
     expect(pageContent).toContain("Foundation needed");
     expect(pageContent).toContain("No active buffs");
     expect(pageContent).toContain("Local zone only (no Remote Conduit)");
@@ -168,7 +168,8 @@ describe("dashboard command center contracts", () => {
     const indicatorCss = readFileSync(indicatorCssPath, "utf-8");
 
     const prePaintScript = buildPrePaintInitScript();
-    expect(pageContent).toContain('if (!profilesLoaded || typeof document === "undefined") return;');
+    const profilesSrc = readFileSync(path.join(process.cwd(), "src", "lib", "profiles.tsx"), "utf-8");
+    expect(profilesSrc).toContain("document.documentElement.dataset.profileSetup");
     expect(layoutContent).toContain("buildPrePaintInitScript()");
     expect(prePaintScript).toContain("dataset.profileSetup");
     expect(prePaintScript).toContain("dataset.desktopNavigation");
