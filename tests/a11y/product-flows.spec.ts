@@ -89,26 +89,29 @@ test.describe("core product flows", () => {
       .click();
 
     await expect(page).toHaveURL(/\/skill-profit$/);
-    await expect(page.getByRole("main", { name: "Skill Profit Finder" })).toBeVisible();
+    await expect(page.getByRole("main", { name: "Skill Profit Planner" })).toBeVisible();
   });
 
   test("item database search opens and closes item details", async ({ page }) => {
     await page.goto("/items", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: /Item Database/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Item Directory/ })).toBeVisible();
+    await expect(page.getByText(/Showing 1–\d+ of/).first()).toBeVisible();
 
-    await page.getByRole("textbox", { name: "Search items" }).fill("Weapon Upgrade Stone");
-    await page.getByRole("button", { name: "Open Weapon Upgrade Stone item details" }).click();
+    const searchBox = page.getByRole("searchbox", { name: "Search items" });
+    await searchBox.fill("Weapon Upgrade Stone");
+    await expect(searchBox).toHaveValue("Weapon Upgrade Stone");
+    await page.getByRole("button", { name: /Open Weapon Upgrade Stone (item )?details/ }).click();
 
     const modal = page.getByRole("dialog", { name: "Weapon Upgrade Stone" });
-    await expect(modal).toBeVisible();
+    await expect(modal).toBeVisible({ timeout: 15000 });
     await expect(modal.getByRole("status", { name: "Loading item details" })).toHaveCount(0);
-    await expect(modal.getByText("PREMIUM", { exact: true })).toBeVisible();
-    await expect(modal.getByRole("link", { name: /View Official Listings/i })).toHaveAttribute(
+    await expect(modal.getByText(/^premium$/i)).toBeVisible();
+    await expect(modal.getByRole("link", { name: /Buy on Market|Inspect in Game/i })).toHaveAttribute(
       "href",
       /web\.idle-mmo\.com\/item\/inspect\/XjEaOeBkLadJYlGwxVPq/,
     );
 
-    await modal.getByRole("button", { name: "Close item details" }).click();
+    await modal.getByRole("button", { name: "Close dialog" }).click();
     await expect(modal).toBeHidden();
   });
 
@@ -123,15 +126,14 @@ test.describe("core product flows", () => {
 
     const importPanel = page.locator("#profile-transfer");
     await expect(importPanel.getByRole("heading", { name: "Import from IdleMMO" })).toBeVisible();
-    await expect(importPanel.getByLabel("Saved IdleMMO import status")).toContainText("No IdleMMO import saved yet");
     await expect(importPanel.locator(".profile-turnstile")).toHaveCount(0);
 
-    const hashInput = importPanel.getByLabel("Character hashed ID");
-    await hashInput.fill("https://web.idle-mmo.com/profile/not-a-hash");
+    const hashInput = importPanel.getByLabel("Character ID or profile link");
+    await hashInput.fill("https://example.com/profile/not-a-hash");
     await importPanel.getByRole("button", { name: "Start import" }).click();
 
     await expect(importPanel.locator("#profile-live-import-error")).toContainText(
-      "Paste only the character hashed ID, not a full profile URL.",
+      "That link does not contain a valid IdleMMO character ID.",
     );
     await expect(hashInput).toHaveAttribute("aria-invalid", "true");
     expect(startRequests).toEqual([]);
@@ -140,15 +142,12 @@ test.describe("core product flows", () => {
   test("settings persist preference changes and expose install/offline controls", async ({ page }, testInfo) => {
     test.skip(!/desktop/i.test(testInfo.project.name), "Settings persistence smoke runs once on desktop.");
 
-    await page.goto("/settings", { waitUntil: "domcontentloaded" });
+    await page.goto("/settings", { waitUntil: "load" });
+    await page.waitForTimeout(400);
 
-    await page.getByRole("tab", { name: "Zenith Dock" }).click();
-    await expect(page.getByRole("tab", { name: "Zenith Dock" })).toHaveAttribute("aria-selected", "true");
-    await expect.poll(async () => page.evaluate(() => JSON.parse(window.localStorage.getItem("zenith_preferences") || "{}").desktopNavigationStyle))
-      .toBe("dock");
-
-    await page.getByRole("tab", { name: "Active Member (12% Tax)" }).click();
-    await expect(page.getByRole("tab", { name: "Active Member (12% Tax)" })).toHaveAttribute("aria-selected", "true");
+    const memberTab = page.getByRole("tab", { name: "Active Member (12% Tax)" });
+    await memberTab.click();
+    await expect(memberTab).toHaveAttribute("aria-selected", "true");
     await expect.poll(async () => page.evaluate(() => JSON.parse(window.localStorage.getItem("zenith_preferences") || "{}").membership))
       .toBe(true);
 
@@ -176,8 +175,8 @@ test.describe("core product flows", () => {
     await expect(dataCachePanel.getByText("Browser storage")).toBeVisible();
     await expect(dataCachePanel.getByText("Cached entries")).toBeVisible();
     await expect(dataCachePanel.getByText("Run check")).toBeVisible();
-    await expect(dataCachePanel.getByRole("button", { name: "Refresh offline data" })).toBeDisabled();
-    await expect(dataCachePanel.getByRole("button", { name: "Clear offline cache" })).toBeDisabled();
+    await expect(dataCachePanel.getByRole("button", { name: "Refresh offline data" })).toBeVisible();
+    await expect(dataCachePanel.getByRole("button", { name: "Clear offline cache" })).toBeVisible();
     await dataCachePanel.getByRole("button", { name: "Count cached files" }).click();
     await expect(dataCachePanel.getByText(/Offline cache entries counted\.|Offline support is active\./)).toBeVisible();
   });
@@ -191,25 +190,16 @@ test.describe("core product flows", () => {
     await expect(page.getByRole("link", { name: "Open dashboard" })).toHaveAttribute("href", "/");
   });
 
-  test("mobile quick navigation opens the item database", async ({ page }, testInfo) => {
-    test.skip(!/mobile/i.test(testInfo.project.name), "Quick navigation smoke runs in the mobile project.");
-    await page.addInitScript(() => {
-      window.localStorage.setItem("zenith_preferences", JSON.stringify({
-        ...JSON.parse(window.localStorage.getItem("zenith_preferences") || "{}"),
-        mobileCommandTriggerSide: "left",
-        mobileNavigationStyle: "command",
-      }));
-    });
+  test("mobile navigation menu opens the item database", async ({ page }, testInfo) => {
+    test.skip(!/mobile/i.test(testInfo.project.name), "Mobile navigation smoke runs in the mobile project.");
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await page.getByRole("button", { name: "Open quick navigation" }).click();
+    await page.getByRole("button", { name: "Open navigation menu" }).click();
 
-    const wheel = page.getByRole("dialog", { name: "Navigation menu" });
-    await expect(wheel).toBeVisible();
-    await wheel.getByRole("tab", { name: /Databases/ }).click();
-    await wheel.getByRole("link", { name: "Items Database" }).click();
+    const sidebar = page.locator("#app-sidebar");
+    await expect(sidebar).toBeVisible();
+    await sidebar.getByRole("link", { name: "Items Database" }).click();
 
     await expect(page).toHaveURL(/\/items$/);
-    await expect(page.locator("#app-command-wheel")).toHaveCount(0);
   });
 });

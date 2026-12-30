@@ -29,7 +29,10 @@ Implemented:
 - scheduled/manual processing for baseline imports
 - root `information`, `metrics`, `pets`, `museum`, and `characters`
 - visible alt `information`, `metrics`, `pets`, and `museum`
+- owner-tagged `metricsSnapshot` (`sourceCharacterId`, `sourceHashTail`, `sourceHashDigest`)
+- museum page-1 smart check via `knownMuseums` (skips pages `2..N` when `endpointUpdatedAt`, `total`, and `lastPage` match a complete saved museum; cross-user D1 cache never serves `"unchanged"` stubs to callers without matching `knownMuseums`)
 - sanitized `ImportedProfileDraft`-compatible result envelopes
+- bounded raw telemetry retention in `cleanExpiredRows` (`web_vital_events` > `60` days, `usage_events` > `90` days, max `200` rows per table per 10-minute cycle; `usage_visitors` and `import_events` retained)
 - privacy-safe admin health summary, protected by a separate bearer secret
 - privacy-safe Core Web Vitals aggregation with no visitor/session IDs or raw selectors
 - local route tests
@@ -99,9 +102,21 @@ falls back to `USAGE_PING_SECRET` otherwise. If you set a dedicated
 `ERROR_REPORT_SECRET`, set the same value in both the Worker and Vercel.
 
 `IDLEMMO_IMPORT_DELAY_MS` defaults to `1800`, which keeps a single baseline job
-near the intended idle-mode request budget. `IMPORT_BASELINE_REQUEST_CAP`
-defaults to `45`, and `IMPORT_MUSEUM_MAX_PAGES_PER_CHARACTER` defaults to `8`
-so museum pagination cannot become unbounded. `IMPORT_COORDINATOR_SOURCES`
+near the intended idle-mode request budget (`35 req/min` target). When a GitHub
+scraper workflow reports active status via KV coordinator keys, the Worker
+throttles to `github-active` (`12 req/min`, `5s` delay, `6s` poll), leaving
+headroom under the `80 req/min` IdleMMO API key limit alongside the `60 req/min`
+shared scraper profile. `IMPORT_BASELINE_REQUEST_CAP` defaults to `45`, and
+`IMPORT_MUSEUM_MAX_PAGES_PER_CHARACTER` defaults to `8` so museum pagination
+cannot become unbounded. If a job hits the request cap during alt imports, it
+finishes gracefully with the characters already fetched and a warning.
+
+Progress writes and `25s` lease renewals batch inside `fetchIdleMmoSection`
+(request `1`, every `3` requests, or after `10s` since the last write) to lower
+D1 write volume. `forceRefresh` applies a `60s` IP burst cooldown on enqueue and
+defers the `10m` per-hash cooldown until `final_assembly` completes. Terminal
+status responses return `cache-control: private, max-age=15` and clear
+`step_data_json` once `result_json` is written. `IMPORT_COORDINATOR_SOURCES`
 should list the GitHub workflow sources that report scraper status. The Worker
 reads those known KV keys directly instead of using KV `list()`, which keeps the
 public import path inside Cloudflare free-plan limits. Do not reduce the delay
