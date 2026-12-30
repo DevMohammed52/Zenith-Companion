@@ -1,14 +1,14 @@
 {
   "meta": {
-    "generatedAt": "2026-12-30T10:26:33.628Z",
+    "generatedAt": "2026-12-30T15:56:39.181Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
-      "petsWithExchangeListings": 37,
-      "exchangeListings": 404,
-      "exchangeSpecies": 43
+      "petsWithExchangeListings": 36,
+      "exchangeListings": 409,
+      "exchangeSpecies": 42
     },
     "sources": [
       "game_info/05_pets/Chapter II - Pets.xlsx",
@@ -3893,21 +3893,26 @@
       "valuation": null,
       "exchange": {
         "petId": 1,
-        "listingCount": 30,
+        "listingCount": 31,
         "minPrice": 45000,
         "maxPrice": 56119,
         "byQuality": {
           "REFINED": {
-            "count": 30,
+            "count": 31,
             "min_price": 45000,
             "max_price": 56119,
-            "total_price": 1503408,
-            "average_price": 50114
+            "total_price": 1548408,
+            "average_price": 49949
           }
         },
-        "averagePrice": 50114,
-        "medianPrice": 50635,
+        "averagePrice": 49949,
+        "medianPrice": 50559,
         "sampleListings": [
+          {
+            "level": 1,
+            "quality": "REFINED",
+            "price": 45000
+          },
           {
             "level": 1,
             "quality": "REFINED",
@@ -3962,11 +3967,6 @@
             "level": 9,
             "quality": "REFINED",
             "price": 46052
-          },
-          {
-            "level": 14,
-            "quality": "REFINED",
-            "price": 46953
           }
         ]
       },
@@ -4062,19 +4062,19 @@
       "valuation": null,
       "exchange": {
         "petId": 2,
-        "listingCount": 16,
+        "listingCount": 17,
         "minPrice": 5000,
         "maxPrice": 15000,
         "byQuality": {
           "STANDARD": {
-            "count": 16,
+            "count": 17,
             "min_price": 5000,
             "max_price": 15000,
-            "total_price": 91350,
-            "average_price": 5709
+            "total_price": 96350,
+            "average_price": 5668
           }
         },
-        "averagePrice": 5709,
+        "averagePrice": 5668,
         "medianPrice": 5000,
         "sampleListings": [
           {
@@ -4133,9 +4133,9 @@
             "price": 5000
           },
           {
-            "level": 5,
+            "level": 1,
             "quality": "STANDARD",
-            "price": 5067
+            "price": 5000
           }
         ]
       },
@@ -4212,30 +4212,7 @@
         "dropChancePercent": 0.15
       },
       "valuation": null,
-      "exchange": {
-        "petId": 26,
-        "listingCount": 1,
-        "minPrice": 15266,
-        "maxPrice": 15266,
-        "byQuality": {
-          "REFINED": {
-            "count": 1,
-            "min_price": 15266,
-            "max_price": 15266,
-            "total_price": 15266,
-            "average_price": 15266
-          }
-        },
-        "averagePrice": 15266,
-        "medianPrice": 15266,
-        "sampleListings": [
-          {
-            "level": 72,
-            "quality": "REFINED",
-            "price": 15266
-          }
-        ]
-      },
+      "exchange": null,
       "battle": {
         "zones": [
           {
@@ -19338,20 +19315,20 @@
       "valuation": null,
       "exchange": {
         "petId": 24,
-        "listingCount": 54,
+        "listingCount": 56,
         "minPrice": 5000,
         "maxPrice": 10000,
         "byQuality": {
           "STANDARD": {
-            "count": 54,
+            "count": 56,
             "min_price": 5000,
             "max_price": 10000,
-            "total_price": 285792,
-            "average_price": 5292
+            "total_price": 296977,
+            "average_price": 5303
           }
         },
-        "averagePrice": 5292,
-        "medianPrice": 5000,
+        "averagePrice": 5303,
+        "medianPrice": 5009,
         "sampleListings": [
           {
             "level": 1,
@@ -31994,26 +31971,21 @@
       "valuation": null,
       "exchange": {
         "petId": 23,
-        "listingCount": 3,
-        "minPrice": 11937,
+        "listingCount": 2,
+        "minPrice": 36411,
         "maxPrice": 36711,
         "byQuality": {
           "REFINED": {
-            "count": 3,
-            "min_price": 11937,
+            "count": 2,
+            "min_price": 36411,
             "max_price": 36711,
-            "total_price": 85059,
-            "average_price": 28353
+            "total_price": 73122,
+            "average_price": 36561
           }
         },
-        "averagePrice": 28353,
-        "medianPrice": 36411,
+        "averagePrice": 36561,
+        "medianPrice": 36561,
         "sampleListings": [
-          {
-            "level": 59,
-            "quality": "REFINED",
-            "price": 11937
-          },
           {
             "level": 65,
             "quality": "REFINED",
@@ -56211,20 +56183,20 @@
       "valuation": null,
       "exchange": {
         "petId": 25,
-        "listingCount": 8,
+        "listingCount": 7,
         "minPrice": 10267,
         "maxPrice": 37113,
         "byQuality": {
           "REFINED": {
-            "count": 8,
+            "count": 7,
             "min_price": 10267,
             "max_price": 37113,
-            "total_price": 220354,
-            "average_price": 27544
+            "total_price": 197950,
+            "average_price": 28279
           }
         },
-        "averagePrice": 27544,
-        "medianPrice": 34559,
+        "averagePrice": 28279,
+        "medianPrice": 34608,
         "sampleListings": [
           {
             "level": 10,
@@ -56235,11 +56207,6 @@
             "level": 15,
             "quality": "REFINED",
             "price": 10434
-          },
-          {
-            "level": 73,
-            "quality": "REFINED",
-            "price": 22404
           },
           {
             "level": 46,
@@ -59309,19 +59276,19 @@
       "valuation": null,
       "exchange": {
         "petId": 22,
-        "listingCount": 24,
+        "listingCount": 25,
         "minPrice": 5000,
         "maxPrice": 17500,
         "byQuality": {
           "STANDARD": {
-            "count": 24,
+            "count": 25,
             "min_price": 5000,
             "max_price": 17500,
-            "total_price": 139937,
-            "average_price": 5831
+            "total_price": 144987,
+            "average_price": 5799
           }
         },
-        "averagePrice": 5831,
+        "averagePrice": 5799,
         "medianPrice": 5000,
         "sampleListings": [
           {
@@ -62540,19 +62507,19 @@
       "valuation": null,
       "exchange": {
         "petId": 46,
-        "listingCount": 26,
+        "listingCount": 27,
         "minPrice": 7000000,
-        "maxPrice": 8659432,
+        "maxPrice": 8986644,
         "byQuality": {
           "EPIC": {
-            "count": 26,
+            "count": 27,
             "min_price": 7000000,
-            "max_price": 8659432,
-            "total_price": 186608514,
-            "average_price": 7177251
+            "max_price": 8986644,
+            "total_price": 195595158,
+            "average_price": 7244265
           }
         },
-        "averagePrice": 7177251,
+        "averagePrice": 7244265,
         "medianPrice": 7000000,
         "sampleListings": [
           {
@@ -77796,30 +77763,25 @@
       "valuation": null,
       "exchange": {
         "petId": 20,
-        "listingCount": 3,
+        "listingCount": 2,
         "minPrice": 5033,
         "maxPrice": 15000,
         "byQuality": {
           "STANDARD": {
-            "count": 3,
+            "count": 2,
             "min_price": 5033,
             "max_price": 15000,
-            "total_price": 25717,
-            "average_price": 8572
+            "total_price": 20033,
+            "average_price": 10017
           }
         },
-        "averagePrice": 8572,
-        "medianPrice": 5684,
+        "averagePrice": 10017,
+        "medianPrice": 10017,
         "sampleListings": [
           {
             "level": 5,
             "quality": "STANDARD",
             "price": 5033
-          },
-          {
-            "level": 42,
-            "quality": "STANDARD",
-            "price": 5684
           },
           {
             "level": 23,
@@ -99805,9 +99767,9 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-30T10:26:33.615Z",
-    "listingCount": 404,
-    "speciesCount": 43,
+    "fetchedAt": "2026-12-30T15:56:39.159Z",
+    "listingCount": 409,
+    "speciesCount": 42,
     "pageCount": 17
   }
 }
