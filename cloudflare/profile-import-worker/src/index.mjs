@@ -10,6 +10,7 @@ import {
   isValidIp,
   requesterKey,
   isTrustedProxyRequest,
+  TELEMETRY_RATE_LIMITS,
   resetTelemetryRateLimits,
   cleanupTelemetryRateLimits,
   checkInMemoryRateLimit,
@@ -72,6 +73,7 @@ export {
   isValidIp,
   requesterKey,
   isTrustedProxyRequest,
+  TELEMETRY_RATE_LIMITS,
   resetTelemetryRateLimits,
   cleanupTelemetryRateLimits,
   checkInMemoryRateLimit,
@@ -86,11 +88,18 @@ const HASH_PATTERN = /^[A-Za-z0-9_-]{8,100}$/;
 const JOB_ID_PATTERN = /^imp_[A-Za-z0-9_-]{20,80}$/;
 const COORDINATOR_TTL_SECONDS = 90 * 60;
 const JOB_TTL_MS = 60 * 60 * 1000;
+const DEFAULT_HASH_COOLDOWN_MS = 10 * 60 * 1000;
+const DEFAULT_IP_COOLDOWN_MS = 60 * 1000;
 const SCHEDULED_CLEANUP_INTERVAL_MS = 10 * 60 * 1000;
 const DEFAULT_POLL_MS = 2000;
 const DEFAULT_BASELINE_REQUEST_CAP = 45;
 const DEFAULT_MUSEUM_MAX_PAGES_PER_CHARACTER = 8;
-export const TERMINAL_STATUS_CACHE_CONTROL = "public, max-age=15, s-maxage=30, stale-while-revalidate=60";
+const WEB_VITAL_RETENTION_MS = 60 * 24 * 60 * 60 * 1000;
+const USAGE_EVENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+const TELEMETRY_PRUNE_BATCH_SIZE = 200;
+const PROGRESS_WRITE_INTERVAL_REQUESTS = 3;
+const PROGRESS_WRITE_INTERVAL_MS = 10000;
+export const TERMINAL_STATUS_CACHE_CONTROL = "private, max-age=15";
 export const NOT_FOUND_STATUS_CACHE_CONTROL = "public, max-age=5, s-maxage=10";
 const RATE_LIMIT_COUNTER_RETENTION_MS = 2 * 60 * 60 * 1000;
 export const STALE_RUNNING_JOB_TIMEOUT_MS = 180000;
@@ -2021,6 +2030,33 @@ async function handleStartImport(request, env, cors, ctx = {}) {
   const hashFingerprint = await fingerprint(characterHash, env.IMPORT_SIGNING_SECRET);
 
   const forceRefresh = payload.forceRefresh === true;
+  const includeVisibleAlts = payload.includeVisibleAlts !== false;
+  const includeMuseum = payload.includeMuseum !== false;
+  const knownMuseums = sanitizeKnownMuseums(payload.knownMuseums);
+
+  const jobOptionsCoverRequest = (rawOptions) => {
+    const parsed = safeParseJson(rawOptions) || {};
+    if (includeVisibleAlts && parsed.includeVisibleAlts === false) return false;
+    if (includeMuseum && parsed.includeMuseum === false) return false;
+    return true;
+  };
+
+  const cachedResultSatisfiesRequest = (parsedResult) => {
+    if (!parsedResult || !Array.isArray(parsedResult.characters) || !parsedResult.characters.length) return false;
+    return parsedResult.characters.every((entry) => {
+      const m = entry?.draft?.museum;
+      if (!m || m.status !== "unchanged") return true;
+      const tail = cleanString(m.sourceHashTail, 12).toLowerCase();
+      const known = tail ? knownMuseums[tail] : null;
+      return Boolean(
+        known &&
+        m.endpointUpdatedAt &&
+        known.endpointUpdatedAt === m.endpointUpdatedAt &&
+        Number(known.total) === Number(m.pagination?.total) &&
+        Number(known.lastPage) === Number(m.pagination?.lastPage),
+      );
+    });
+  };
 
   if (env.TURNSTILE_SECRET_KEY) {
     const turnstileResult = await verifyTurnstile(env, payload.turnstileToken, request);
@@ -2044,16 +2080,22 @@ async function handleStartImport(request, env, cors, ctx = {}) {
     const cacheTtlMs = readPositiveInt(env.IMPORT_CACHE_TTL_MS, 30 * 60 * 1000);
     const cacheThreshold = new Date(now.getTime() - cacheTtlMs).toISOString();
 
-    const cachedJob = await env.DB.prepare(`
-      SELECT id, status, result_json, request_count, created_at, updated_at, expires_at
+    const cachedRows = await env.DB.prepare(`
+      SELECT id, status, result_json, request_count, requested_options_json, created_at, updated_at, expires_at
       FROM import_jobs
       WHERE target_hash_fingerprint = ?
         AND status = 'complete'
         AND updated_at >= ?
         AND expires_at > ?
       ORDER BY updated_at DESC
-      LIMIT 1
-    `).bind(hashFingerprint, cacheThreshold, now.toISOString()).first();
+      LIMIT 10
+    `).bind(hashFingerprint, cacheThreshold, now.toISOString()).all();
+
+    const cachedJob = (cachedRows?.results || []).find((row) => {
+      if (!row || !row.result_json || !jobOptionsCoverRequest(row.requested_options_json)) return false;
+      const parsed = safeParseJson(row.result_json);
+      return cachedResultSatisfiesRequest(parsed);
+    });
 
     if (cachedJob && cachedJob.result_json) {
       const parsedResult = safeParseJson(cachedJob.result_json);
@@ -2082,13 +2124,17 @@ async function handleStartImport(request, env, cors, ctx = {}) {
     }
   }
 
-  const existingJob = await env.DB.prepare(`
-    SELECT id, status
+  const existingJobs = await env.DB.prepare(`
+    SELECT id, status, requested_options_json
     FROM import_jobs
     WHERE target_hash_fingerprint = ? AND status IN ('queued', 'running', 'waiting_for_budget') AND expires_at > ?
     ORDER BY created_at DESC
-    LIMIT 1
-  `).bind(hashFingerprint, now.toISOString()).first();
+    LIMIT 10
+  `).bind(hashFingerprint, now.toISOString()).all();
+
+  const existingJob = (existingJobs?.results || []).find(
+    (row) => row && jobOptionsCoverRequest(row.requested_options_json),
+  );
 
   if (existingJob) {
     if (typeof ctx?.waitUntil === "function") {
@@ -2154,10 +2200,12 @@ async function handleStartImport(request, env, cors, ctx = {}) {
   const requestCap = readPositiveInt(env.IMPORT_BASELINE_REQUEST_CAP, DEFAULT_BASELINE_REQUEST_CAP);
   const options = {
     baselineOnly: true,
-    includeVisibleAlts: payload.includeVisibleAlts !== false,
-    includeMuseum: payload.includeMuseum !== false,
+    includeVisibleAlts,
+    includeMuseum,
     includeEffects: false,
     includeCurrentAction: false,
+    forceRefresh: forceRefresh || undefined,
+    ...(Object.keys(knownMuseums).length ? { knownMuseums } : {}),
     requestCap,
     museumMaxPagesPerCharacter: readPositiveInt(env.IMPORT_MUSEUM_MAX_PAGES_PER_CHARACTER, DEFAULT_MUSEUM_MAX_PAGES_PER_CHARACTER),
   };
@@ -2178,6 +2226,12 @@ async function handleStartImport(request, env, cors, ctx = {}) {
     now.toISOString(),
     expiresAt,
   ).run();
+
+  if (forceRefresh) {
+    // Only apply short IP burst guard on enqueue; hash cooldown starts after a completed refresh.
+    const ipCooldownMs = readPositiveInt(env.IMPORT_IP_COOLDOWN_MS, DEFAULT_IP_COOLDOWN_MS);
+    await setCooldown(env, "ip", requesterFingerprint, ipCooldownMs, "Please wait a moment before starting another forced refresh.");
+  }
 
   await recordImportEvent(env, {
     eventType: "queued",
@@ -2248,7 +2302,7 @@ async function handleImportStatus(first, second, third, fourth, fifth) {
 
   const row = await env.DB.prepare(`
     SELECT id, status, result_json, request_count, retry_count, error_code, error_message,
-           budget_mode, created_at, updated_at, expires_at,
+           budget_mode, requested_options_json, created_at, updated_at, expires_at,
            current_step, step_status, step_data_json, lease_expires_at, lease_token
     FROM import_jobs
     WHERE id = ?
@@ -2340,6 +2394,11 @@ async function handleImportStatus(first, second, third, fourth, fifth) {
   const retryAfterMs = cooldown
     ? Math.max(10000, new Date(cooldown.until_at).getTime() - Date.now())
     : null;
+  const requestedOptions = safeParseJson(row.requested_options_json) || {};
+  const jobRequestCap = readPositiveInt(
+    requestedOptions.requestCap,
+    readPositiveInt(env.IMPORT_BASELINE_REQUEST_CAP, DEFAULT_BASELINE_REQUEST_CAP),
+  );
 
   return json({
     jobId,
@@ -2349,14 +2408,14 @@ async function handleImportStatus(first, second, third, fourth, fifth) {
     budgetMode: budget.mode,
     progress: {
       current: Number(row.request_count || 0),
-      total: readPositiveInt(env.IMPORT_BASELINE_REQUEST_CAP, DEFAULT_BASELINE_REQUEST_CAP),
+      total: jobRequestCap,
       label: importProgressLabel(row.status, budget, currentStep, stepLabel),
       step: currentStep,
       stepIndex: stepMeta.index,
       stepTotal: stepMeta.total,
       stepLabel,
       estimatedRemainingMs: estimateImportDurationMs(
-        Math.max(0, readPositiveInt(env.IMPORT_BASELINE_REQUEST_CAP, DEFAULT_BASELINE_REQUEST_CAP) - Number(row.request_count || 0)),
+        Math.max(0, jobRequestCap - Number(row.request_count || 0)),
         env,
         budget,
       ),
@@ -2400,7 +2459,8 @@ function importProgressLabel(status, budget = null, currentStep = null, stepLabe
 export async function importBudgetMode(env) {
   const stateList = await readCoordinatorStates(env);
   if (stateList.some((state) => state.active && !isExpiredIso(state.expiresAt))) {
-    return { mode: "github-active", requestsPerMinute: 6, pollAfterMs: 10000 };
+    // Shared scraper uses ~60 req/min on an 80 req/min key; 12 req/min keeps 8 req/min margin.
+    return { mode: "github-active", requestsPerMinute: 12, pollAfterMs: 6000 };
   }
   return { mode: "github-idle", requestsPerMinute: 35, pollAfterMs: DEFAULT_POLL_MS };
 }
@@ -2450,7 +2510,7 @@ export async function processNextImportJob(env, options = {}) {
   const nowIso = new Date().toISOString();
 
   const runningJob = await env.DB.prepare(`
-    SELECT id
+    SELECT id, lease_expires_at
     FROM import_jobs
     WHERE status = 'running' AND expires_at > ?
     ORDER BY updated_at DESC
@@ -2458,11 +2518,26 @@ export async function processNextImportJob(env, options = {}) {
   `).bind(nowIso).first();
 
   if (runningJob) {
-    return {
-      status: "busy",
-      activeJobId: runningJob.id,
-      pollAfterMs: budget.pollAfterMs,
-    };
+    const leaseActive = Boolean(runningJob.lease_expires_at && runningJob.lease_expires_at > nowIso);
+    if (leaseActive) {
+      return {
+        status: "busy",
+        activeJobId: runningJob.id,
+        pollAfterMs: budget.pollAfterMs,
+      };
+    }
+    if (options.singleStep) {
+      return await advanceJobStep(env, runningJob.id, options);
+    }
+    let lastResult = null;
+    const maxSteps = 15;
+    for (let i = 0; i < maxSteps; i++) {
+      lastResult = await advanceJobStep(env, runningJob.id, options);
+      if (!lastResult || lastResult.status === "complete" || lastResult.status === "failed" || lastResult.status === "waiting_for_budget" || lastResult.status === "cooling_down" || lastResult.busy) {
+        break;
+      }
+    }
+    return lastResult || { status: "idle" };
   }
 
   const job = await env.DB.prepare(`
@@ -2606,6 +2681,7 @@ async function executeStepRootBaseline(job, stepData, requestedOptions, env, bud
     requestCap,
     delayMs,
     jobId: job.id,
+    leaseToken,
   });
 
   const visibleAlts = includeVisibleAlts ? extractVisibleAlts(root.charactersPayload) : [];
@@ -2687,9 +2763,11 @@ async function executeStepAccountMuseum(job, stepData, requestedOptions, env, bu
 
   const museumResult = await fetchCharacterMuseum(characterHash, importedAt, env, tracker, {
     museumMaxPagesPerCharacter: museumMaxPages,
+    knownMuseums: requestedOptions.knownMuseums,
     requestCap,
     delayMs,
     jobId: job.id,
+    leaseToken,
   }, "");
 
   const updatedStepData = {
@@ -2757,26 +2835,74 @@ async function executeStepAltCharacters(job, stepData, requestedOptions, env, bu
   // Process slice: in test/0-delay mode process all; otherwise 1 alt per slice to remain safely within the 25s lease window
   const sliceSize = delayMs === 0 ? visibleAlts.length : 1;
   const endIndex = Math.min(visibleAlts.length, currentIndex + sliceSize);
+  let hitRequestCap = false;
+  let completedThisSlice = 0;
 
   while (currentIndex < endIndex) {
+    if (tracker.requestCount >= requestCap) {
+      hitRequestCap = true;
+      break;
+    }
+    const altIndexBefore = currentIndex;
     const alt = visibleAlts[currentIndex];
     currentIndex += 1;
     const altHash = cleanString(alt?.hashed_id || alt?.hash || alt?.hashedId, 100);
     if (!HASH_PATTERN.test(altHash) || altHash === stepData.rootHash) continue;
 
-    // Fetch alt baseline and personal museum directly for this alt
-    const imported = await fetchCharacterBaseline(altHash, "visible_alt", importedAt, env, tracker, {
-      includeCharacters: false,
-      includeMuseum,
-      museumMaxPagesPerCharacter: museumMaxPages,
-      requestCap,
-      delayMs,
-      jobId: job.id,
-    });
-    completedAlts.push({ role: "visible_alt", draft: imported.draft });
+    try {
+      // Fetch alt baseline and personal museum directly for this alt
+      const imported = await fetchCharacterBaseline(altHash, "visible_alt", importedAt, env, tracker, {
+        includeCharacters: false,
+        includeMuseum,
+        museumMaxPagesPerCharacter: museumMaxPages,
+        knownMuseums: requestedOptions.knownMuseums,
+        requestCap,
+        delayMs,
+        jobId: job.id,
+        leaseToken,
+      });
+      completedAlts.push({ role: "visible_alt", draft: imported.draft });
+      completedThisSlice += 1;
+    } catch (error) {
+      if (error?.code === "request_cap_reached") {
+        hitRequestCap = true;
+        break;
+      }
+      if (error?.code === "rate_limited" && completedThisSlice > 0) {
+        const checkpointData = {
+          ...stepData,
+          completedAlts,
+          currentAltIndex: altIndexBefore,
+          warnings,
+          stepDurationsMs: {
+            ...(stepData.stepDurationsMs || {}),
+            alt_characters: (stepData.stepDurationsMs?.alt_characters || 0) + (Date.now() - stepStart),
+          },
+          requestCount: tracker.requestCount,
+        };
+        await env.DB.prepare(`
+          UPDATE import_jobs
+          SET step_data_json = ?,
+              request_count = ?,
+              updated_at = ?
+          WHERE id = ? AND lease_token = ?
+        `).bind(
+          JSON.stringify(checkpointData),
+          tracker.requestCount,
+          new Date().toISOString(),
+          job.id,
+          leaseToken,
+        ).run();
+      }
+      throw error;
+    }
   }
 
-  const isAllAltsDone = currentIndex >= visibleAlts.length;
+  if (hitRequestCap) {
+    warnings.push("Remaining visible alt(s) skipped after reaching the safe request cap.");
+  }
+
+  const isAllAltsDone = hitRequestCap || currentIndex >= visibleAlts.length;
   const nextStep = isAllAltsDone ? IMPORT_STEPS.FINAL_ASSEMBLY : IMPORT_STEPS.ALT_CHARACTERS;
 
   const updatedStepData = {
@@ -2850,6 +2976,7 @@ async function executeStepFinalAssembly(job, stepData, requestedOptions, env, bu
   for (const alt of (stepData.completedAlts || [])) {
     characters.push({ role: alt.role || "visible_alt", draft: { ...alt.draft } });
   }
+  characters.sort(compareCharactersByAgeAndId);
 
   const finalStepDurations = {
     ...(stepData.stepDurationsMs || {}),
@@ -2874,6 +3001,7 @@ async function executeStepFinalAssembly(job, stepData, requestedOptions, env, bu
         step_status = 'complete',
         current_step = 'final_assembly',
         result_json = ?,
+        step_data_json = NULL,
         request_count = ?,
         retry_count = ?,
         lease_expires_at = NULL,
@@ -2890,6 +3018,11 @@ async function executeStepFinalAssembly(job, stepData, requestedOptions, env, bu
     job.id,
     leaseToken,
   ).run();
+
+  if (requestedOptions.forceRefresh) {
+    const hashCooldownMs = readPositiveInt(env.IMPORT_HASH_COOLDOWN_MS, DEFAULT_HASH_COOLDOWN_MS);
+    await setCooldown(env, "hash", job.target_hash_fingerprint, hashCooldownMs, "This character was refreshed recently. Try again shortly.");
+  }
 
   await recordImportEvent(env, {
     eventType: "complete",
@@ -3003,21 +3136,6 @@ async function handleStepFailure(job, error, env, budget, leaseToken) {
   return { status: "failed", jobId: job.id, code };
 }
 
-async function importCharacterTree(rootHash, options, env, jobId, budget) {
-  // Provided for backward-compatibility with direct callers if any
-  return {
-    requestCount: 0,
-    retryCount: 0,
-    publicResult: {
-      rootHashTail: rootHash.slice(-12),
-      requestCount: 0,
-      durationMs: 0,
-      characters: [],
-      warnings: [],
-    },
-  };
-}
-
 async function fetchCharacterBaseline(hash, role, importedAt, env, tracker, options) {
   const sections = {};
   const missingOrPrivate = [];
@@ -3072,6 +3190,26 @@ async function fetchCharacterBaseline(hash, role, importedAt, env, tracker, opti
   return { draft, charactersPayload };
 }
 
+function sanitizeKnownMuseums(input) {
+  if (!isPlainObject(input)) return {};
+  const result = {};
+  let count = 0;
+  for (const [rawTail, value] of Object.entries(input)) {
+    if (count >= 10) break;
+    const tail = cleanString(rawTail, 12).toLowerCase();
+    if (!/^[a-z0-9_-]{4,12}$/.test(tail) || !isPlainObject(value)) continue;
+    const endpointUpdatedAt = cleanDate(value.endpointUpdatedAt);
+    const total = Math.floor(Number(value.total));
+    const lastPage = Math.floor(Number(value.lastPage));
+    if (!endpointUpdatedAt || !Number.isFinite(total) || total <= 0 || !Number.isFinite(lastPage) || lastPage <= 1) {
+      continue;
+    }
+    result[tail] = { endpointUpdatedAt, total, lastPage };
+    count += 1;
+  }
+  return result;
+}
+
 async function fetchCharacterMuseum(hash, importedAt, env, tracker, options, prefix) {
   const maxPages = readPositiveInt(options.museumMaxPagesPerCharacter, DEFAULT_MUSEUM_MAX_PAGES_PER_CHARACTER);
   const first = await fetchIdleMmoSection(hash, "museum", env, tracker, options, { page: 1 });
@@ -3092,6 +3230,40 @@ async function fetchCharacterMuseum(hash, importedAt, env, tracker, options, pre
   }
 
   const firstPage = parseMuseumEndpointPage(first.data);
+  const endpointUpdatedAt = cleanDate(first.data?.endpoint_updates_at);
+  const tail = hash.slice(-12);
+  const known = isPlainObject(options.knownMuseums) ? options.knownMuseums[tail.toLowerCase()] : null;
+  if (
+    known &&
+    endpointUpdatedAt &&
+    firstPage.lastPage > 1 &&
+    known.endpointUpdatedAt === endpointUpdatedAt &&
+    Number(known.total) === firstPage.total &&
+    Number(known.lastPage) === firstPage.lastPage
+  ) {
+    return {
+      missingOrPrivate: [],
+      snapshot: {
+        status: "unchanged",
+        sourceHashTail: tail,
+        importedAt,
+        endpointUpdatedAt,
+        pageCount: 1,
+        itemCount: firstPage.total,
+        pagination: {
+          currentPage: 1,
+          lastPage: firstPage.lastPage,
+          perPage: firstPage.perPage,
+          total: firstPage.total,
+          fetchedPages: [1],
+          failedPages: [],
+        },
+        missingOrPrivate: [],
+        items: [],
+      },
+    };
+  }
+
   const items = [...firstPage.items];
   const fetchedPages = [firstPage.currentPage];
   const failedPages = [];
@@ -3118,9 +3290,9 @@ async function fetchCharacterMuseum(hash, importedAt, env, tracker, options, pre
     missingOrPrivate,
     snapshot: {
       status,
-      sourceHashTail: hash.slice(-12),
+      sourceHashTail: tail,
       importedAt,
-      endpointUpdatedAt: cleanDate(first.data?.endpoint_updates_at),
+      endpointUpdatedAt,
       pageCount: fetchedPages.length,
       itemCount: items.length,
       pagination: {
@@ -3148,7 +3320,15 @@ async function fetchIdleMmoSection(hash, section, env, tracker, options, query =
   }
 
   tracker.requestCount += 1;
-  await updateJobProgress(env, options.jobId, tracker.requestCount);
+  const nowMs = Date.now();
+  const isFirstWrite = tracker.lastProgressWriteAtMs === undefined;
+  const requestsSinceWrite = tracker.requestCount - Number(tracker.lastProgressWrittenCount || 0);
+  const msSinceWrite = isFirstWrite ? Infinity : nowMs - tracker.lastProgressWriteAtMs;
+  if (isFirstWrite || requestsSinceWrite >= PROGRESS_WRITE_INTERVAL_REQUESTS || msSinceWrite >= PROGRESS_WRITE_INTERVAL_MS) {
+    tracker.lastProgressWriteAtMs = nowMs;
+    tracker.lastProgressWrittenCount = tracker.requestCount;
+    await updateJobProgress(env, options.jobId, tracker.requestCount, options.leaseToken);
+  }
 
   const url = new URL(`${BASE_URL}/character/${encodeURIComponent(hash)}/${section}`);
   if (query && typeof query === "object") {
@@ -3179,20 +3359,23 @@ async function fetchIdleMmoSection(hash, section, env, tracker, options, query =
   return { ok: true, data: await response.json() };
 }
 
-async function updateJobProgress(env, jobId, requestCount) {
+async function updateJobProgress(env, jobId, requestCount, leaseToken = null) {
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  if (leaseToken) {
+    const leaseExpiresAt = new Date(now + STEP_LEASE_MS).toISOString();
+    await env.DB.prepare(`
+      UPDATE import_jobs
+      SET request_count = ?, lease_expires_at = ?, updated_at = ?
+      WHERE id = ? AND lease_token = ?
+    `).bind(requestCount, leaseExpiresAt, nowIso, jobId, leaseToken).run();
+    return;
+  }
   await env.DB.prepare(`
     UPDATE import_jobs
     SET request_count = ?, updated_at = ?
     WHERE id = ?
-  `).bind(requestCount, new Date().toISOString(), jobId).run();
-}
-
-async function markJob(jobId, env, patch) {
-  await env.DB.prepare(`
-    UPDATE import_jobs
-    SET status = ?, budget_mode = ?, updated_at = ?
-    WHERE id = ?
-  `).bind(patch.status, patch.budgetMode || "unknown", new Date().toISOString(), jobId).run();
+  `).bind(requestCount, nowIso, jobId).run();
 }
 
 async function setCooldown(env, scope, key, durationMs, reason) {
@@ -3304,6 +3487,14 @@ async function cleanExpiredRows(env) {
     .bind(new Date(Date.now() - RATE_LIMIT_COUNTER_RETENTION_MS).toISOString())
     .run()
     .catch(() => null);
+  const vitalsCutoff = new Date(Date.now() - WEB_VITAL_RETENTION_MS).toISOString();
+  const usageCutoff = new Date(Date.now() - USAGE_EVENT_RETENTION_MS).toISOString();
+  await env.DB.prepare(
+    "DELETE FROM web_vital_events WHERE id IN (SELECT id FROM web_vital_events WHERE created_at <= ? LIMIT ?)",
+  ).bind(vitalsCutoff, TELEMETRY_PRUNE_BATCH_SIZE).run().catch(() => null);
+  await env.DB.prepare(
+    "DELETE FROM usage_events WHERE id IN (SELECT id FROM usage_events WHERE created_at <= ? LIMIT ?)",
+  ).bind(usageCutoff, TELEMETRY_PRUNE_BATCH_SIZE).run().catch(() => null);
   cleanupTelemetryRateLimits(env?.__telemetryRateLimits || TELEMETRY_RATE_LIMITS);
 }
 
@@ -3349,7 +3540,25 @@ function publicImportErrorMessage(code) {
   return "Profile import failed. Try again shortly.";
 }
 
+function compareCharactersByAgeAndId(a, b) {
+  const aCreated = Date.parse(a?.created_at || a?.draft?.importSource?.characterCreatedAt || "");
+  const bCreated = Date.parse(b?.created_at || b?.draft?.importSource?.characterCreatedAt || "");
+  const aHasDate = Number.isFinite(aCreated);
+  const bHasDate = Number.isFinite(bCreated);
+  if (aHasDate && bHasDate && aCreated !== bCreated) return aCreated - bCreated;
+
+  const aId = Number(a?.id ?? a?.draft?.importSource?.characterId);
+  const bId = Number(b?.id ?? b?.draft?.importSource?.characterId);
+  const aHasId = Number.isFinite(aId) && aId > 0;
+  const bHasId = Number.isFinite(bId) && bId > 0;
+  if (aHasId && bHasId && aId !== bId) return aId - bId;
+
+  if (aHasDate !== bHasDate) return aHasDate ? -1 : 1;
+  if (aHasId !== bHasId) return aHasId ? -1 : 1;
+  return 0;
+}
+
 function extractVisibleAlts(payload) {
   const characters = isPlainObject(payload) && Array.isArray(payload.characters) ? payload.characters : [];
-  return characters.filter(isPlainObject);
+  return characters.filter(isPlainObject).sort(compareCharactersByAgeAndId);
 }

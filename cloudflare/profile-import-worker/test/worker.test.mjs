@@ -247,6 +247,28 @@ class MemoryD1 {
         if (budget.updated_at <= updatedBefore) this.minuteBudgets.delete(key);
       }
     }
+    if (sql.includes("DELETE FROM web_vital_events")) {
+      const [cutoff, limit] = args;
+      let removed = 0;
+      for (const [id, row] of this.webVitalEvents) {
+        if (removed >= Number(limit || Infinity)) break;
+        if (row.created_at <= cutoff) {
+          this.webVitalEvents.delete(id);
+          removed += 1;
+        }
+      }
+    }
+    if (sql.includes("DELETE FROM usage_events")) {
+      const [cutoff, limit] = args;
+      let removed = 0;
+      for (const [id, row] of this.usageEvents) {
+        if (removed >= Number(limit || Infinity)) break;
+        if (row.created_at <= cutoff) {
+          this.usageEvents.delete(id);
+          removed += 1;
+        }
+      }
+    }
     if (sql.includes("UPDATE import_jobs") && sql.includes("SET step_status = 'running'")) {
       const [leaseExpiresAt, leaseToken, budgetMode, updatedAt, id, nowIso] = args;
       const job = this.jobs.get(id);
@@ -290,6 +312,7 @@ class MemoryD1 {
             step_status: "complete",
             current_step: "final_assembly",
             result_json: resultJson,
+            step_data_json: null,
             request_count: requestCount,
             retry_count: retryCount,
             lease_expires_at: null,
@@ -388,7 +411,31 @@ class MemoryD1 {
       }
       return { success: true, changes: 0, meta: { changes: 0 } };
     }
+    if (sql.includes("UPDATE import_jobs") && sql.includes("SET step_data_json = ?")) {
+      const [stepDataJson, requestCount, updatedAt, id, leaseToken] = args;
+      const job = this.jobs.get(id);
+      if (job && (!leaseToken || job.lease_token === leaseToken)) {
+        job.step_data_json = stepDataJson;
+        job.request_count = requestCount;
+        job.updated_at = updatedAt;
+        return { success: true, changes: 1, meta: { changes: 1 } };
+      }
+      return { success: true, changes: 0, meta: { changes: 0 } };
+    }
     if (sql.includes("UPDATE import_jobs") && sql.includes("SET request_count = ?")) {
+      if (sql.includes("lease_expires_at = ?")) {
+        const [requestCount, leaseExpiresAt, updatedAt, id, leaseToken] = args;
+        const job = this.jobs.get(id);
+        if (job && (!leaseToken || job.lease_token === leaseToken)) {
+          Object.assign(job, {
+            request_count: requestCount,
+            lease_expires_at: leaseExpiresAt,
+            updated_at: updatedAt,
+          });
+          return { success: true, changes: 1, meta: { changes: 1 } };
+        }
+        return { success: true, changes: 0, meta: { changes: 0 } };
+      }
       const [requestCount, updatedAt, id] = args;
       const job = this.jobs.get(id);
       if (job) {
@@ -747,6 +794,33 @@ class MemoryD1 {
     return null;
   }
   async all(sql, args) {
+    if (sql.includes("target_hash_fingerprint = ?") && sql.includes("status = 'complete'")) {
+      const [fingerprint, cacheThreshold, now] = args;
+      return {
+        results: Array.from(this.jobs.values())
+          .filter((job) =>
+            job.target_hash_fingerprint === fingerprint &&
+            job.status === "complete" &&
+            job.updated_at >= cacheThreshold &&
+            job.expires_at > now
+          )
+          .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+          .slice(0, 10),
+      };
+    }
+    if (sql.includes("target_hash_fingerprint = ?")) {
+      const [fingerprint, now] = args;
+      return {
+        results: Array.from(this.jobs.values())
+          .filter((job) =>
+            job.target_hash_fingerprint === fingerprint &&
+            ["queued", "running", "waiting_for_budget"].includes(job.status) &&
+            job.expires_at > now
+          )
+          .sort((a, b) => b.created_at.localeCompare(a.created_at))
+          .slice(0, 10),
+      };
+    }
     if (sql.includes("FROM web_vital_events") && sql.includes("GROUP BY metric_name") && !sql.includes("path")) {
       const [createdAfter] = args;
       const grouped = new Map();
@@ -1584,7 +1658,9 @@ async function json(response) {
   }), e);
   const secondBody = await json(second);
   assert.equal(second.status, 202);
-  e.DB.jobs.get(firstBody.jobId).status = "running";
+  const runningJob = e.DB.jobs.get(firstBody.jobId);
+  runningJob.status = "running";
+  runningJob.lease_expires_at = new Date(Date.now() + 25000).toISOString();
 
   const process = await handleRequest(new Request("https://worker.test/internal/process-next", {
     method: "POST",
@@ -2040,7 +2116,9 @@ async function json(response) {
   assert.equal(first.status, 202);
 
   // Transition first job to running (so queue.running = 1 >= maxConcurrent)
-  e.DB.jobs.get(firstBody.jobId).status = "running";
+  const runningJob = e.DB.jobs.get(firstBody.jobId);
+  runningJob.status = "running";
+  runningJob.lease_expires_at = new Date(Date.now() + 25000).toISOString();
 
   // Second job must be admitted as queued (pending = 1 < maxPending = 2)
   const second = await handleRequest(new Request("https://worker.test/profile-import/start", {
@@ -2129,7 +2207,9 @@ async function json(response) {
   assert.equal(dupeDispatched, true);
 
   // Duplicate request while job is running
-  e.DB.jobs.get(firstBody.jobId).status = "running";
+  const runningJob = e.DB.jobs.get(firstBody.jobId);
+  runningJob.status = "running";
+  runningJob.lease_expires_at = new Date(Date.now() + 25000).toISOString();
   const duplicateRunning = await handleRequest(new Request("https://worker.test/profile-import/start", {
     method: "POST",
     headers: {
@@ -2191,6 +2271,7 @@ async function json(response) {
   e.DB.jobs.set(activeRunningJobId, {
     id: activeRunningJobId,
     status: "running",
+    lease_expires_at: new Date(Date.now() + 25 * 1000).toISOString(),
     target_hash_encrypted: "test_enc2",
     target_hash_fingerprint: "active_fp",
     requester_fingerprint: "active_req",
@@ -2576,8 +2657,8 @@ async function json(response) {
   }));
   const activeBudget = await importBudgetMode(e);
   assert.equal(activeBudget.mode, "github-active");
-  assert.equal(activeBudget.requestsPerMinute, 6);
-  assert.equal(activeBudget.pollAfterMs, 10000);
+  assert.equal(activeBudget.requestsPerMinute, 12);
+  assert.equal(activeBudget.pollAfterMs, 6000);
 
   // 3. When coordinator KV has an active but EXPIRED scraper run, must default to "github-idle"
   await e.ZENITH_COORDINATOR.put("idlemmo-api-job:github-actions:update_data", JSON.stringify({
@@ -4145,6 +4226,47 @@ async function json(response) {
   assert.equal(forceRefreshBody.status, "queued");
   assert.notEqual(forceRefreshBody.jobId, completedJobId, "Force refresh must queue a new job");
   assert.equal(e.DB.jobs.size, initialJobCount + 1, "Force refresh must create a new queued job in D1");
+
+  // Complete the forced job via final_assembly so deferred hash cooldown is applied cleanly
+  const forcedRow = e.DB.jobs.get(forceRefreshBody.jobId);
+  forcedRow.current_step = "final_assembly";
+  forcedRow.step_status = "pending";
+  forcedRow.step_data_json = JSON.stringify({
+    rootHash: characterHash,
+    rootDraft: { name: "Cached Knight", importSource: { mode: "imported", importedSections: ["information"], missingOrPrivate: [] } },
+    completedAlts: [],
+    warnings: [],
+  });
+  await processNextImportJob(e);
+
+  // Second forced refresh for the same character hash within 10 min must be blocked with 429 + retryAfterMs
+  const repeatHashRes = await handleRequest(new Request("https://worker.test/profile-import/start", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "https://zenith.example",
+      "cf-connecting-ip": "203.0.113.152",
+    },
+    body: JSON.stringify({ characterHash, forceRefresh: true }),
+  }), e);
+  assert.equal(repeatHashRes.status, 429, "Repeat forced refresh on same hash must trigger hash cooldown");
+  const repeatHashBody = await json(repeatHashRes);
+  assert.equal(repeatHashBody.error?.code, "cooldown");
+  assert.ok(repeatHashBody.retryAfterMs > 60_000, "Hash cooldown should be several minutes");
+
+  // Forced refresh for a different hash from the same IP within 60s must be blocked with 429
+  const repeatIpRes = await handleRequest(new Request("https://worker.test/profile-import/start", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "https://zenith.example",
+      "cf-connecting-ip": "203.0.113.151",
+    },
+    body: JSON.stringify({ characterHash: "DifferentAltHash9876", forceRefresh: true }),
+  }), e);
+  assert.equal(repeatIpRes.status, 429, "Repeat forced refresh from same IP within 60s must trigger IP cooldown");
+  const repeatIpBody = await json(repeatIpRes);
+  assert.equal(repeatIpBody.error?.code, "cooldown");
 }
 
 // Verify Worker profile normalization extracts boosts.barteringLevel (capped at 100) from character.skills.bartering
@@ -4252,6 +4374,262 @@ async function json(response) {
   }), e));
   assert.equal(finalStats.totalUnwraps, 1);
   assert.equal(finalStats.totalFinishers, 2);
+}
+
+{
+  // 8. Phase 3 Audit Regressions (owner markers, option-keyed cache, cap fallback, deferred cooldown, lease renewal, step_data_json clear)
+  assert.equal(TERMINAL_STATUS_CACHE_CONTROL, "private, max-age=15");
+
+  const tagged = normalizeIdleMmoProfileImport({
+    hash: "VM29l7kQZZ0JbQ80q6WD",
+    information: {
+      character: { id: 246869, name: "Saqr", class: "ANGLER", total_level: 2100 },
+    },
+    metrics: {
+      endpoint_updates_at: "2026-12-30T10:00:00Z",
+      metrics: {
+        forge_lessons: { total_experience: 2575, total_time: 4888178, items_consumed: 240 },
+        shrine: { gold_contribution: 86361, token_contribution: 6 },
+      },
+    },
+    importedAt: "2026-12-30T10:05:00.000Z",
+  });
+  assert.equal(tagged.metricsSnapshot?.sourceCharacterId, 246869);
+  assert.equal(tagged.metricsSnapshot?.sourceHashTail, "ZZ0JbQ80q6WD");
+  assert.ok(tagged.metricsSnapshot?.sourceHashDigest);
+  assert.equal(tagged.metricsSnapshot?.categories?.forge_lessons?.items_consumed, 240);
+  assert.equal(tagged.metricsSnapshot?.categories?.shrine?.token_contribution, 6);
+
+  // Cache hit must NOT reuse a narrower job (includeVisibleAlts: false) for a full request (includeVisibleAlts: true)
+  const eCache = env();
+  const narrowStart = await handleRequest(new Request("https://worker.test/profile-import/start", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "https://zenith.example", "cf-connecting-ip": "203.0.113.91" },
+    body: JSON.stringify({ characterHash: "CacheScopeHash000001", includeVisibleAlts: false, includeMuseum: false }),
+  }), eCache);
+  const narrowBody = await json(narrowStart);
+  assert.equal(narrowStart.status, 202);
+  const narrowJob = eCache.DB.jobs.get(narrowBody.jobId);
+  narrowJob.status = "complete";
+  narrowJob.result_json = JSON.stringify({ characters: [{ role: "root", draft: { name: "OnlyRoot" } }] });
+  narrowJob.updated_at = new Date().toISOString();
+
+  const fullStart = await handleRequest(new Request("https://worker.test/profile-import/start", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "https://zenith.example", "cf-connecting-ip": "203.0.113.92" },
+    body: JSON.stringify({ characterHash: "CacheScopeHash000001", includeVisibleAlts: true, includeMuseum: true }),
+  }), eCache);
+  const fullBody = await json(fullStart);
+  assert.equal(fullStart.status, 202, "Full import must not reuse narrow cached job");
+  assert.notEqual(fullBody.jobId, narrowBody.jobId);
+
+  // Status progress.total must reflect per-job requestedOptions.requestCap
+  eCache.DB.jobs.get(fullBody.jobId).requested_options_json = JSON.stringify({
+    includeVisibleAlts: true,
+    includeMuseum: true,
+    requestCap: 19,
+  });
+  const statusRes = await handleRequest(new Request(`https://worker.test/profile-import/status/${fullBody.jobId}`), eCache);
+  const statusBody = await json(statusRes);
+  assert.equal(statusBody.progress?.total, 19);
+
+  // forceRefresh sets only IP cooldown on enqueue (not hash cooldown before completion)
+  const eForce = env();
+  const forceRes = await handleRequest(new Request("https://worker.test/profile-import/start", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: "https://zenith.example", "cf-connecting-ip": "203.0.113.93" },
+    body: JSON.stringify({ characterHash: "ForceRefreshHash0001", forceRefresh: true }),
+  }), eForce);
+  assert.equal(forceRes.status, 202);
+  const cooldownScopes = Array.from(eForce.DB.cooldowns.values()).map((c) => c.scope);
+  assert.ok(cooldownScopes.includes("ip"), "forceRefresh must set IP burst cooldown on enqueue");
+  assert.ok(!cooldownScopes.includes("hash"), "forceRefresh must defer hash cooldown until completion");
+
+  // Running job with expired lease recovers via advanceJobStep; cap hit in alt_characters finishes cleanly & clears step_data_json
+  const eCap = env({ IDLEMMO_IMPORT_DELAY_MS: "0", IMPORT_BASELINE_REQUEST_CAP: "5" });
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const href = String(url);
+    if (href.includes("/information")) {
+      return new Response(JSON.stringify({ character: { id: 1, name: "CapRoot", class: "WARRIOR", total_level: 100 } }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (href.includes("/metrics")) {
+      return new Response(JSON.stringify({ metrics: { mining: { items_gathered: 10 } } }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (href.includes("/pets")) {
+      return new Response(JSON.stringify({ pets: [] }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (href.includes("/characters")) {
+      return new Response(JSON.stringify({ characters: [{ hashed_id: "AltHashSkippedCap001" }] }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return new Response(JSON.stringify({ items: [] }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const capStart = await handleRequest(new Request("https://worker.test/profile-import/start", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://zenith.example", "cf-connecting-ip": "203.0.113.94" },
+      body: JSON.stringify({ characterHash: "CapRootHash000000001", includeVisibleAlts: true, includeMuseum: false, forceRefresh: true }),
+    }), eCap);
+    const capJobId = (await json(capStart)).jobId;
+    const capJob = eCap.DB.jobs.get(capJobId);
+    capJob.status = "running";
+    capJob.current_step = "alt_characters";
+    capJob.step_status = "running";
+    capJob.lease_expires_at = new Date(Date.now() - 10_000).toISOString();
+    capJob.request_count = 5;
+    capJob.step_data_json = JSON.stringify({
+      rootHash: "CapRootHash000000001",
+      rootDraft: { name: "CapRoot", importSource: { mode: "imported", importedSections: ["information"], missingOrPrivate: [] } },
+      visibleAlts: [{ hashed_id: "AltHashSkippedCap001" }],
+      completedAlts: [],
+      currentAltIndex: 0,
+      warnings: [],
+    });
+
+    const recovered = await handleRequest(new Request("https://worker.test/internal/process-next", {
+      method: "POST",
+      headers: { authorization: "Bearer coordinator-secret" },
+    }), eCap);
+    const recoveredBody = await json(recovered);
+    assert.equal(recoveredBody.result.status, "complete", "Expired lease job must recover and finish gracefully on request cap");
+    assert.equal(capJob.step_data_json, null, "final_assembly must clear step_data_json");
+    const parsedCapResult = JSON.parse(capJob.result_json);
+    assert.ok((parsedCapResult.warnings || []).some((w) => String(w).toLowerCase().includes("request cap")));
+    const finalScopes = Array.from(eCap.DB.cooldowns.values()).map((c) => c.scope);
+    assert.ok(finalScopes.includes("hash"), "forceRefresh must set hash cooldown upon completion");
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+}
+
+{
+  // 9. Museum page-1 delta reuse, cross-user D1 cache safety, D1 write batching, and telemetry retention
+  const origFetch = globalThis.fetch;
+  let museumPageCalls = 0;
+  const endpointTs = "2026-12-30T12:00:00+00:00";
+  const hash = "MuseumDeltaHash00001";
+  const tail = hash.slice(-12);
+  globalThis.fetch = async (url) => {
+    const href = String(url);
+    if (href.includes("/information")) {
+      return new Response(JSON.stringify({ character: { id: 77, name: "Curator", class: "WARRIOR", total_level: 500 } }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (href.includes("/metrics")) {
+      return new Response(JSON.stringify({ metrics: { mining: { items_gathered: 42 } } }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (href.includes("/pets")) {
+      return new Response(JSON.stringify({ pets: [] }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (href.includes("/museum")) {
+      museumPageCalls += 1;
+      return new Response(JSON.stringify({
+        endpoint_updates_at: endpointTs,
+        items: [{ category: "COLLECTIBLES", id: 1, name: "Relic", quantity: 1 }],
+        pagination: { current_page: href.includes("page=2") ? 2 : 1, last_page: 4, per_page: 25, total: 80 },
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const e = env({ IDLEMMO_IMPORT_DELAY_MS: "0" });
+    const startRes = await handleRequest(new Request("https://worker.test/profile-import/start", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://zenith.example", "cf-connecting-ip": "203.0.113.180" },
+      body: JSON.stringify({
+        characterHash: hash,
+        includeVisibleAlts: false,
+        includeMuseum: true,
+        knownMuseums: { [tail.toLowerCase()]: { endpointUpdatedAt: endpointTs, total: 80, lastPage: 4 } },
+      }),
+    }), e);
+    const jobId = (await json(startRes)).jobId;
+    const processed = await handleRequest(new Request("https://worker.test/internal/process-next", {
+      method: "POST",
+      headers: { authorization: "Bearer coordinator-secret" },
+    }), e);
+    const processedBody = await json(processed);
+    assert.equal(processedBody.result.status, "complete");
+    assert.equal(museumPageCalls, 1, "Unchanged museum must check page 1 only");
+    const savedResult = JSON.parse(e.DB.jobs.get(jobId).result_json);
+    assert.equal(savedResult.characters[0].draft.museum.status, "unchanged");
+
+    // Same user with matching knownMuseums gets a cache hit (0 API calls)
+    const repeatHit = await handleRequest(new Request("https://worker.test/profile-import/start", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://zenith.example", "cf-connecting-ip": "203.0.113.181" },
+      body: JSON.stringify({
+        characterHash: hash,
+        includeVisibleAlts: false,
+        includeMuseum: true,
+        knownMuseums: { [tail.toLowerCase()]: { endpointUpdatedAt: endpointTs, total: 80, lastPage: 4 } },
+      }),
+    }), e);
+    assert.equal(repeatHit.status, 200);
+    assert.equal((await json(repeatHit)).cached, true);
+
+    // Fresh user WITHOUT knownMuseums must NOT receive the 'unchanged' stub from cache
+    const freshMiss = await handleRequest(new Request("https://worker.test/profile-import/start", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://zenith.example", "cf-connecting-ip": "203.0.113.182" },
+      body: JSON.stringify({
+        characterHash: hash,
+        includeVisibleAlts: false,
+        includeMuseum: true,
+      }),
+    }), e);
+    assert.equal(freshMiss.status, 202, "Fresh browser without matching museum must fetch full pages");
+
+    // Museum total change triggers full multi-page fetch (4 pages)
+    museumPageCalls = 0;
+    const changedRes = await handleRequest(new Request("https://worker.test/profile-import/start", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "https://zenith.example", "cf-connecting-ip": "203.0.113.183" },
+      body: JSON.stringify({
+        characterHash: "MuseumChangedHash001",
+        includeVisibleAlts: false,
+        includeMuseum: true,
+        knownMuseums: { angedhash001: { endpointUpdatedAt: endpointTs, total: 79, lastPage: 4 } },
+      }),
+    }), e);
+    assert.equal(changedRes.status, 202);
+    // Run the earlier freshMiss job first, then changedRes
+    await handleRequest(new Request("https://worker.test/internal/process-next", {
+      method: "POST",
+      headers: { authorization: "Bearer coordinator-secret" },
+    }), e);
+    await handleRequest(new Request("https://worker.test/internal/process-next", {
+      method: "POST",
+      headers: { authorization: "Bearer coordinator-secret" },
+    }), e);
+    assert.equal(museumPageCalls, 8, "Both fresh and changed museum imports must fetch all 4 pages each");
+
+    // Telemetry pruning deletes old raw events while keeping recent rows and usage_visitors intact
+    const oldVital = new Date(Date.now() - 75 * 24 * 60 * 60 * 1000).toISOString();
+    const recentVital = new Date().toISOString();
+    const oldUsage = new Date(Date.now() - 105 * 24 * 60 * 60 * 1000).toISOString();
+    e.DB.webVitalEvents.set("v-old", { id: "v-old", created_at: oldVital });
+    e.DB.webVitalEvents.set("v-new", { id: "v-new", created_at: recentVital });
+    e.DB.usageEvents.set("u-old", { id: "u-old", created_at: oldUsage });
+    e.DB.usageEvents.set("u-new", { id: "u-new", created_at: recentVital });
+    e.DB.usageVisitors.set("vis-1", { visitor_fingerprint: "vis-1", total_events: 5, total_pageviews: 3 });
+
+    const cronEnv = { ...e, __lastScheduledCleanupAt: 0 };
+    await handleRequest(new Request("https://worker.test/internal/process-next", {
+      method: "POST",
+      headers: { authorization: "Bearer coordinator-secret" },
+    }), cronEnv);
+    const workerModule = await import("../src/index.mjs");
+    const scheduledPromises = [];
+    await workerModule.default.scheduled({}, cronEnv, { waitUntil: (p) => scheduledPromises.push(p) });
+    await Promise.all(scheduledPromises);
+    assert.equal(e.DB.webVitalEvents.has("v-old"), false, "60d+ web vitals should be pruned");
+    assert.equal(e.DB.webVitalEvents.has("v-new"), true, "Recent web vitals must stay");
+    assert.equal(e.DB.usageEvents.has("u-old"), false, "90d+ usage events should be pruned");
+    assert.equal(e.DB.usageEvents.has("u-new"), true, "Recent usage events must stay");
+    assert.equal(e.DB.usageVisitors.has("vis-1"), true, "All-time usage_visitors must stay intact");
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 }
 
 await import("./adversarial-state-machine.test.mjs");

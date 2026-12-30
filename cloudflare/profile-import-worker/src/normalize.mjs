@@ -409,11 +409,20 @@ export function apiAscensionLevel(record, skillKey) {
     : 0;
 }
 
-export function mapApiMetrics(input, importedAt, endpointUpdatedAt) {
+export function mapApiMetrics(input, importedAt, endpointUpdatedAt, owner = {}) {
   if (!isPlainObject(input)) return undefined;
   return {
     importedAt,
     endpointUpdatedAt,
+    ...(typeof owner.sourceCharacterId === "number" && Number.isFinite(owner.sourceCharacterId) && owner.sourceCharacterId > 0
+      ? { sourceCharacterId: owner.sourceCharacterId }
+      : {}),
+    ...(typeof owner.sourceHashTail === "string" && owner.sourceHashTail
+      ? { sourceHashTail: owner.sourceHashTail }
+      : {}),
+    ...(typeof owner.sourceHashDigest === "string" && owner.sourceHashDigest
+      ? { sourceHashDigest: owner.sourceHashDigest }
+      : {}),
     categories: Object.fromEntries(Object.entries(input)
       .filter(([, value]) => isPlainObject(value))
       .map(([category, values]) => [
@@ -493,6 +502,11 @@ export function normalizeIdleMmoProfileImport(input) {
   const skills = mapApiSkillMap(character.skills);
   const levelSources = { ...skills, ...stats };
   const barteringLevel = apiSkillLevel(levelSources, "bartering");
+  const characterId = cleanNumber(character.id) || undefined;
+  const characterHashTail = input.hash?.slice(-12);
+  const characterHashDigest = typeof input.characterHashDigest === "string" && input.characterHashDigest.trim()
+    ? input.characterHashDigest.trim().slice(0, 128)
+    : (input.hash?.trim() ? sha256Hex(input.hash.trim()) : undefined);
 
   return {
     name: cleanString(character.name, 40),
@@ -549,13 +563,18 @@ export function normalizeIdleMmoProfileImport(input) {
       isPlainObject(metricsPayload) ? metricsPayload.metrics : undefined,
       importedAt,
       cleanDate(metricsPayload.endpoint_updates_at),
+      {
+        sourceCharacterId: characterId,
+        sourceHashTail: characterHashTail,
+        sourceHashDigest: characterHashDigest,
+      },
     ),
     importSource: {
       mode: "imported",
-      characterHashTail: input.hash?.slice(-12),
-      characterHashDigest: typeof input.characterHashDigest === "string" && input.characterHashDigest.trim()
-        ? input.characterHashDigest.trim().slice(0, 128)
-        : (input.hash?.trim() ? sha256Hex(input.hash.trim()) : undefined),
+      characterId,
+      characterCreatedAt: cleanDate(character.created_at),
+      characterHashTail,
+      characterHashDigest,
       importedAt,
       refreshedAt: importedAt,
       importedSections: [

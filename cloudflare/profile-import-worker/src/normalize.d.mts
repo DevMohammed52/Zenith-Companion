@@ -67,10 +67,15 @@ export declare function normalizeIdleMmoProfileImport(
   metricsSnapshot?: {
     importedAt: string;
     endpointUpdatedAt?: string;
+    sourceCharacterId?: number;
+    sourceHashTail?: string;
+    sourceHashDigest?: string;
     categories: Record<string, Record<string, number>>;
   };
   importSource: {
     mode: "imported";
+    characterId?: number;
+    characterCreatedAt?: string;
     characterHashTail?: string;
     characterHashDigest?: string;
     importedAt: string;
