@@ -4613,18 +4613,20 @@ async function json(response) {
     e.DB.usageEvents.set("u-new", { id: "u-new", created_at: recentVital });
     e.DB.usageVisitors.set("vis-1", { visitor_fingerprint: "vis-1", total_events: 5, total_pageviews: 3 });
 
-    const cronEnv = { ...e, __lastScheduledCleanupAt: 0 };
-    await handleRequest(new Request("https://worker.test/internal/process-next", {
-      method: "POST",
-      headers: { authorization: "Bearer coordinator-secret" },
-    }), cronEnv);
     const workerModule = await import("../src/index.mjs");
-    const scheduledPromises = [];
-    await workerModule.default.scheduled({}, cronEnv, { waitUntil: (p) => scheduledPromises.push(p) });
-    await Promise.all(scheduledPromises);
-    assert.equal(e.DB.webVitalEvents.has("v-old"), false, "60d+ web vitals should be pruned");
+    assert.equal(workerModule.DAILY_CLEANUP_CRON, "17 3 * * *");
+    const minutePromises = [];
+    await workerModule.default.scheduled({ cron: "* * * * *" }, e, { waitUntil: (p) => minutePromises.push(p) });
+    await Promise.all(minutePromises);
+    assert.equal(e.DB.webVitalEvents.has("v-old"), true, "1-minute queue cron must not run telemetry cleanup");
+    assert.equal(e.DB.usageEvents.has("u-old"), true, "1-minute queue cron must not run telemetry cleanup");
+
+    const dailyPromises = [];
+    await workerModule.default.scheduled({ cron: workerModule.DAILY_CLEANUP_CRON }, e, { waitUntil: (p) => dailyPromises.push(p) });
+    await Promise.all(dailyPromises);
+    assert.equal(e.DB.webVitalEvents.has("v-old"), false, "60d+ web vitals should be pruned on daily cron");
     assert.equal(e.DB.webVitalEvents.has("v-new"), true, "Recent web vitals must stay");
-    assert.equal(e.DB.usageEvents.has("u-old"), false, "90d+ usage events should be pruned");
+    assert.equal(e.DB.usageEvents.has("u-old"), false, "90d+ usage events should be pruned on daily cron");
     assert.equal(e.DB.usageEvents.has("u-new"), true, "Recent usage events must stay");
     assert.equal(e.DB.usageVisitors.has("vis-1"), true, "All-time usage_visitors must stay intact");
   } finally {

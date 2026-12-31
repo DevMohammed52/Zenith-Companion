@@ -90,13 +90,13 @@ const COORDINATOR_TTL_SECONDS = 90 * 60;
 const JOB_TTL_MS = 60 * 60 * 1000;
 const DEFAULT_HASH_COOLDOWN_MS = 10 * 60 * 1000;
 const DEFAULT_IP_COOLDOWN_MS = 60 * 1000;
-const SCHEDULED_CLEANUP_INTERVAL_MS = 10 * 60 * 1000;
+export const DAILY_CLEANUP_CRON = "17 3 * * *";
 const DEFAULT_POLL_MS = 2000;
 const DEFAULT_BASELINE_REQUEST_CAP = 45;
 const DEFAULT_MUSEUM_MAX_PAGES_PER_CHARACTER = 8;
 const WEB_VITAL_RETENTION_MS = 60 * 24 * 60 * 60 * 1000;
 const USAGE_EVENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
-const TELEMETRY_PRUNE_BATCH_SIZE = 200;
+const TELEMETRY_PRUNE_BATCH_SIZE = 2000;
 const PROGRESS_WRITE_INTERVAL_REQUESTS = 3;
 const PROGRESS_WRITE_INTERVAL_MS = 10000;
 export const TERMINAL_STATUS_CACHE_CONTROL = "private, max-age=15";
@@ -147,8 +147,8 @@ export default {
   async fetch(request, env, ctx) {
     return handleRequest(request, env, ctx);
   },
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runScheduledWork(env));
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runScheduledWork(env, event));
   },
 };
 
@@ -2477,12 +2477,10 @@ function delayMsForRequestsPerMinute(requestsPerMinute) {
   return Math.ceil(60000 / Math.min(parsed, 55));
 }
 
-async function runScheduledWork(env) {
-  const nowMs = Date.now();
-  const lastCleanupAt = Number(env.__lastScheduledCleanupAt || 0);
-  if (!lastCleanupAt || nowMs - lastCleanupAt >= SCHEDULED_CLEANUP_INTERVAL_MS) {
-    env.__lastScheduledCleanupAt = nowMs;
+async function runScheduledWork(env, event = null) {
+  if (event?.cron === DAILY_CLEANUP_CRON) {
     await cleanExpiredRows(env);
+    return;
   }
   await processNextImportJob(env);
 }

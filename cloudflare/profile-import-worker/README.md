@@ -32,7 +32,8 @@ Implemented:
 - owner-tagged `metricsSnapshot` (`sourceCharacterId`, `sourceHashTail`, `sourceHashDigest`)
 - museum page-1 smart check via `knownMuseums` (skips pages `2..N` when `endpointUpdatedAt`, `total`, and `lastPage` match a complete saved museum; cross-user D1 cache never serves `"unchanged"` stubs to callers without matching `knownMuseums`)
 - sanitized `ImportedProfileDraft`-compatible result envelopes
-- bounded raw telemetry retention in `cleanExpiredRows` (`web_vital_events` > `60` days, `usage_events` > `90` days, max `200` rows per table per 10-minute cycle; `usage_visitors` and `import_events` retained)
+- bounded raw telemetry retention in `cleanExpiredRows` (`web_vital_events` > `60` days, `usage_events` > `90` days, max `2,000` rows per table on a dedicated daily UTC cron `17 3 * * *` so the `* * * * *` queue cron never runs cleanup deletes; `usage_visitors` and `import_events` retained)
+- migration `0011_drop_unused_telemetry_indexes.sql` drops 3 unused `web_vital_events` indexes and redundant `idx_usage_events_created` (covered by `idx_usage_events_summary`) to cut per-insert D1 write amplification
 - privacy-safe admin health summary, protected by a separate bearer secret
 - privacy-safe Core Web Vitals aggregation with no visitor/session IDs or raw selectors
 - local route tests
