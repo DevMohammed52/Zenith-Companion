@@ -1,14 +1,14 @@
 {
   "meta": {
-    "generatedAt": "2026-12-30T21:56:43.094Z",
+    "generatedAt": "2026-12-31T00:24:11.764Z",
     "verificationStatus": "research",
     "counts": {
       "pets": 47,
       "petsWithStats": 47,
       "petsWithEggs": 41,
-      "petsWithExchangeListings": 36,
-      "exchangeListings": 406,
-      "exchangeSpecies": 42
+      "petsWithExchangeListings": 37,
+      "exchangeListings": 407,
+      "exchangeSpecies": 43
     },
     "sources": [
       "game_info/05_pets/Chapter II - Pets.xlsx",
@@ -4212,7 +4212,35 @@
         "dropChancePercent": 0.15
       },
       "valuation": null,
-      "exchange": null,
+      "exchange": {
+        "petId": 26,
+        "listingCount": 2,
+        "minPrice": 6200,
+        "maxPrice": 6200,
+        "byQuality": {
+          "REFINED": {
+            "count": 2,
+            "min_price": 6200,
+            "max_price": 6200,
+            "total_price": 12400,
+            "average_price": 6200
+          }
+        },
+        "averagePrice": 6200,
+        "medianPrice": 6200,
+        "sampleListings": [
+          {
+            "level": 1,
+            "quality": "REFINED",
+            "price": 6200
+          },
+          {
+            "level": 1,
+            "quality": "REFINED",
+            "price": 6200
+          }
+        ]
+      },
       "battle": {
         "zones": [
           {
@@ -99762,9 +99790,9 @@
     ]
   },
   "exchange": {
-    "fetchedAt": "2026-12-30T21:56:43.080Z",
-    "listingCount": 406,
-    "speciesCount": 42,
+    "fetchedAt": "2026-12-31T00:24:11.748Z",
+    "listingCount": 407,
+    "speciesCount": 43,
     "pageCount": 17
   }
 }
