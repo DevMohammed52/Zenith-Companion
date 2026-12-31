@@ -84,10 +84,15 @@ export default function ProfileSwitcher({ compact = false }: ProfileSwitcherProp
   const hasSavedHash = Boolean(
     activeProfile?.importSource?.characterHash || activeProfile?.synced?.characterHash,
   );
+  const wasPreviouslyImported = Boolean(
+    activeProfile?.importSource?.importedAt || activeProfile?.importSource?.refreshedAt,
+  );
   const syncTooltip = isGuest
     ? (hasActiveImport ? "Import running in background" : "Import character from IdleMMO")
     : !hasSavedHash
-      ? "Import character to enable one-click sync"
+      ? (wasPreviouslyImported
+          ? "Re-import once to save your ID for 1-click sync"
+          : "Import character to enable one-click sync")
       : cooldownMs > 0
         ? `Synced ${syncAge} | Next sync in ${cooldownMins}m`
         : isStale

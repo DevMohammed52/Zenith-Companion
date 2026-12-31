@@ -11,7 +11,7 @@ type CharacterIdHelpProps = {
 };
 
 export function CharacterIdHelp({
-  privacyText = "Public ID only. No API key or password. Saved in this browser.",
+  privacyText = "Public hashed ID only (not your character name). No API key or password. Saved in this browser.",
   defaultOpen = false,
   showToggle = true,
 }: CharacterIdHelpProps) {

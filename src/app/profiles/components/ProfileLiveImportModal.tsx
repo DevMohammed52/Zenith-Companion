@@ -168,7 +168,7 @@ export function ProfileLiveImportModal({
           <div id={LIVE_IMPORT_HASH_HELP_ID} className={styles.importHint}>
             <CharacterIdHelp
               showToggle={false}
-              privacyText={`Public ID only. No API key or password. Typical fetch takes ${liveImportWaitText || "1-2 min"}.`}
+              privacyText={`Public hashed ID only (not your character name). No API key or password. Typical fetch takes ${liveImportWaitText || "1-2 min"}.`}
             />
           </div>
 

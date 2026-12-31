@@ -56,6 +56,7 @@ describe("onboarding quick import & hash extraction", () => {
 
     const helpSrc = readFileSync(path.join(root, "src/components/CharacterIdHelp.tsx"), "utf-8");
     expect(helpSrc).toContain("No API key or password");
+    expect(helpSrc).toContain("not your character name");
 
     const bannerCss = readFileSync(path.join(root, "src/components/ui/Banner.module.css"), "utf-8");
     expect(bannerCss).toMatch(/\.actionButton\s*\{[^}]*min-height:\s*44px/);
@@ -71,6 +72,7 @@ describe("onboarding quick import & hash extraction", () => {
     const root = process.cwd();
     const switcher = readFileSync(path.join(root, "src/components/ProfileSwitcher.tsx"), "utf-8");
     expect(switcher).toContain('isGuest ? "Guest"');
+    expect(switcher).toContain("Re-import once to save your ID for 1-click sync");
     expect(switcher).toContain("QuickImportModal");
 
     const hintPages = [
