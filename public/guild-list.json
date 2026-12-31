@@ -1,16 +1,16 @@
 {
   "meta": {
-    "generated_at": "2026-12-31T01:24:39.536Z",
-    "source_fetched_at": "2026-12-31T01:18:03.439Z",
+    "generated_at": "2026-12-31T07:23:50.680Z",
+    "source_fetched_at": "2026-12-31T07:15:58.402Z",
     "source": "local_data/guild_intelligence_refresh/derived",
     "strategy": "Trimmed registry for the guild table, search, and sort UI. Per-guild details are loaded from guild-details/{guild_id}.json on demand.",
     "totals": {
-      "guilds": 1706,
-      "members": 12092,
+      "guilds": 1708,
+      "members": 12096,
       "tiers": {
-        "hot": 197,
-        "warm": 734,
-        "cold": 775
+        "hot": 196,
+        "warm": 735,
+        "cold": 777
       }
     }
   },
@@ -40,6 +40,32 @@
         "Arshies",
         "Nathhard",
         "Balberith"
+      ]
+    },
+    {
+      "id": 1061,
+      "name": "Depth",
+      "tag": "DTH",
+      "level": 100,
+      "marks": 703,
+      "season_position": 20,
+      "member_count": 25,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWANY8M303VVRQBA25E8E.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNSEH12947SNYQSF7GSN2.jpg",
+      "refresh_tier": "hot",
+      "activity_score": 1025,
+      "average_total_level": 1725,
+      "leader_names": [
+        "Riotz",
+        "Ugniusi",
+        "Tiklz",
+        "Cursedhun",
+        "Topaz"
+      ],
+      "top_member_names": [
+        "Barf",
+        "Riotz",
+        "LordHiro88"
       ]
     },
     {
@@ -82,44 +108,18 @@
       ]
     },
     {
-      "id": 1061,
-      "name": "Depth",
-      "tag": "DTH",
-      "level": 100,
-      "marks": 700,
-      "season_position": 26,
-      "member_count": 25,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWANY8M303VVRQBA25E8E.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNSEH12947SNYQSF7GSN2.jpg",
-      "refresh_tier": "hot",
-      "activity_score": 1019,
-      "average_total_level": 1725,
-      "leader_names": [
-        "Riotz",
-        "Ugniusi",
-        "Tiklz",
-        "Cursedhun",
-        "Topaz"
-      ],
-      "top_member_names": [
-        "Barf",
-        "Riotz",
-        "LordHiro88"
-      ]
-    },
-    {
       "id": 815,
       "name": "Mystic Ore Bros",
       "tag": null,
       "level": 99,
-      "marks": 819,
-      "season_position": 48,
+      "marks": 821,
+      "season_position": 46,
       "member_count": 21,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
       "background_url": "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg",
       "refresh_tier": "hot",
-      "activity_score": 967,
-      "average_total_level": 1288,
+      "activity_score": 969,
+      "average_total_level": 1289,
       "leader_names": [
         "Spirito",
         "Mewys",
@@ -155,7 +155,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/kE6uRPOTqCsK9MYA9kSPdHgCbLsPV0-metaYmFja2dyb3VuZDEucG5n-.png",
       "refresh_tier": "hot",
       "activity_score": 961,
-      "average_total_level": 1502,
+      "average_total_level": 1503,
       "leader_names": [
         "DefiasPirate",
         "Borsing",
@@ -212,8 +212,8 @@
       "name": "Sacred Monsters",
       "tag": null,
       "level": 90,
-      "marks": 459,
-      "season_position": 25,
+      "marks": 460,
+      "season_position": 26,
       "member_count": 23,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK15QV6WQCDERQ80S07DZY.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH3HBF1RSFHWW3452YPPWC.jpg",
@@ -257,6 +257,31 @@
       ]
     },
     {
+      "id": 1034,
+      "name": "Black Bulls",
+      "tag": null,
+      "level": 100,
+      "marks": 440,
+      "season_position": 52,
+      "member_count": 25,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZ4HF1V9DR8DWDZHZN64P.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png",
+      "refresh_tier": "hot",
+      "activity_score": 945,
+      "average_total_level": 1570,
+      "leader_names": [
+        "Owly",
+        "deamouse",
+        "Curester",
+        "MeanMike"
+      ],
+      "top_member_names": [
+        "KnightLight",
+        "Reangelic",
+        "Stormie"
+      ]
+    },
+    {
       "id": 209,
       "name": "Astrajingga",
       "tag": null,
@@ -268,7 +293,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21XF49331HVQMBKEVF8Q2X.png",
       "refresh_tier": "hot",
       "activity_score": 944,
-      "average_total_level": 1325,
+      "average_total_level": 1326,
       "leader_names": [
         "Renaru",
         "xAlmost",
@@ -289,42 +314,17 @@
       ]
     },
     {
-      "id": 1034,
-      "name": "Black Bulls",
-      "tag": null,
-      "level": 100,
-      "marks": 436,
-      "season_position": 52,
-      "member_count": 25,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZ4HF1V9DR8DWDZHZN64P.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png",
-      "refresh_tier": "hot",
-      "activity_score": 942,
-      "average_total_level": 1569,
-      "leader_names": [
-        "Owly",
-        "deamouse",
-        "Curester",
-        "MeanMike"
-      ],
-      "top_member_names": [
-        "KnightLight",
-        "Reangelic",
-        "Stormie"
-      ]
-    },
-    {
       "id": 994,
       "name": "Starlight",
       "tag": null,
       "level": 85,
-      "marks": 882,
-      "season_position": 46,
+      "marks": 885,
+      "season_position": 45,
       "member_count": 22,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK2K53M9ZPFSBFPS8WGV8P.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg",
       "refresh_tier": "hot",
-      "activity_score": 941,
+      "activity_score": 942,
       "average_total_level": 1379,
       "leader_names": [
         "Chaoskazua",
@@ -349,12 +349,12 @@
       "tag": null,
       "level": 81,
       "marks": 1007,
-      "season_position": 47,
+      "season_position": 48,
       "member_count": 22,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK2K53M9ZPFSBFPS8WGV8P.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg",
       "refresh_tier": "hot",
-      "activity_score": 930,
+      "activity_score": 929,
       "average_total_level": 1089,
       "leader_names": [
         "BootyGuard",
@@ -415,12 +415,12 @@
       "tag": null,
       "level": 90,
       "marks": 477,
-      "season_position": 45,
+      "season_position": 47,
       "member_count": 19,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWVPT7X8D7MMWMRRNRSTH.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JF7EF2B7W1ZSSV9W0A9CZKKP.jpg",
       "refresh_tier": "hot",
-      "activity_score": 915,
+      "activity_score": 913,
       "average_total_level": 1452,
       "leader_names": [
         "Gepard",
@@ -438,7 +438,7 @@
       "name": "Dream Invaders",
       "tag": null,
       "level": 100,
-      "marks": 1385,
+      "marks": 1390,
       "season_position": 74,
       "member_count": 16,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
@@ -473,7 +473,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JRG82NN4F4Z3KM2W73MRCAQQ.jpg",
       "refresh_tier": "hot",
       "activity_score": 903,
-      "average_total_level": 2135,
+      "average_total_level": 2136,
       "leader_names": [
         "280470",
         "Tardi",
@@ -493,13 +493,13 @@
       "name": "Remembered",
       "tag": null,
       "level": 93,
-      "marks": 395,
+      "marks": 399,
       "season_position": 30,
       "member_count": 23,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJV939YW1AA7M76BW0BWN6.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg",
       "refresh_tier": "hot",
-      "activity_score": 900,
+      "activity_score": 903,
       "average_total_level": 1639,
       "leader_names": [
         "WastedPK",
@@ -521,7 +521,7 @@
       "name": "Taiga",
       "tag": null,
       "level": 88,
-      "marks": 925,
+      "marks": 926,
       "season_position": 65,
       "member_count": 17,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK4W4DV4S9YCNDNJVP4SAC.png",
@@ -672,7 +672,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JRG836PV4T682KVS1CD2EJFQ.jpg",
       "refresh_tier": "hot",
       "activity_score": 829,
-      "average_total_level": 1313,
+      "average_total_level": 1314,
       "leader_names": [
         "Geryon",
         "chadgirth",
@@ -738,6 +738,32 @@
       ]
     },
     {
+      "id": 161,
+      "name": "You Unyielding",
+      "tag": null,
+      "level": 100,
+      "marks": 218,
+      "season_position": 8,
+      "member_count": 23,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/KKMmT6cHVHtBJRQEmhCjevv4TT0PwH-metaNS5wbmc=-.png",
+      "refresh_tier": "hot",
+      "activity_score": 797,
+      "average_total_level": 1337,
+      "leader_names": [
+        "Marvic",
+        "jesquin",
+        "Littlechozy",
+        "LuciaK",
+        "JC002"
+      ],
+      "top_member_names": [
+        "KeleK",
+        "jesquin",
+        "Woulus"
+      ]
+    },
+    {
       "id": 975,
       "name": "Combat Level 1s",
       "tag": "1",
@@ -760,32 +786,6 @@
         "Lvl1",
         "BDL1",
         "endekAlt"
-      ]
-    },
-    {
-      "id": 161,
-      "name": "You Unyielding",
-      "tag": null,
-      "level": 100,
-      "marks": 218,
-      "season_position": 8,
-      "member_count": 22,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/KKMmT6cHVHtBJRQEmhCjevv4TT0PwH-metaNS5wbmc=-.png",
-      "refresh_tier": "hot",
-      "activity_score": 790,
-      "average_total_level": 1391,
-      "leader_names": [
-        "Marvic",
-        "jesquin",
-        "Littlechozy",
-        "LuciaK",
-        "JC002"
-      ],
-      "top_member_names": [
-        "KeleK",
-        "jesquin",
-        "Woulus"
       ]
     },
     {
@@ -817,7 +817,7 @@
       "name": "maum",
       "tag": null,
       "level": 68,
-      "marks": 1106,
+      "marks": 1107,
       "season_position": 69,
       "member_count": 8,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5452EQ13YASQDA59V4VG.png",
@@ -860,31 +860,6 @@
       ]
     },
     {
-      "id": 937,
-      "name": "Lacuna",
-      "tag": "LAC",
-      "level": 100,
-      "marks": 159,
-      "season_position": 2,
-      "member_count": 25,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJV939YW1AA7M76BW0BWN6.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH32W5DQR8GH6R44D1BZ2T.jpg",
-      "refresh_tier": "hot",
-      "activity_score": 770,
-      "average_total_level": 1883,
-      "leader_names": [
-        "Ativa",
-        "Gruff",
-        "Vioz",
-        "Hercules98"
-      ],
-      "top_member_names": [
-        "Teebee",
-        "AutumnLeaf",
-        "HammerEnvoy"
-      ]
-    },
-    {
       "id": 242,
       "name": "Idle Brasil",
       "tag": null,
@@ -908,6 +883,31 @@
       ]
     },
     {
+      "id": 937,
+      "name": "Lacuna",
+      "tag": "LAC",
+      "level": 100,
+      "marks": 156,
+      "season_position": 2,
+      "member_count": 25,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJV939YW1AA7M76BW0BWN6.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH32W5DQR8GH6R44D1BZ2T.jpg",
+      "refresh_tier": "hot",
+      "activity_score": 768,
+      "average_total_level": 1883,
+      "leader_names": [
+        "Ativa",
+        "Gruff",
+        "Vioz",
+        "Hercules98"
+      ],
+      "top_member_names": [
+        "Teebee",
+        "AutumnLeaf",
+        "HammerEnvoy"
+      ]
+    },
+    {
       "id": 1027,
       "name": "VietNam",
       "tag": "VN",
@@ -919,7 +919,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J30ADWZTQ5W4W9K1DYKF7EW7.jpg",
       "refresh_tier": "hot",
       "activity_score": 765,
-      "average_total_level": 1550,
+      "average_total_level": 1551,
       "leader_names": [
         "LeeLongQua",
         "HongDieu",
@@ -946,8 +946,8 @@
       "name": "Memento Mortem",
       "tag": null,
       "level": 100,
-      "marks": 211,
-      "season_position": 24,
+      "marks": 212,
+      "season_position": 25,
       "member_count": 21,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH3HBF1RSFHWW3452YPPWC.jpg",
@@ -969,13 +969,13 @@
       "name": "Souls Hub",
       "tag": "SLS",
       "level": 98,
-      "marks": 178,
+      "marks": 179,
       "season_position": 10,
       "member_count": 23,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J305RMSBRAVGVFD51CK509PE.jpg",
       "refresh_tier": "hot",
-      "activity_score": 758,
+      "activity_score": 759,
       "average_total_level": 1676,
       "leader_names": [
         "ReaperOfSouls",
@@ -991,32 +991,27 @@
       ]
     },
     {
-      "id": 129,
-      "name": "Ore Bros",
+      "id": 190,
+      "name": "Veni Vidi Vici",
       "tag": null,
       "level": 100,
-      "marks": 238,
-      "season_position": 4,
+      "marks": 247,
+      "season_position": 17,
       "member_count": 14,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
-      "background_url": "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg",
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJW0AJQMA46KR09QE7220B.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg",
       "refresh_tier": "hot",
-      "activity_score": 754,
-      "average_total_level": 1516,
+      "activity_score": 749,
+      "average_total_level": 1352,
       "leader_names": [
-        "Nemis",
-        "Donutman",
-        "Mikla",
-        "Mogs",
-        "Jasper",
-        "Vaelith",
-        "Nyst",
-        "sobolanu"
+        "HunterXYZ",
+        "MyNextGen",
+        "Koukee"
       ],
       "top_member_names": [
-        "Draitharien",
-        "Donutman",
-        "Mikla"
+        "IfThenElse",
+        "MyNextGen",
+        "Koukee"
       ]
     },
     {
@@ -1068,27 +1063,32 @@
       ]
     },
     {
-      "id": 190,
-      "name": "Veni Vidi Vici",
+      "id": 129,
+      "name": "Ore Bros",
       "tag": null,
       "level": 100,
-      "marks": 241,
-      "season_position": 18,
+      "marks": 228,
+      "season_position": 4,
       "member_count": 14,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJW0AJQMA46KR09QE7220B.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg",
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
+      "background_url": "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg",
       "refresh_tier": "hot",
-      "activity_score": 743,
-      "average_total_level": 1352,
+      "activity_score": 746,
+      "average_total_level": 1516,
       "leader_names": [
-        "HunterXYZ",
-        "MyNextGen",
-        "Koukee"
+        "Nemis",
+        "Donutman",
+        "Mikla",
+        "Mogs",
+        "Jasper",
+        "Vaelith",
+        "Nyst",
+        "sobolanu"
       ],
       "top_member_names": [
-        "IfThenElse",
-        "MyNextGen",
-        "Koukee"
+        "Draitharien",
+        "Donutman",
+        "Mikla"
       ]
     },
     {
@@ -1097,12 +1097,12 @@
       "tag": "MXN",
       "level": 100,
       "marks": 181,
-      "season_position": 21,
+      "season_position": 22,
       "member_count": 21,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJZMCMJXSM243EETN15GK9.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KY9V98XF6WM0BRKDGE9VS7GW.png",
       "refresh_tier": "hot",
-      "activity_score": 741,
+      "activity_score": 740,
       "average_total_level": 1667,
       "leader_names": [
         "Valkorion",
@@ -1167,32 +1167,6 @@
       ]
     },
     {
-      "id": 1464,
-      "name": "Idle Bandits",
-      "tag": null,
-      "level": 80,
-      "marks": 299,
-      "season_position": 51,
-      "member_count": 18,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK4W4DV4S9YCNDNJVP4SAC.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png",
-      "refresh_tier": "hot",
-      "activity_score": 734,
-      "average_total_level": 1273,
-      "leader_names": [
-        "Facecaker",
-        "KnightsGambit",
-        "CosmicQuench",
-        "Disturbs",
-        "Kitaya"
-      ],
-      "top_member_names": [
-        "Kitaya",
-        "KnightsGambit",
-        "KingCheeta"
-      ]
-    },
-    {
       "id": 1797,
       "name": "Arohan",
       "tag": null,
@@ -1233,6 +1207,32 @@
       ]
     },
     {
+      "id": 1464,
+      "name": "Idle Bandits",
+      "tag": null,
+      "level": 80,
+      "marks": 296,
+      "season_position": 51,
+      "member_count": 18,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK4W4DV4S9YCNDNJVP4SAC.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png",
+      "refresh_tier": "hot",
+      "activity_score": 732,
+      "average_total_level": 1273,
+      "leader_names": [
+        "Facecaker",
+        "KnightsGambit",
+        "CosmicQuench",
+        "Disturbs",
+        "Kitaya"
+      ],
+      "top_member_names": [
+        "Kitaya",
+        "KnightsGambit",
+        "KingCheeta"
+      ]
+    },
+    {
       "id": 762,
       "name": "Care Bears",
       "tag": null,
@@ -1263,8 +1263,8 @@
       "name": "The Rosarium",
       "tag": null,
       "level": 99,
-      "marks": 258,
-      "season_position": 97,
+      "marks": 259,
+      "season_position": 98,
       "member_count": 21,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5DGBY4AHXNT8S46NZ2V1.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21XF49331HVQMBKEVF8Q2X.png",
@@ -1367,7 +1367,7 @@
       "name": "Tiny Lacunas",
       "tag": null,
       "level": 91,
-      "marks": 141,
+      "marks": 140,
       "season_position": 15,
       "member_count": 24,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
@@ -1451,13 +1451,13 @@
       "name": "Dream Warriors",
       "tag": null,
       "level": 100,
-      "marks": 175,
-      "season_position": 22,
+      "marks": 177,
+      "season_position": 23,
       "member_count": 15,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HXVG90BR3FWZWW9VFQ29NH0X.jpg",
       "refresh_tier": "hot",
-      "activity_score": 693,
+      "activity_score": 694,
       "average_total_level": 1284,
       "leader_names": [
         "xeionX",
@@ -1482,7 +1482,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JF7EET1B90T8GYGRTW9B4YF1.jpg",
       "refresh_tier": "hot",
       "activity_score": 690,
-      "average_total_level": 1169,
+      "average_total_level": 1170,
       "leader_names": [
         "Synergex",
         "Tiklr",
@@ -1525,35 +1525,6 @@
         "Foibles",
         "Bitsy",
         "Chaosgaia"
-      ]
-    },
-    {
-      "id": 2,
-      "name": "END",
-      "tag": "END",
-      "level": 100,
-      "marks": 73,
-      "season_position": 20,
-      "member_count": 25,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK15QV6WQCDERQ80S07DZY.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K0BXK2BBGGRG5WTC8N5B3Q45.jpg",
-      "refresh_tier": "hot",
-      "activity_score": 683,
-      "average_total_level": 1951,
-      "leader_names": [
-        "Codes",
-        "AdArtes",
-        "Menzeldinho",
-        "Yasashiku",
-        "Custang",
-        "GodzillaProject",
-        "Nordicwisdom",
-        "Thready"
-      ],
-      "top_member_names": [
-        "Codes",
-        "JohnGroham",
-        "AdArtes"
       ]
     },
     {
@@ -1605,6 +1576,35 @@
         "Emanuele",
         "KaelthusTheGr8t",
         "Jounaji"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "END",
+      "tag": "END",
+      "level": 100,
+      "marks": 67,
+      "season_position": 21,
+      "member_count": 25,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK15QV6WQCDERQ80S07DZY.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K0BXK2BBGGRG5WTC8N5B3Q45.jpg",
+      "refresh_tier": "hot",
+      "activity_score": 678,
+      "average_total_level": 1951,
+      "leader_names": [
+        "Codes",
+        "AdArtes",
+        "Menzeldinho",
+        "Yasashiku",
+        "Custang",
+        "GodzillaProject",
+        "Nordicwisdom",
+        "Thready"
+      ],
+      "top_member_names": [
+        "Codes",
+        "JohnGroham",
+        "AdArtes"
       ]
     },
     {
@@ -1820,7 +1820,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J30AEMNKX77DWRVD2N24MXQ6.jpg",
       "refresh_tier": "hot",
       "activity_score": 653,
-      "average_total_level": 1931,
+      "average_total_level": 1923,
       "leader_names": [
         "CairdeCruan",
         "SilverRevlis",
@@ -1916,31 +1916,6 @@
       ]
     },
     {
-      "id": 238,
-      "name": "Brotherhood",
-      "tag": null,
-      "level": 100,
-      "marks": 51,
-      "season_position": 23,
-      "member_count": 23,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5452EQ13YASQDA59V4VG.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KMKAPV3WKY3T2YEE89ZTQVC6.jpg",
-      "refresh_tier": "hot",
-      "activity_score": 649,
-      "average_total_level": 1592,
-      "leader_names": [
-        "Akazawa",
-        "Desskit",
-        "Chilleane",
-        "PartaDude"
-      ],
-      "top_member_names": [
-        "Akazawa",
-        "Desskit",
-        "Chilleane"
-      ]
-    },
-    {
       "id": 11,
       "name": "Erattic Snow",
       "tag": null,
@@ -1963,6 +1938,31 @@
         "MisterMarvelous",
         "Linuvan",
         "Andano"
+      ]
+    },
+    {
+      "id": 238,
+      "name": "Brotherhood",
+      "tag": null,
+      "level": 100,
+      "marks": 51,
+      "season_position": 24,
+      "member_count": 23,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5452EQ13YASQDA59V4VG.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KMKAPV3WKY3T2YEE89ZTQVC6.jpg",
+      "refresh_tier": "hot",
+      "activity_score": 648,
+      "average_total_level": 1592,
+      "leader_names": [
+        "Akazawa",
+        "Desskit",
+        "Chilleane",
+        "PartaDude"
+      ],
+      "top_member_names": [
+        "Akazawa",
+        "Desskit",
+        "Chilleane"
       ]
     },
     {
@@ -2130,31 +2130,6 @@
       ]
     },
     {
-      "id": 57,
-      "name": "Jupiter",
-      "tag": null,
-      "level": 100,
-      "marks": 46,
-      "season_position": 61,
-      "member_count": 24,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5DGBY4AHXNT8S46NZ2V1.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J305RMSBRAVGVFD51CK509PE.jpg",
-      "refresh_tier": "hot",
-      "activity_score": 614,
-      "average_total_level": 1998,
-      "leader_names": [
-        "Exogor",
-        "B4umschmus3r",
-        "Marka",
-        "ExoMine"
-      ],
-      "top_member_names": [
-        "Exogor",
-        "Want",
-        "B4umschmus3r"
-      ]
-    },
-    {
       "id": 390,
       "name": "MagicsOfTheSkye",
       "tag": null,
@@ -2178,6 +2153,31 @@
       ]
     },
     {
+      "id": 57,
+      "name": "Jupiter",
+      "tag": null,
+      "level": 100,
+      "marks": 41,
+      "season_position": 61,
+      "member_count": 24,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK5DGBY4AHXNT8S46NZ2V1.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01J305RMSBRAVGVFD51CK509PE.jpg",
+      "refresh_tier": "hot",
+      "activity_score": 610,
+      "average_total_level": 1998,
+      "leader_names": [
+        "Exogor",
+        "B4umschmus3r",
+        "Marka",
+        "ExoMine"
+      ],
+      "top_member_names": [
+        "Exogor",
+        "Want",
+        "B4umschmus3r"
+      ]
+    },
+    {
       "id": 576,
       "name": "Cursed Dreamers",
       "tag": null,
@@ -2189,7 +2189,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JF7EF2B7W1ZSSV9W0A9CZKKP.jpg",
       "refresh_tier": "hot",
       "activity_score": 610,
-      "average_total_level": 1297,
+      "average_total_level": 1298,
       "leader_names": [
         "Bashion",
         "CursedSpark"
@@ -2212,7 +2212,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg",
       "refresh_tier": "hot",
       "activity_score": 609,
-      "average_total_level": 790,
+      "average_total_level": 791,
       "leader_names": [
         "Ulkanos",
         "Akanthor",
@@ -2411,7 +2411,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HXVG8AMV6P44CMZE4WA6VM9C.jpg",
       "refresh_tier": "hot",
       "activity_score": 590,
-      "average_total_level": 829,
+      "average_total_level": 830,
       "leader_names": [
         "Fire666",
         "Goddess1",
@@ -2459,31 +2459,6 @@
       ]
     },
     {
-      "id": 1889,
-      "name": "Scarlet Moon",
-      "tag": null,
-      "level": 71,
-      "marks": 76,
-      "season_position": 33,
-      "member_count": 22,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21YQ25MD3WHWS8VMHNSDHM.png",
-      "refresh_tier": "hot",
-      "activity_score": 579,
-      "average_total_level": 775,
-      "leader_names": [
-        "SamekoSaba",
-        "WendyMarvell",
-        "CoalEveryday",
-        "Lanny"
-      ],
-      "top_member_names": [
-        "SamekoSaba",
-        "WendyMarvell",
-        "CoalEveryday"
-      ]
-    },
-    {
       "id": 1106,
       "name": "Dream Angels",
       "tag": null,
@@ -2495,7 +2470,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KCSPNDT0XQ8AAC8616QGRM7T.jpg",
       "refresh_tier": "hot",
       "activity_score": 578,
-      "average_total_level": 525,
+      "average_total_level": 527,
       "leader_names": [
         "LukiBeast",
         "LukiCreature",
@@ -2507,6 +2482,31 @@
         "chichi",
         "L0stFr0mLight",
         "GrymBeast"
+      ]
+    },
+    {
+      "id": 1889,
+      "name": "Scarlet Moon",
+      "tag": null,
+      "level": 71,
+      "marks": 74,
+      "season_position": 33,
+      "member_count": 22,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21YQ25MD3WHWS8VMHNSDHM.png",
+      "refresh_tier": "hot",
+      "activity_score": 578,
+      "average_total_level": 776,
+      "leader_names": [
+        "SamekoSaba",
+        "WendyMarvell",
+        "CoalEveryday",
+        "Lanny"
+      ],
+      "top_member_names": [
+        "SamekoSaba",
+        "WendyMarvell",
+        "CoalEveryday"
       ]
     },
     {
@@ -2531,30 +2531,6 @@
         "Gilles",
         "Eladamri",
         "dragon2man"
-      ]
-    },
-    {
-      "id": 149,
-      "name": "IDN",
-      "tag": null,
-      "level": 98,
-      "marks": 72,
-      "season_position": 101,
-      "member_count": 21,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWVPT7X8D7MMWMRRNRSTH.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K0BXK2BBGGRG5WTC8N5B3Q45.jpg",
-      "refresh_tier": "hot",
-      "activity_score": 569,
-      "average_total_level": 694,
-      "leader_names": [
-        "Kentaro",
-        "MMTAZ",
-        "kunbuku"
-      ],
-      "top_member_names": [
-        "Kentaro",
-        "MMTAZ",
-        "SirAlias"
       ]
     },
     {
@@ -2586,6 +2562,30 @@
         "Wesk",
         "BirdieNight",
         "Kermiit"
+      ]
+    },
+    {
+      "id": 149,
+      "name": "IDN",
+      "tag": null,
+      "level": 98,
+      "marks": 72,
+      "season_position": 104,
+      "member_count": 21,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWVPT7X8D7MMWMRRNRSTH.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K0BXK2BBGGRG5WTC8N5B3Q45.jpg",
+      "refresh_tier": "hot",
+      "activity_score": 566,
+      "average_total_level": 697,
+      "leader_names": [
+        "Kentaro",
+        "MMTAZ",
+        "kunbuku"
+      ],
+      "top_member_names": [
+        "Kentaro",
+        "MMTAZ",
+        "SirAlias"
       ]
     },
     {
@@ -2726,7 +2726,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01KMKAPV3WKY3T2YEE89ZTQVC6.jpg",
       "refresh_tier": "hot",
       "activity_score": 540,
-      "average_total_level": 966,
+      "average_total_level": 967,
       "leader_names": [
         "Thexann",
         "Sanester"
@@ -2826,7 +2826,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/LGaWmxfPOyThkGfWJrQXvphfToFubL-metac3BhY2UtMS5qcGc=-.jpg",
       "refresh_tier": "hot",
       "activity_score": 516,
-      "average_total_level": 1207,
+      "average_total_level": 1208,
       "leader_names": [
         "MOSFET",
         "Nightbloomz",
@@ -2895,13 +2895,13 @@
       "tag": null,
       "level": 68,
       "marks": 197,
-      "season_position": 192,
+      "season_position": 193,
       "member_count": 22,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJV939YW1AA7M76BW0BWN6.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/te6SzhXRNb8rJDyRoMmLepZZ1gWr6D-metaMy5wbmc=-.png",
       "refresh_tier": "hot",
-      "activity_score": 510,
-      "average_total_level": 957,
+      "activity_score": 509,
+      "average_total_level": 959,
       "leader_names": [
         "RiddledAardvark",
         "TheHouse",
@@ -2941,6 +2941,32 @@
       ]
     },
     {
+      "id": 1587,
+      "name": "IdleMMO",
+      "tag": null,
+      "level": 62,
+      "marks": 77,
+      "season_position": 76,
+      "member_count": 21,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWVPT7X8D7MMWMRRNRSTH.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg",
+      "refresh_tier": "hot",
+      "activity_score": 508,
+      "average_total_level": 707,
+      "leader_names": [
+        "FastyBlood",
+        "BloodSpirit",
+        "BlueSpirit",
+        "WhiteNBlack",
+        "colefratti"
+      ],
+      "top_member_names": [
+        "BloodSpirit",
+        "BlueSpirit",
+        "CptMikeSparrow"
+      ]
+    },
+    {
       "id": 773,
       "name": "Silent Reapers",
       "tag": null,
@@ -2963,32 +2989,6 @@
         "GodIy",
         "WoIf",
         "BlazingNoScope"
-      ]
-    },
-    {
-      "id": 1587,
-      "name": "IdleMMO",
-      "tag": null,
-      "level": 62,
-      "marks": 78,
-      "season_position": 77,
-      "member_count": 21,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWVPT7X8D7MMWMRRNRSTH.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/W4HzEU4FAFsEK6yePyvyY9wAdffxrr-metabmlnaHQtMS5qcGc=-.jpg",
-      "refresh_tier": "hot",
-      "activity_score": 507,
-      "average_total_level": 707,
-      "leader_names": [
-        "FastyBlood",
-        "BloodSpirit",
-        "BlueSpirit",
-        "WhiteNBlack",
-        "colefratti"
-      ],
-      "top_member_names": [
-        "BloodSpirit",
-        "BlueSpirit",
-        "CptMikeSparrow"
       ]
     },
     {
@@ -3050,7 +3050,7 @@
       "tag": null,
       "level": 93,
       "marks": 235,
-      "season_position": 221,
+      "season_position": 222,
       "member_count": 12,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWANY8M303VVRQBA25E8E.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/xNSSZyIwYmwQLx1MHE2TlyEgkJslZZ-metaOS5wbmc=-.png",
@@ -3097,12 +3097,12 @@
       "tag": null,
       "level": 97,
       "marks": 167,
-      "season_position": 214,
+      "season_position": 215,
       "member_count": 17,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK4W4DV4S9YCNDNJVP4SAC.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png",
       "refresh_tier": "hot",
-      "activity_score": 501,
+      "activity_score": 500,
       "average_total_level": 1153,
       "leader_names": [
         "Lilukalani",
@@ -3273,12 +3273,12 @@
       "tag": null,
       "level": 100,
       "marks": 135,
-      "season_position": 180,
+      "season_position": 181,
       "member_count": 12,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWVPT7X8D7MMWMRRNRSTH.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWXFN8BMDZZKEFP3J5H46.jpg",
       "refresh_tier": "hot",
-      "activity_score": 482,
+      "activity_score": 481,
       "average_total_level": 1517,
       "leader_names": [
         "PKSSylveonCurse",
@@ -3318,6 +3318,29 @@
       ]
     },
     {
+      "id": 1187,
+      "name": "Palm Paradise",
+      "tag": null,
+      "level": 59,
+      "marks": 90,
+      "season_position": 102,
+      "member_count": 20,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21YQ25MD3WHWS8VMHNSDHM.png",
+      "refresh_tier": "hot",
+      "activity_score": 478,
+      "average_total_level": 648,
+      "leader_names": [
+        "Pyrax",
+        "Sylphide"
+      ],
+      "top_member_names": [
+        "Pyrax",
+        "Sylphide",
+        "FinalTrojan"
+      ]
+    },
+    {
       "id": 1251,
       "name": "Imperium of Man",
       "tag": null,
@@ -3329,7 +3352,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/LGaWmxfPOyThkGfWJrQXvphfToFubL-metac3BhY2UtMS5qcGc=-.jpg",
       "refresh_tier": "hot",
       "activity_score": 478,
-      "average_total_level": 844,
+      "average_total_level": 845,
       "leader_names": [
         "ShardRa1n",
         "MankindEmperor",
@@ -3418,29 +3441,6 @@
         "Melisa",
         "Gianluraspa",
         "Mandrok"
-      ]
-    },
-    {
-      "id": 1187,
-      "name": "Palm Paradise",
-      "tag": null,
-      "level": 59,
-      "marks": 93,
-      "season_position": 107,
-      "member_count": 20,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK403DGF1F0QNZQ2MCBCT1.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21YQ25MD3WHWS8VMHNSDHM.png",
-      "refresh_tier": "hot",
-      "activity_score": 475,
-      "average_total_level": 648,
-      "leader_names": [
-        "Pyrax",
-        "Sylphide"
-      ],
-      "top_member_names": [
-        "Pyrax",
-        "Sylphide",
-        "FinalTrojan"
       ]
     },
     {
@@ -3712,6 +3712,30 @@
       ]
     },
     {
+      "id": 72,
+      "name": "Bankers of Fortune",
+      "tag": null,
+      "level": 100,
+      "marks": 158,
+      "season_position": 162,
+      "member_count": 3,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
+      "background_url": "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg",
+      "refresh_tier": "hot",
+      "activity_score": 455,
+      "average_total_level": 1098,
+      "leader_names": [
+        "CosmicStardust",
+        "Geegox",
+        "BeastHJPOS"
+      ],
+      "top_member_names": [
+        "Geegox",
+        "CosmicStardust",
+        "BeastHJPOS"
+      ]
+    },
+    {
       "id": 53,
       "name": "Anxious Party",
       "tag": null,
@@ -3748,7 +3772,7 @@
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JK5XWKKD3JJ1BWJ7QWF5WV84.jpg",
       "refresh_tier": "hot",
       "activity_score": 452,
-      "average_total_level": 1015,
+      "average_total_level": 1016,
       "leader_names": [
         "TheSantaClaus",
         "StrayHare",
@@ -3763,30 +3787,6 @@
         "StrayHare",
         "TheSantaClaus",
         "GypsyChef"
-      ]
-    },
-    {
-      "id": 72,
-      "name": "Bankers of Fortune",
-      "tag": null,
-      "level": 100,
-      "marks": 160,
-      "season_position": 169,
-      "member_count": 3,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
-      "background_url": "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg",
-      "refresh_tier": "hot",
-      "activity_score": 450,
-      "average_total_level": 1096,
-      "leader_names": [
-        "CosmicStardust",
-        "Geegox",
-        "BeastHJPOS"
-      ],
-      "top_member_names": [
-        "Geegox",
-        "CosmicStardust",
-        "BeastHJPOS"
       ]
     },
     {
@@ -4072,7 +4072,7 @@
       "tag": null,
       "level": 90,
       "marks": 132,
-      "season_position": 221,
+      "season_position": 222,
       "member_count": 15,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK231B3MCE1CJ1E7NEJ7GZ.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/EHqJ1Cl0lM0YnXQt3lv7itNCtIfU9K-metaMi5wbmc=-.png",
@@ -4366,31 +4366,6 @@
       ]
     },
     {
-      "id": 1094,
-      "name": "Depth Cursed",
-      "tag": null,
-      "level": 71,
-      "marks": 56,
-      "season_position": 98,
-      "member_count": 11,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWANY8M303VVRQBA25E8E.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21YQ25MD3WHWS8VMHNSDHM.png",
-      "refresh_tier": "hot",
-      "activity_score": 421,
-      "average_total_level": 1461,
-      "leader_names": [
-        "Liionheart",
-        "EverythingIsC",
-        "TxCursedxT",
-        "Midnighter"
-      ],
-      "top_member_names": [
-        "TheUgly",
-        "WYRMORBUST",
-        "CursedJepoi"
-      ]
-    },
-    {
       "id": 168,
       "name": "Gas",
       "tag": null,
@@ -4436,6 +4411,31 @@
         "nositore",
         "Jakwtosiegra",
         "banishedsoul"
+      ]
+    },
+    {
+      "id": 1094,
+      "name": "Depth Cursed",
+      "tag": null,
+      "level": 71,
+      "marks": 56,
+      "season_position": 100,
+      "member_count": 11,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJWANY8M303VVRQBA25E8E.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01HP21YQ25MD3WHWS8VMHNSDHM.png",
+      "refresh_tier": "hot",
+      "activity_score": 419,
+      "average_total_level": 1461,
+      "leader_names": [
+        "Liionheart",
+        "EverythingIsC",
+        "TxCursedxT",
+        "Midnighter"
+      ],
+      "top_member_names": [
+        "TheUgly",
+        "WYRMORBUST",
+        "CursedJepoi"
       ]
     },
     {
@@ -4773,12 +4773,12 @@
       "tag": null,
       "level": 75,
       "marks": 81,
-      "season_position": 76,
+      "season_position": 77,
       "member_count": 1,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJX5ZRT45AZ8R1VY5JH5SN.png",
       "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01K7PH3HBF1RSFHWW3452YPPWC.jpg",
       "refresh_tier": "hot",
-      "activity_score": 403,
+      "activity_score": 402,
       "average_total_level": 2014,
       "leader_names": [
         "syanos"
@@ -5487,35 +5487,6 @@
       ]
     },
     {
-      "id": 343,
-      "name": "Pentagon",
-      "tag": null,
-      "level": 87,
-      "marks": 4,
-      "season_position": 273,
-      "member_count": 21,
-      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK2K53M9ZPFSBFPS8WGV8P.png",
-      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/xNSSZyIwYmwQLx1MHE2TlyEgkJslZZ-metaOS5wbmc=-.png",
-      "refresh_tier": "hot",
-      "activity_score": 368,
-      "average_total_level": 1148,
-      "leader_names": [
-        "Tinfoil",
-        "Microsoft",
-        "Conspiracy",
-        "Treeonefor",
-        "Wallabees",
-        "Freebe",
-        "Corrupted",
-        "Xxmcflyxx"
-      ],
-      "top_member_names": [
-        "QcManager",
-        "Tinfoil",
-        "Wallabees"
-      ]
-    },
-    {
       "id": 324,
       "name": "CrazyFoolz",
       "tag": null,
@@ -6066,6 +6037,35 @@
         "KODRPG",
         "Qacer",
         "Mios"
+      ]
+    },
+    {
+      "id": 343,
+      "name": "Pentagon",
+      "tag": null,
+      "level": 87,
+      "marks": 4,
+      "season_position": 273,
+      "member_count": 19,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQK2K53M9ZPFSBFPS8WGV8P.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/xNSSZyIwYmwQLx1MHE2TlyEgkJslZZ-metaOS5wbmc=-.png",
+      "refresh_tier": "warm",
+      "activity_score": 354,
+      "average_total_level": 1290,
+      "leader_names": [
+        "Tinfoil",
+        "Microsoft",
+        "Conspiracy",
+        "Treeonefor",
+        "Wallabees",
+        "Freebe",
+        "Corrupted",
+        "Xxmcflyxx"
+      ],
+      "top_member_names": [
+        "QcManager",
+        "Tinfoil",
+        "Wallabees"
       ]
     },
     {
@@ -9845,7 +9845,7 @@
       "tag": null,
       "level": 93,
       "marks": 3,
-      "season_position": 221,
+      "season_position": 222,
       "member_count": 6,
       "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
       "background_url": "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg",
@@ -27397,6 +27397,28 @@
       ]
     },
     {
+      "id": 1981,
+      "name": "Gee",
+      "tag": null,
+      "level": 14,
+      "marks": 4,
+      "season_position": 214,
+      "member_count": 3,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
+      "background_url": "https://cdn.idle-mmo.com/skins/backgrounds/default.jpg",
+      "refresh_tier": "cold",
+      "activity_score": 65,
+      "average_total_level": 968,
+      "leader_names": [
+        "G333"
+      ],
+      "top_member_names": [
+        "G333",
+        "G3332",
+        "G333v2"
+      ]
+    },
+    {
       "id": 79,
       "name": "LeBros",
       "tag": null,
@@ -36511,6 +36533,27 @@
       "top_member_names": [
         "Xxmike502xX3",
         "Xxmike502xX4"
+      ]
+    },
+    {
+      "id": 1982,
+      "name": "FaBaY",
+      "tag": null,
+      "level": 1,
+      "marks": 0,
+      "season_position": 273,
+      "member_count": 2,
+      "icon_url": "https://cdn.idle-mmo.com/uploaded/skins/01HQQJQD8BME4JCHG9H879XM0Q.png",
+      "background_url": "https://cdn.idle-mmo.com/uploaded/skins/01JRG83HC8SNJBZKZNGV2V1HD8.jpg",
+      "refresh_tier": "cold",
+      "activity_score": 17,
+      "average_total_level": 1293,
+      "leader_names": [
+        "5887590"
+      ],
+      "top_member_names": [
+        "998789",
+        "5887590"
       ]
     },
     {
